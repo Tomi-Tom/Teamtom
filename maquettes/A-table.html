@@ -9,6 +9,7 @@
   .barre { left: 484px; right: 40px; top: 10px; height: 40px; }
   .barre .fin { margin-left: auto; }
   .porte { left: 10px; top: 62px; width: 460px; height: 588px; transform-origin: 100% 388px; transform: rotateY(46deg) translateZ(7px); }
+  .club { left: 322px; top: 452px; width: 98px; opacity: .92; }
   .porte h3, .fond h3 { font-size: 26px; font-weight: 800; }
   .porte h3 { left: 40px; top: 88px; color: #0d2029; }
   .porte .tas { left: 38px; top: 132px; width: 392px; height: 400px; }
@@ -36,7 +37,7 @@
 </style>
 <main class="scene">
   <header class="barre"><span>Manche 2, tour <b data-tour>8</b></span><span>Léa <b>1</b></span><span>Tom <b>0</b></span><button class="fin">Son</button><button>Menu</button></header>
-  <section class="porte" aria-label="Dehors"><h3 class="abs">Dehors</h3><div class="abs tas pile" data-tas="lea -" data-max="42" data-fou="2"></div></section>
+  <section class="porte" aria-label="Dehors"><svg class="abs club" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4a46 46 0 0 1 43 62l-9-4-5 7-9-3-4 9-10-2-5 10-9-4-6 10A46 46 0 0 1 50 4z" fill="#f3ecd9"/><path d="M50 11a39 39 0 0 1 37 49l-8-3-6 7-9-3-3 9-11-2-4 9-9-4-4 7A39 39 0 0 1 50 11z" fill="#c4302b"/><path d="M50 24l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#f3ecd9"/><path d="M37 89l6-10 9 4 5-10 10 2 4-9 9 3 5-7 9 4a46 46 0 0 1-57 23z" fill="#e9dfc6" opacity=".4"/></svg><h3 class="abs">Dehors</h3><div class="abs tas pile" data-tas="lea -" data-max="42" data-fou="2"></div></section>
   <section class="fond" aria-label="Dedans"><h3 class="abs">Dedans</h3><div class="abs tas pile" data-tas="lea +" data-max="42" data-fou=".7"></div></section>
   <section class="fiche"><h2>La team de Léa</h2><p>Les personnages qui <u style="width:96px;margin-left:0"></u> <u style="width:52px"></u> <u style="width:170px"></u></p></section>
   <p class="essai" data-des="7" style="left:640px;top:226px;--r:1.6deg"><s>qui portent une cape</s> <span class="rate">raté</span></p>

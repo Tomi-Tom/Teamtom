@@ -20,8 +20,8 @@ def cavite(x0, y0, x1, y1, m, prof=2.0, tablette=None, feu=1.0):
     a, b = P(x0, y1), P(x1, y0)
     e = 0.07
     bloc((a.x - e, a.y - e, -prof - e), (b.x + e, b.y + e, -prof), m['fond'], 0.0)
-    bloc((a.x - e, a.y - e, -prof), (a.x, b.y + e, 0), m['fond'], 0.012)
-    bloc((b.x, a.y - e, -prof), (b.x + e, b.y + e, 0), m['fond'], 0.012)
+    bloc((a.x - e, a.y, -prof), (a.x, b.y, -.004), m['fond'], 0.012)
+    bloc((b.x, a.y, -prof), (b.x + e, b.y, -.004), m['fond'], 0.012)
     bloc((a.x - e, b.y, -prof), (b.x + e, b.y + e, 0), m['fond'], 0.012)
     bloc((a.x - e, a.y - e, -prof), (b.x + e, a.y, 0), m['fond'], 0.012)
     if tablette:
