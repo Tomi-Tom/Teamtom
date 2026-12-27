@@ -942,6 +942,52 @@ html.grand {
   }
 }
 
+/* Tablette couchée : le texte ne rapetisse plus, ce sont les marges qui cèdent. */
+@media (min-width: 1000px) and (max-width: 1259px) {
+  .accueil-grand main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    column-gap: 1.5rem;
+  }
+  .deux-portes {
+    grid-template-columns: calc((100% - 4.3rem) / 2) minmax(0, 1fr);
+  }
+  .porte-accueil.camp-1 {
+    padding-left: 3.8rem;
+  }
+  .porte-accueil .entrebaillement .fiche {
+    width: 4.8rem;
+  }
+  .porte-accueil .entrebaillement .fiche b {
+    font-size: 1rem;
+  }
+  .porte-accueil .entrebaillement .mystere {
+    padding-left: 0.8rem;
+  }
+  .porte-accueil .entrebaillement .ballon {
+    left: 0.3rem;
+    width: 3rem;
+  }
+  .panneau-accueil {
+    padding-right: 1.1rem;
+    padding-left: 1.1rem;
+  }
+  .panneau-accueil > .porte-nom {
+    padding-right: 1.2rem;
+    padding-left: 1.2rem;
+    font-size: 1.25rem;
+  }
+  .avec-code input {
+    padding-right: 0.3rem;
+    padding-left: 0.6rem;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1099px) {
+  .etapes .mini-fiche,
+  .etapes .mini-essai {
+    display: none;
+  }
+}
+
 /* Porte étroite : la plaque prend la place de la poignée. */
 @container (max-width: 350px) {
   .grand .couloir .porte > .serrure .poignee {

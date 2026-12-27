@@ -48,6 +48,8 @@ export const mesure = (p) => p.evaluate(() => {
   const roue = document.querySelector('.molette')?.getBoundingClientRect(), barre = document.querySelector('.barre')?.getBoundingClientRect();
   if (roue && roue.width && innerWidth >= 1000 && barre && roue.top < barre.bottom - 1) r.coupes.push(`la molette passe sous la barre de ${Math.round(barre.bottom - roue.top)}`);
   if (document.documentElement.scrollWidth > innerWidth) r.dehors.push('la page déborde');
+  // L'écran coupe ce qui dépasse sans rien dire : chaque grande pièce doit garder sa marge.
+  for (const e of document.querySelectorAll('.porte-accueil,.etapes,.machine,.mur')) { if (cache(e)) continue; const b = e.getBoundingClientRect(); if (b.width && (b.left < 8 || b.right > innerWidth - 8)) r.dehors.push(`${nom(e)} touche le bord (${Math.round(b.left)} à ${Math.round(b.right)} sur ${innerWidth})`); }
   const t = [...document.querySelectorAll('.mur')].map((m) => m.style.getPropertyValue('--taille')).filter(Boolean); if (t.length) r.taille = t;
   return r;
 });
