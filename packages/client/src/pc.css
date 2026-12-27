@@ -44,6 +44,12 @@ html.grand {
   min-height: 3rem;
   font-size: 1.12rem;
 }
+.grand .machine .deux:has(.discrete) {
+  grid-template-columns: 1.14fr 1fr;
+}
+.grand .machine .deux .touche.discrete:only-child {
+  grid-column: 1 / -1;
+}
 .grand .machine .deux .touche.discrete {
   gap: 0.2rem 0.45rem;
   padding-right: 0.4rem;
@@ -59,6 +65,27 @@ html.grand {
 }
 .grand .barre .arcade-lien {
   font-size: 1rem;
+}
+/* Il y a la place : le losange dit où il mène, sur tous les écrans. */
+.grand .barre .arcade-court {
+  width: auto;
+  padding: 0 0.9rem;
+  border-color: var(--arcade-trait);
+}
+.grand .arcade-court .arcade-lien-mot {
+  position: static;
+  clip-path: none;
+}
+/* La rayure reste, mais elle s'éteint autour des lettres : le nom d'abord. */
+.grand .ruban.dehors {
+  --trait: rgb(50 4 0 / 0.62);
+  text-shadow:
+    0 0 0.1em var(--rouge),
+    0 0 0.1em var(--rouge),
+    0 0 0.16em var(--rouge),
+    0 0 0.16em var(--rouge),
+    0 0 0.22em var(--rouge),
+    0 0 0.22em var(--rouge);
 }
 .grand .sortie,
 .grand .retour,
@@ -209,6 +236,8 @@ html.grand {
    Chaque long nom rétrécit donc pour lui seul. `--dispo` : la largeur du mur. */
 .grand .mur {
   --dispo: calc(100cqw - 3.7rem);
+  /* Une étiquette de travers dépasse un peu : la marge l'absorbe. */
+  padding-bottom: 0.8rem;
 }
 .grand .mur .ruban {
   font-size: min(var(--taille, 1.9rem), max(1rem, calc(var(--dispo) / (var(--lettres) * 0.63 + 1.2))));
@@ -239,10 +268,10 @@ html.grand {
 .grand .essais b {
   font-size: 1rem;
 }
-/* Au doigt : un appui de travers n'ouvre qu'une question, 40 px suffisent. */
+/* Au doigt : un appui de travers n'ouvre qu'une question, 36 px suffisent. */
 @media (pointer: coarse) {
   .grand .mur button.etiquette {
-    min-height: 40px;
+    min-height: 36px;
   }
 }
 
@@ -367,6 +396,12 @@ html.grand {
   width: min(100% - 3rem, 46rem);
   margin: 1rem auto 0;
   padding: 0 1.5rem 1.4rem;
+  /* Les stries sont une prise, sur les deux bords : rien ne passe sous un texte. */
+  background:
+    repeating-linear-gradient(rgb(90 70 30 / 0.26) 0 2px, transparent 2px 7px) 0.35rem 4.2rem / 0.6rem 5.6rem no-repeat,
+    repeating-linear-gradient(rgb(90 70 30 / 0.26) 0 2px, transparent 2px 7px) calc(100% - 0.35rem) 4.2rem / 0.6rem 5.6rem no-repeat,
+    linear-gradient(transparent 55%, rgb(110 85 40 / 0.2)),
+    var(--plastique);
   border-radius: 14px 14px 0 0;
 }
 .grand .machine .capot {
@@ -534,6 +569,14 @@ html.grand {
   .fleche.vers-droite {
     left: 100%;
     clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}
+
+/* Porte basse : rien de décoratif sous un texte. */
+@container table (max-height: 680px) {
+  .grand .couloir .vie,
+  .grand .couloir .ouies-bas {
+    display: none;
   }
 }
 
@@ -988,7 +1031,8 @@ html.grand {
 .grand .en-ligne main {
   gap: 1.2rem;
   width: min(100%, 44rem);
-  padding-top: 6vh;
+  min-height: 0;
+  padding-top: 5vh;
 }
 .grand .prenoms h1,
 .grand .en-ligne h1 {

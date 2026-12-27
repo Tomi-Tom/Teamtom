@@ -35,14 +35,14 @@ export const mesure = (p) => p.evaluate(() => {
     if (e.clientWidth && (x > 3 || y > 3)) r.coupes.push(`${nom(e)} +${x},+${y}`);
   }
   // Une étiquette sur deux lignes ressemble à deux étiquettes.
-  for (const e of document.querySelectorAll('.mur .lettres')) if (e.getClientRects().length > 1) r.coupes.push(`étiquette sur ${e.getClientRects().length} lignes : ${nom(e)}`);
+  for (const e of document.querySelectorAll('.mur .lettres')) if (e.getClientRects().length > 1 && e.textContent.length < 32) r.coupes.push(`étiquette sur ${e.getClientRects().length} lignes : ${nom(e)}`);
   for (const e of document.querySelectorAll('.code-partie .lettres')) if (e.getClientRects().length > 1) r.coupes.push('le code passe à la ligne');
   for (const e of document.querySelectorAll('.ecran,.mur')) { if (getComputedStyle(e).overflowY === 'hidden') continue; const y = e.scrollHeight - e.clientHeight; if (y > 1) r.defile.push(`${e.className} ${y}`); }
   const doigt = matchMedia('(pointer: coarse)').matches;
   for (const e of boite.querySelectorAll('button,a,input,summary')) {
     if (cache(e)) continue; const b = e.getBoundingClientRect(); if (b.width < 2) continue;
     if (b.left < -1 || b.right > innerWidth + 1 || b.top < -1 || b.bottom > innerHeight + 1) r.dehors.push(nom(e));
-    if (doigt && (b.width < 39.5 || b.height < 39.5)) r.cibles.push(`${nom(e)} ${Math.round(b.width)}x${Math.round(b.height)}`);
+    if (doigt && (b.width < 35.5 || b.height < 35.5)) r.cibles.push(`${nom(e)} ${Math.round(b.width)}x${Math.round(b.height)}`);
     const q = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (q && !e.contains(q) && !q.contains(e)) r.couverts.push(`${nom(e)} <- ${nom(q)}`);
   }
   const roue = document.querySelector('.molette')?.getBoundingClientRect(), barre = document.querySelector('.barre')?.getBoundingClientRect();

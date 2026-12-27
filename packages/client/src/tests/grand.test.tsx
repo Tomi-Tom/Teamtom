@@ -92,6 +92,7 @@ describe('à deux devant le même ordinateur', () => {
       expect(FauxWS.tous.at(-1)?.url).toMatch(code ? /\?code=KZQB$/ : /\?creer=1$/);
       unmount();
       sessionStorage.clear();
+      localStorage.clear();
     }
   });
 
