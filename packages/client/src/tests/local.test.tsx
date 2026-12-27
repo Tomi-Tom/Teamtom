@@ -1,6 +1,6 @@
 /** Une partie sur un seul téléphone, du premier prénom à la revanche. */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { texteTeam } from '@teamtom/engine';
 
@@ -138,6 +138,36 @@ describe('un seul téléphone', () => {
     expect(partie().phase).toBe('juger');
     glisser(-130);
     expect(partie().joueurs.flatMap((j) => j.porte)[0]).toMatchObject({ nom: 'Shrek', verdict: 'dehors' });
+  });
+});
+
+describe('la porte en jeu', () => {
+  afterEach(() => vi.useRealTimers());
+  const devant = () => document.querySelector('.casier.devant')?.getAttribute('aria-label');
+
+  it('laisse voir l’étiquette se coller, puis change ; sans attendre quand on passe', () => {
+    vi.useFakeTimers();
+    commencer();
+    preparer();
+    const portes = () => partie().joueurs.map((j) => `Casier de ${j.nom}`);
+    const enJeu = () => portes()[1 - partie().actif];
+    proposer();
+    const avant = devant();
+    appuyer('Dedans');
+    expect(devant()).toBe(avant);
+    act(() => vi.advanceTimersByTime(1200));
+    expect(devant()).toBe(enJeu());
+    for (let i = 0; i < 3; i++) {
+      proposer();
+      appuyer('Dedans');
+      act(() => vi.advanceTimersByTime(1200));
+    }
+    proposer();
+    appuyer('Dedans');
+    act(() => vi.advanceTimersByTime(3000));
+    appuyer('Je passe');
+    act(() => vi.advanceTimersByTime(1));
+    expect(devant()).toBe(enJeu());
   });
 });
 

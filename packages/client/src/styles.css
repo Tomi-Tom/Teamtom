@@ -553,6 +553,7 @@ h2:focus-visible,
   top: -66px;
   right: -56px;
   width: 146px;
+  pointer-events: none;
 }
 .molette-bord {
   fill: #2c3a41;
@@ -680,6 +681,8 @@ h2:focus-visible,
 
 /* La saisie : un bout de ruban pour un nom, un papier pour une règle. */
 .saisie {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 8px;
@@ -860,8 +863,8 @@ h2:focus-visible,
     clip-path: inset(50%);
   }
   .molette {
-    top: -84px;
-    right: -72px;
+    top: -100px;
+    right: -82px;
   }
   .avis-machine {
     font-size: 0.9rem;

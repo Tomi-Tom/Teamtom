@@ -103,18 +103,19 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
   const premier = useRef(true);
   const collees = p.joueurs[0].porte.length + p.joueurs[1].porte.length;
   const colleesAvant = useRef(collees);
+  const colleeA = useRef(0);
   useLayoutEffect(() => {
-    const vientDeColler = colleesAvant.current !== collees;
+    if (colleesAvant.current !== collees) colleeA.current = Date.now();
     colleesAvant.current = collees;
+  }, [collees]);
+  useLayoutEffect(() => {
     if (premier.current) {
       premier.current = false;
       centrer(enJeu, false);
       return;
     }
-    const id = window.setTimeout(() => centrer(enJeu), vientDeColler ? POSE_MS : 0);
+    const id = window.setTimeout(() => centrer(enJeu), Math.max(0, colleeA.current + POSE_MS - Date.now()));
     return () => window.clearTimeout(id);
-    // `collees` seul ne doit pas relancer : on ne bouge que si la porte change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enJeu, p.manche, centrer]);
   // Tourner le téléphone ou ouvrir le clavier ne doit pas laisser une porte à moitié sortie.
   useEffect(() => {
