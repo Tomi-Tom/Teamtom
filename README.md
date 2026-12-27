@@ -1,10 +1,11 @@
 # Teamtom
 
-**TBP-014** · Devine la team secrète d'en face, à 2 joueurs, sur un seul téléphone ou chacun le sien.
+**TBP-014** · Devine la team secrète d'en face, à 2 joueurs, sur le même écran ou chacun le sien.
+Téléphone, tablette et ordinateur, et on peut mélanger.
 On propose des personnages, l'autre dit dedans ou dehors, et on cherche la règle.
 
 - En ligne : https://teamtom.tombp.fr
-- Statut : jouable, sur un seul téléphone ou chacun le sien
+- Statut : jouable en ligne et sur le même écran
 - Dépôt : https://github.com/Tomi-Tom/Teamtom
 
 ## Reprendre en 2 minutes
@@ -25,6 +26,10 @@ npm run build          # d'abord : les autres vérifications lisent le moteur co
 npm run typecheck      # les quatre paquets
 npm test               # moteur, serveur, worker, page
 ```
+
+Un envoi sur la branche `pc` ou `mobile` lance tout cela chez GitHub, plus des parties entières dans un vrai
+navigateur : une ligne de `verifs/plan.txt` par machine, scripts dans `verifs/teamtom/`. `temoin.mjs` compare
+le téléphone à la version de `main`, point par point : c'est lui qui dit si on l'a changé sans le vouloir.
 
 ## Où est quoi
 
@@ -48,7 +53,9 @@ vendor/     copie figée du paquet commun @tombp/arcade
 - **En ligne, côté page** : `packages/client/src/en-ligne/EnLigne.tsx`, `canal.ts`
 - **En ligne, côté serveur** : `packages/server/src/salon.ts`, `protocole.ts` (messages)
 - **Styles** : `packages/client/src/styles.css` (mise en page), `univers.css` et
-  `composants/Decor.tsx` (le couloir, la tôle, les traces de vie)
+  `composants/Decor.tsx` (le couloir, la tôle, les traces de vie), `pc.css` (ordinateur et tablette)
+- **Propre au grand écran** : `ecrans/AccueilGrand.tsx`, `composants/Coffre.tsx` (la fiche en haut du casier),
+  `composants/Mur.tsx` (taille des étiquettes), `lib/raccourcis.ts` (clavier)
 
 ## Comment ça marche
 
@@ -75,7 +82,18 @@ L'outil du jeu est une étiqueteuse à ruban. Polices Overpass et Overpass Mono,
 sons fabriqués par la page, aucun fichier.
 
 Le geste du jeu : glisser l'étiquette à droite pour « dedans », à gauche pour « dehors ». Des boutons font
-la même chose. Sur téléphone, une porte à la fois ; couché ou sur ordinateur, les deux côte à côte.
+la même chose. Sur téléphone, une porte à la fois ; couché, les deux côte à côte.
+
+## Ordinateur et tablette
+
+À partir de 700 × 501 px, `lib/ecran.ts` pose la classe `grand` sur la page, et tout `pc.css` en dépend : rien
+de ce fichier ne touche au téléphone. Dès 1000 px de large, un casier de chaque côté et l'étiqueteuse au
+milieu ; en dessous (tablette debout), l'étiqueteuse en bas. Les tailles suivent l'écran, jamais sous 16 px.
+
+- **Le secret.** Sur le même écran, on maintient la porte, ou la touche T. Chacun son écran, ma fiche reste
+  ouverte en haut de mon casier, avec un bouton pour la cacher.
+- **Le clavier.** Entrée valide, ← dehors, → dedans, ↓ je ne connais pas, T ma team, Échap ferme. Les
+  raccourcis se taisent dans un champ, sous une feuille, et 0,45 s après chaque changement de question.
 
 ## Mise en ligne
 
