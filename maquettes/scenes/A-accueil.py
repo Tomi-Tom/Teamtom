@@ -4,7 +4,7 @@ monde('#7fb0c6', 0.26)
 m = matieres()
 couloir(m, 646)
 for x0, x1 in ((392, 706), (734, 1048)):
-    cavite(x0, 190, x1, 640, m, 1.6, 556)
+    cavite(x0, 190, x1, 640, m, 1.6, 556, feu=0.55)
 porte(392, 1, 3.14, 190, 640, 142, m['bleu'], m, poignee=False)
 porte(1048, -1, 3.14, 190, 640, 142, m['jaune'], m, poignee=False)
 plaque(709, 190, 731, 640, -0.4, 0.0, m['nuit'], 0.02)

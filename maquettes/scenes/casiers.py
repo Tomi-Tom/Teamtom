@@ -16,7 +16,7 @@ def matieres():
     )
 
 
-def cavite(x0, y0, x1, y1, m, prof=2.0, tablette=None):
+def cavite(x0, y0, x1, y1, m, prof=2.0, tablette=None, feu=1.0):
     a, b = P(x0, y1), P(x1, y0)
     e = 0.07
     bloc((a.x - e, a.y - e, -prof - e), (b.x + e, b.y + e, -prof), m['fond'], 0.0)
@@ -28,8 +28,8 @@ def cavite(x0, y0, x1, y1, m, prof=2.0, tablette=None):
         t = P(720, tablette).y
         bloc((a.x, t - 0.06, -prof), (b.x, t, -0.12), m['fond'], 0.015)
     # Le néon, glissé derrière le linteau : on voit sa lumière, pas le tube.
-    lampe('AREA', ((a.x + b.x) / 2, b.y - 0.08, -0.35), ((a.x + b.x) / 2, a.y, -1.5), '#ffe0ae', 105, (b.x - a.x) * 0.85, 0.25)
-    lampe('AREA', ((a.x + b.x) / 2, (a.y + b.y) / 2, 0.9), ((a.x + b.x) / 2, (a.y + b.y) / 2, -2), '#ffe9c8', 30, (b.x - a.x) * 0.7, 2.5)
+    lampe('AREA', ((a.x + b.x) / 2, b.y - 0.08, -0.35), ((a.x + b.x) / 2, a.y, -1.5), '#ffe0ae', 105 * feu, (b.x - a.x) * 0.85, 0.25)
+    lampe('AREA', ((a.x + b.x) / 2, (a.y + b.y) / 2, 0.9), ((a.x + b.x) / 2, (a.y + b.y) / 2, -2), '#ffe9c8', 30 * feu, (b.x - a.x) * 0.7, 2.5)
 
 
 def pivot(px, angle):
