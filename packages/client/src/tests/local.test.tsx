@@ -245,7 +245,7 @@ describe('le secret', () => {
 
 it('le bouton retour du téléphone ferme la feuille ouverte', async () => {
   render(<App />);
-  appuyer('Les règles, en vitesse');
+  appuyer('Les règles');
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   act(() => window.history.back());
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

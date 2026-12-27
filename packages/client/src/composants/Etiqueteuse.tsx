@@ -7,11 +7,12 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import {
   PERSONNAGE_MAX,
   REGLE_MAX,
-  TOUR_DES_REGLES,
   aQui,
   autre,
   derniereChance,
-  texteTeam,
+  essaisRestants,
+  sansQui,
+  texteDe,
   type Action,
   type Camp,
   type Partie,
@@ -21,7 +22,7 @@ import { useClavier, useGrand, useLarge, useMedia } from '../lib/ecran.js';
 import type { Maintien } from '../lib/maintien.js';
 import { useRaccourcis } from '../lib/raccourcis.js';
 import { sons } from '../lib/sons.js';
-import { consigne, de, sansQui, typo } from '../lib/textes.js';
+import { consigne, de, typo } from '../lib/textes.js';
 import { AJuger } from './AJuger.js';
 import { Molette } from './Molette.js';
 import { Raccourci } from './Raccourci.js';
@@ -40,6 +41,8 @@ export interface EtiqueteuseProps {
   cachee?: boolean;
   /** Une feuille est ouverte par-dessus : le curseur lui appartient. */
   feuille?: boolean;
+  /** Feuilleter les teams pour trouver une idée. */
+  surCatalogue: () => void;
 }
 
 function notice(p: Partie, moi: Camp | null): string | null {
@@ -51,11 +54,15 @@ function notice(p: Partie, moi: Camp | null): string | null {
   if (p.phase === 'proposer' && p.inconnu !== null) {
     return moi === autre(p.actif) ? `${actif} va proposer quelqu’un d’autre.` : `${face} ne connaît pas ${p.inconnu}. Quelqu’un d’autre ?`;
   }
-  if (p.phase === 'proposer' && p.tour === TOUR_DES_REGLES && moi !== autre(p.actif)) return 'Tour 3 : après la réponse, tu peux tenter la règle.';
+  if (p.phase !== 'proposer') return null;
+  if (moi !== p.actif && moi !== null) return null;
+  if (p.tour === p.options.indice && p.options.donne !== 'libre') return 'Un indice vient d’arriver sur chaque porte.';
+  if (essaisRestants(p, autre(p.actif)) === 0) return `${face} n’a plus d’essai : à toi de finir.`;
+  if (p.tour === p.options.regle && p.tour > 1) return `Tour ${p.tour} : après la réponse, tu peux tenter la règle.`;
   return null;
 }
 
-export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir, cachee = false, feuille = false }: EtiqueteuseProps) {
+export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir, cachee = false, feuille = false, surCatalogue }: EtiqueteuseProps) {
   const [nom, setNom] = useState('');
   const [regle, setRegle] = useState('');
   const [vueErreur, setVueErreur] = useState(erreur?.n ?? 0);
@@ -136,7 +143,7 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir, cach
       <span>Revoir ma team</span> <small className={clavier ? 'sr' : ''}>maintiens</small> <Raccourci touche="T" />
     </button>
   );
-  const maTeam = moi !== null && !cachee && texteTeam(p.joueurs[moi].team);
+  const maTeam = moi !== null && !cachee && texteDe(p.joueurs[moi]);
   const enJeu = autre(p.actif);
 
   return (
@@ -149,7 +156,7 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir, cach
           {grand && (
             <b className="compteur">
               Tour {p.tour}
-              {p.tour < TOUR_DES_REGLES && <small> règle au 3e</small>}
+              {p.tour < p.options.regle && <small> règle au {p.options.regle}e</small>}
             </b>
           )}
         </p>
@@ -236,9 +243,14 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir, cach
         </form>
       )}
       {saisie === 'regle' && (
-        <button type="button" className="touche discrete" disabled={bloque} onClick={() => jouer({ t: 'passer' })}>
-          Je passe
-        </button>
+        <div className="touches deux">
+          <button type="button" className="touche discrete" aria-haspopup="dialog" onClick={surCatalogue}>
+            Toutes les teams
+          </button>
+          <button type="button" className="touche discrete" disabled={bloque} onClick={() => jouer({ t: 'passer' })}>
+            Je passe
+          </button>
+        </div>
       )}
       {!aMoi && boutonRevoir}
     </section>

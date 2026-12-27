@@ -32,7 +32,7 @@ describe('la distribution', () => {
   });
 
   it('au niveau facile, ne sort que des teams faciles', () => {
-    const faciles = new Set(TEAMS.filter((t) => t.facile).map((t) => t.id));
+    const faciles = new Set(TEAMS.filter((t) => t.difficulte === 'facile').map((t) => t.id));
     for (let g = 0; g < 200; g++) for (const j of nouvellePartie(['a', 'b'], g).joueurs) expect(faciles.has(j.team!)).toBe(true);
   });
 
@@ -161,6 +161,7 @@ describe('le secret', () => {
       const verifier = () => {
         const v = JSON.stringify(vuePour(p, camp));
         expect(v).not.toContain(secret);
+        expect(v).not.toContain(texteTeam(secret)!.slice(4));
         expect(vuePour(p, camp).rng).toBe(0);
         expect(v).toContain(p.joueurs[camp].team!);
       };
@@ -178,7 +179,7 @@ describe('le secret', () => {
 
 describe('la réserve et les textes', () => {
   it('compte assez de teams, toutes différentes, qui se lisent après « qui »', () => {
-    expect(TEAMS.length).toBeGreaterThan(150);
+    expect(TEAMS.length).toBeGreaterThanOrEqual(450);
     expect(new Set(TEAMS.map((t) => t.id)).size).toBe(TEAMS.length);
     expect(new Set(TEAMS.map((t) => cle(t.texte))).size).toBe(TEAMS.length);
     expect(texteTeam('portent-un-chapeau')).toBe('qui portent un chapeau');

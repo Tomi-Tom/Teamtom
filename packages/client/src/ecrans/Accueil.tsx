@@ -1,12 +1,14 @@
 import { BoutonSon, LienArcade } from '@tombp/arcade';
 import { useState } from 'react';
 
-import type { Camp, Niveau } from '@teamtom/engine';
+import type { Camp } from '@teamtom/engine';
 
-import { ChoixNiveau } from '../composants/ChoixNiveau.js';
+import { Catalogue } from '../composants/Catalogue.js';
 import { DecorFond, DecorPorte } from '../composants/Decor.js';
 import { Feuille } from '../composants/Feuille.js';
 import { Regles } from '../composants/Regles.js';
+import { ChoixReglages } from '../composants/Reglages.js';
+import type { Reglages } from '../lib/reglages.js';
 import { typo } from '../lib/textes.js';
 
 export interface Reprise {
@@ -16,8 +18,8 @@ export interface Reprise {
 }
 
 export interface AccueilProps {
-  niveau: Niveau;
-  surNiveau: (n: Niveau) => void;
+  reglages: Reglages;
+  surReglages: (r: Reglages) => void;
   surLocal: () => void;
   surEnLigne: () => void;
   reprises: Reprise[];
@@ -68,8 +70,8 @@ export function Reprises({ reprises }: { reprises: Reprise[] }) {
   );
 }
 
-export function Accueil({ niveau, surNiveau, surLocal, surEnLigne, reprises }: AccueilProps) {
-  const [regles, setRegles] = useState(false);
+export function Accueil({ reglages, surReglages, surLocal, surEnLigne, reprises }: AccueilProps) {
+  const [feuille, setFeuille] = useState<'regles' | 'teams' | null>(null);
   return (
     <div className="ecran accueil">
       <header className="barre">
@@ -96,15 +98,20 @@ export function Accueil({ niveau, surNiveau, surLocal, surEnLigne, reprises }: A
           </button>
         </div>
         <div className="bas-accueil">
-          <ChoixNiveau niveau={niveau} surChoix={surNiveau} />
-          <button type="button" className="lien-regles" aria-haspopup="dialog" onClick={() => setRegles(true)}>
-            Les règles, en vitesse
-          </button>
+          <ChoixReglages reglages={reglages} surChoix={surReglages}>
+            <button type="button" className="lien-regles" aria-haspopup="dialog" onClick={() => setFeuille('teams')}>
+              Toutes les teams
+            </button>
+            <button type="button" className="lien-regles" aria-haspopup="dialog" onClick={() => setFeuille('regles')}>
+              Les règles
+            </button>
+          </ChoixReglages>
         </div>
       </main>
-      {regles && (
-        <Feuille titre="Les règles" surFermer={() => setRegles(false)}>
-          <Regles />
+      {feuille === 'teams' && <Catalogue surFermer={() => setFeuille(null)} />}
+      {feuille === 'regles' && (
+        <Feuille titre="Les règles" surFermer={() => setFeuille(null)}>
+          <Regles options={reglages.options} />
         </Feuille>
       )}
     </div>

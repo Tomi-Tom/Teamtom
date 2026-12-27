@@ -2,11 +2,14 @@
  * Ce que l'appareil garde du jeu sur un seul téléphone. Tout accès est protégé :
  * un stockage interdit ou plein ne doit jamais empêcher de jouer.
  */
-import { texteTeam, type Niveau, type Partie } from '@teamtom/engine';
+import { completer, estNiveau, lireOptions, texteDe, type Partie } from '@teamtom/engine';
+
+import type { Reglages } from './reglages.js';
 
 const CLE_PARTIE = 'teamtom.partie';
 const CLE_NOMS = 'teamtom.prenoms';
 const CLE_NIVEAU = 'teamtom.niveau';
+const CLE_OPTIONS = 'teamtom.options';
 const CLE_ECRAN = 'teamtom.ecran';
 const CLE_CACHEE = 'teamtom.cachee';
 const VERSION = 1;
@@ -44,13 +47,13 @@ function estPartie(x: unknown): x is Partie {
     Array.isArray(p.vues) &&
     Array.isArray(p.joueurs) &&
     p.joueurs.length === 2 &&
-    p.joueurs.every((j) => typeof j?.nom === 'string' && texteTeam(j.team) !== null && Array.isArray(j.porte) && Array.isArray(j.essais))
+    p.joueurs.every((j) => typeof j?.nom === 'string' && (texteDe(j) !== null || (p.phase === 'preparation' && Array.isArray(j.choix))) && Array.isArray(j.porte) && Array.isArray(j.essais))
   );
 }
 
 export function lirePartie(): Partie | null {
   const v = lire(CLE_PARTIE) as { v?: number; partie?: unknown } | null;
-  return v?.v === VERSION && estPartie(v.partie) ? v.partie : null;
+  return v?.v === VERSION && estPartie(v.partie) ? completer(v.partie) : null;
 }
 export const ecrirePartie = (p: Partie): void => ecrire(CLE_PARTIE, { v: VERSION, partie: p });
 
@@ -60,8 +63,14 @@ export function lirePrenoms(): [string, string] {
 }
 export const ecrirePrenoms = (n: readonly [string, string]): void => ecrire(CLE_NOMS, n);
 
-export const lireNiveau = (): Niveau => (lire(CLE_NIVEAU) === 'tout' ? 'tout' : 'facile');
-export const ecrireNiveau = (n: Niveau): void => ecrire(CLE_NIVEAU, n);
+export function lireReglages(): Reglages {
+  const n = lire(CLE_NIVEAU);
+  return { niveau: estNiveau(n) ? n : 'facile', options: lireOptions(lire(CLE_OPTIONS)) };
+}
+export function ecrireReglages({ niveau, options }: Reglages): void {
+  ecrire(CLE_NIVEAU, niveau);
+  ecrire(CLE_OPTIONS, options);
+}
 
 /** L'écran où l'on était : un rechargement y ramène, une nouvelle visite non. */
 export type Ecran = 'accueil' | 'local' | 'en-ligne';

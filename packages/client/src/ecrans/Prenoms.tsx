@@ -1,13 +1,22 @@
 import { useState } from 'react';
 
-import { NOM_MAX, type Niveau } from '@teamtom/engine';
+import { NOM_MAX } from '@teamtom/engine';
 
 import { DecorPorte } from '../composants/Decor.js';
 import { lirePrenoms } from '../lib/memoire.js';
+import { particularites, type Reglages } from '../lib/reglages.js';
 import { typo } from '../lib/textes.js';
 
-export function Prenoms({ niveau, erreur, surDebut, surRetour }: { niveau: Niveau; erreur: string | null; surDebut: (n: [string, string]) => void; surRetour: () => void }) {
+const DETAILS: Record<Reglages['niveau'], string> = {
+  facile: 'Des teams faciles, qui se voient ou s’entendent.',
+  moyen: 'Des teams moyennes, pour qui connaît déjà le jeu.',
+  corse: 'Des teams corsées. Bon courage.',
+  tout: 'Toutes les teams, même les retorses.',
+};
+
+export function Prenoms({ reglages, erreur, surDebut, surRetour }: { reglages: Reglages; erreur: string | null; surDebut: (n: [string, string]) => void; surRetour: () => void }) {
   const [noms, setNoms] = useState(lirePrenoms);
+  const dits = particularites(reglages.options);
   return (
     <div className="ecran prenoms">
       <header className="barre">
@@ -62,7 +71,9 @@ export function Prenoms({ niveau, erreur, surDebut, surRetour }: { niveau: Nivea
         <button type="submit" className="touche">
           Distribuer les teams
         </button>
-        <p className="detail">{niveau === 'facile' ? 'Des teams faciles, qui se voient ou s’entendent.' : 'Toutes les teams, même les retorses.'}</p>
+        <p className="detail">
+          {typo(`${DETAILS[reglages.niveau]}${dits.length > 0 ? ` Réglages : ${dits.join(', ')}.` : ''}`)}
+        </p>
       </form>
     </div>
   );

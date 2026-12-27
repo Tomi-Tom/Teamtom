@@ -8,10 +8,11 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { NOM_MAX, type Camp } from '@teamtom/engine';
 import { normaliserCode } from '@teamtom/server/protocole';
 
-import { ChoixNiveau } from '../composants/ChoixNiveau.js';
+import { Catalogue } from '../composants/Catalogue.js';
 import { DecorFond, DecorPorte } from '../composants/Decor.js';
 import { Feuille } from '../composants/Feuille.js';
 import { Regles } from '../composants/Regles.js';
+import { ChoixReglages } from '../composants/Reglages.js';
 import { adresseCanal } from '../en-ligne/adresse.js';
 import type { Entree } from '../en-ligne/EnLigne.js';
 import { lireNom } from '../en-ligne/memoire.js';
@@ -19,7 +20,7 @@ import { lirePrenoms } from '../lib/memoire.js';
 import { typo } from '../lib/textes.js';
 import { Reprises, TitreColle, type AccueilProps } from './Accueil.js';
 
-export interface AccueilGrandProps extends Pick<AccueilProps, 'niveau' | 'surNiveau' | 'reprises'> {
+export interface AccueilGrandProps extends Pick<AccueilProps, 'reglages' | 'surReglages' | 'reprises'> {
   /** Rend le message à afficher si un prénom ne va pas. */
   surJouer: (noms: [string, string]) => string | null;
   surEntrer: (e: Entree) => void;
@@ -88,13 +89,13 @@ function Etapes() {
   );
 }
 
-export function AccueilGrand({ niveau, surNiveau, reprises, surJouer, surEntrer }: AccueilGrandProps) {
+export function AccueilGrand({ reglages, surReglages, reprises, surJouer, surEntrer }: AccueilGrandProps) {
   const [noms, setNoms] = useState(lirePrenoms);
   const [nom, setNom] = useState(lireNom);
   const [code, setCode] = useState('');
   const [refusLocal, setRefusLocal] = useState<string | null>(null);
   const [refusLigne, setRefusLigne] = useState<string | null>(null);
-  const [regles, setRegles] = useState(false);
+  const [feuille, setFeuille] = useState<'regles' | 'teams' | null>(null);
   const enLigne = adresseCanal() !== null;
 
   const entrer = (avecCode: boolean) => {
@@ -115,9 +116,14 @@ export function AccueilGrand({ niveau, surNiveau, reprises, surJouer, surEntrer 
         <div className="cote-titre">
           <TitreColle />
           <Etapes />
-          <button type="button" className="lien-regles" aria-haspopup="dialog" onClick={() => setRegles(true)}>
-            Toutes les règles
-          </button>
+          <div className="liens">
+            <button type="button" className="lien-regles" aria-haspopup="dialog" onClick={() => setFeuille('teams')}>
+              Toutes les teams
+            </button>
+            <button type="button" className="lien-regles" aria-haspopup="dialog" onClick={() => setFeuille('regles')}>
+              Toutes les règles
+            </button>
+          </div>
         </div>
         <div className="cote-casiers">
           <Reprises reprises={reprises} />
@@ -201,12 +207,13 @@ export function AccueilGrand({ niveau, surNiveau, reprises, surJouer, surEntrer 
               )}
             </Porte>
           </div>
-          <ChoixNiveau niveau={niveau} surChoix={surNiveau} />
+          <ChoixReglages reglages={reglages} surChoix={surReglages} />
         </div>
       </main>
-      {regles && (
-        <Feuille titre="Les règles" surFermer={() => setRegles(false)}>
-          <Regles />
+      {feuille === 'teams' && <Catalogue surFermer={() => setFeuille(null)} />}
+      {feuille === 'regles' && (
+        <Feuille titre="Les règles" surFermer={() => setFeuille(null)}>
+          <Regles options={reglages.options} />
         </Feuille>
       )}
     </div>

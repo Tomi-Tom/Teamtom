@@ -12,14 +12,18 @@
  *  - une réponse donnée par erreur se corrige, et la correction se voit ;
  *  - si celui qui a commencé trouve, l'autre joue encore un tour. Commencer
  *    n'est donc pas un avantage, et l'égalité existe.
+ *
+ * Les réglages (`options.ts`) changent la donne, le premier tour des règles, le
+ * nombre d'essais, l'indice et le nombre de manches à gagner.
  */
 
 import { Hasard } from './rng.js';
-import { TEAMS, type Niveau, type Team } from './teams.js';
-import { cle, nettoyer, NOM_MAX, PERSONNAGE_MAX, REGLE_MAX } from './texte.js';
+import { OPTIONS_DEFAUT, OPTIONS_ORIGINE, type Options } from './options.js';
+import { EDITION, TEAMS, texteTeam, trouverTeam, type Famille, type Niveau, type Team } from './teams.js';
+import { cle, nettoyer, NOM_MAX, PERSONNAGE_MAX, REGLE_MAX, sansQui, TEAM_MAX } from './texte.js';
 
-/** On peut proposer une team à partir de ce tour. */
-export const TOUR_DES_REGLES = 3;
+/** L'identifiant d'une team écrite à la main : son texte est dans `Joueur.texte`. */
+export const TEAM_LIBRE = 'libre';
 
 export type Camp = 0 | 1;
 export type Verdict = 'dedans' | 'dehors';
@@ -42,8 +46,14 @@ export interface Essai {
 
 export interface Joueur {
   nom: string;
-  /** L'identifiant de sa team, `null` quand la vue la cache. */
+  /** L'identifiant de sa team, `null` quand la vue la cache ou qu'elle reste à choisir. */
   team: string | null;
+  /** Le texte de sa team, sans « qui ». Voyage avec elle : la page n'a pas besoin de la connaître. */
+  texte: string | null;
+  /** Les teams entre lesquelles choisir, tant que la manche n'a pas commencé. */
+  choix: string[];
+  /** Dans une vue : la famille de cette team, une fois l'heure de l'indice venue. */
+  indice: Famille | null;
   pret: boolean;
   /** Les personnages que l'ADVERSAIRE a proposés sur cette team. */
   porte: Etiquette[];
@@ -58,6 +68,9 @@ export interface Partie {
   phase: Phase;
   joueurs: [Joueur, Joueur];
   niveau: Niveau;
+  options: Options;
+  /** L'édition de la réserve que les deux pages connaissent. */
+  edition: number;
   manche: number;
   premier: Camp;
   actif: Camp;
@@ -75,6 +88,8 @@ export interface Partie {
 
 export type Action =
   | { t: 'changer' }
+  | { t: 'choisir'; id: string }
+  | { t: 'ecrire'; texte: string }
   | { t: 'pret' }
   | { t: 'proposer'; nom: string }
   | { t: 'juger'; verdict: Verdict | 'inconnu' }
@@ -83,7 +98,7 @@ export type Action =
   | { t: 'valider'; juste: boolean }
   | { t: 'corriger'; id: number; verdict: Verdict }
   | { t: 'abandonner' }
-  | { t: 'rejouer'; niveau?: Niveau };
+  | { t: 'rejouer'; niveau?: Niveau; options?: Options };
 
 export class ErreurTeamtom extends Error {}
 
@@ -92,35 +107,86 @@ const copier = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
 export const autre = (c: Camp): Camp => (c === 0 ? 1 : 0);
 
+/** « qui portent un chapeau », ou `null` si la team est cachée ou pas encore choisie. */
+export const texteDe = (j: Pick<Joueur, 'team' | 'texte'>): string | null =>
+  j.team === null ? null : j.texte ? `qui ${j.texte}` : texteTeam(j.team);
+
+/**
+ * Une partie rangée ou envoyée avant les réglages : on la continue telle qu'elle a commencé.
+ * `edition` : ce que connaissent les pages qui la jouent, quand elle ne le dit pas.
+ */
+export function completer(p: Partie, edition = EDITION): Partie {
+  p.options ??= { ...OPTIONS_ORIGINE };
+  p.edition ??= edition;
+  for (const j of p.joueurs) {
+    j.texte ??= null;
+    j.choix ??= [];
+    j.indice ??= null;
+  }
+  return p;
+}
+
 function piocher(p: Partie, h: Hasard, sauf: readonly (string | null)[]): string {
-  const duNiveau = TEAMS.filter((t) => (p.niveau === 'facile' ? t.facile : true) && !sauf.includes(t.id));
+  const connues = TEAMS.filter((t) => t.edition <= p.edition && !sauf.includes(t.id));
+  const permises = connues.filter((t) => !p.options.sans.includes(t.famille));
+  const duNiveau = permises.filter((t) => p.niveau === 'tout' || t.difficulte === p.niveau);
   const neuves = duNiveau.filter((t) => !p.vues.includes(t.id));
   // La réserve épuisée se rouvre : une vieille team vaut mieux qu'un blocage.
-  const choix = h.choisir(neuves.length > 0 ? neuves : duNiveau) as Team;
+  const choix = h.choisir([neuves, duNiveau, permises, connues].find((l) => l.length > 0) ?? []) as Team;
   p.vues = neuves.length > 0 ? [...p.vues, choix.id] : [choix.id];
   return choix.id;
 }
 
+function donner(j: Joueur, id: string | null, texte: string | null = null): void {
+  j.team = id;
+  j.texte = texte ?? trouverTeam(id)?.texte ?? null;
+}
+
 function distribuer(p: Partie): void {
   const h = new Hasard(p.rng);
-  const a = piocher(p, h, []);
-  const b = piocher(p, h, [a]);
-  p.joueurs[0].team = a;
-  p.joueurs[1].team = b;
+  const sorties: string[] = [];
+  const tirer = (): string => {
+    const id = piocher(p, h, sorties);
+    sorties.push(id);
+    return id;
+  };
+  for (const j of p.joueurs) {
+    j.choix = p.options.donne === 'trois' ? [tirer(), tirer(), tirer()] : [];
+    donner(j, p.options.donne === 'tirage' ? tirer() : null);
+  }
   p.rng = h.etat();
 }
 
-export function nouvellePartie(noms: readonly [string, string], graine: number, niveau: Niveau = 'facile'): Partie {
+export function nouvellePartie(
+  noms: readonly [string, string],
+  graine: number,
+  niveau: Niveau = 'facile',
+  options: Options = OPTIONS_DEFAUT,
+  edition = EDITION,
+): Partie {
   const propres = noms.map((n) => nettoyer(n, NOM_MAX));
   if (propres.some((n) => n === '')) throw new ErreurTeamtom('Il faut deux prénoms.');
   if (cle(propres[0]!) === cle(propres[1]!)) throw new ErreurTeamtom('Il faut deux prénoms différents.');
-  const joueur = (nom: string): Joueur => ({ nom, team: null, pret: false, porte: [], essais: [], percee: false, victoires: 0 });
+  const joueur = (nom: string): Joueur => ({
+    nom,
+    team: null,
+    texte: null,
+    choix: [],
+    indice: null,
+    pret: false,
+    porte: [],
+    essais: [],
+    percee: false,
+    victoires: 0,
+  });
   const h = new Hasard(graine);
   const premier: Camp = h.pile() ? 0 : 1;
   const p: Partie = {
     phase: 'preparation',
     joueurs: [joueur(propres[0]!), joueur(propres[1]!)],
     niveau,
+    options,
+    edition,
     manche: 1,
     premier,
     actif: premier,
@@ -148,7 +214,26 @@ export function derniereChance(p: Partie): boolean {
   return p.phase !== 'fini' && p.actif !== p.premier && p.joueurs[p.actif].percee;
 }
 
-/** Les gagnants d'une manche finie : un, ou les deux. */
+/** Combien d'essais il reste à ce camp ; `Infinity` quand on ne les compte pas. */
+export function essaisRestants(p: Partie, camp: Camp): number {
+  return p.options.essais === 0 ? Infinity : Math.max(0, p.options.essais - p.joueurs[autre(camp)].essais.length);
+}
+
+/** La famille de la team de ce camp, si l'heure de l'indice est venue et qu'elle en a une. */
+export function indiceDe(p: Partie, camp: Camp): Famille | null {
+  if (p.options.indice === 0 || p.tour < p.options.indice || p.phase === 'preparation' || p.phase === 'fini') return null;
+  const j = p.joueurs[camp];
+  return j.indice ?? trouverTeam(j.team)?.famille ?? null;
+}
+
+/** Celui qui a gagné assez de manches, s'il y en a un et qu'il est devant. */
+export function vainqueur(p: Partie): Camp | null {
+  const [a, b] = [p.joueurs[0].victoires, p.joueurs[1].victoires];
+  if (p.phase !== 'fini' || p.options.manches === 0 || a === b || Math.max(a, b) < p.options.manches) return null;
+  return a > b ? 0 : 1;
+}
+
+/** Les gagnants d'une manche finie : un, les deux, ou personne si tous les essais sont brûlés. */
 export function gagnants(p: Partie): Camp[] {
   if (p.phase !== 'fini') return [];
   if (p.abandon !== null) return [autre(p.abandon)];
@@ -164,17 +249,20 @@ function finir(p: Partie): void {
 function finDeTour(p: Partie): void {
   p.attente = null;
   p.inconnu = null;
-  if (p.actif === p.premier) {
-    p.actif = autre(p.premier);
-  } else {
-    if (p.joueurs[0].percee || p.joueurs[1].percee) {
-      finir(p);
-      return;
-    }
-    p.actif = p.premier;
-    p.tour += 1;
-  }
   p.phase = 'proposer';
+  const second = autre(p.premier);
+  // Qui n'a plus d'essai n'a plus rien à chercher : son tour saute.
+  if (p.actif === p.premier && essaisRestants(p, second) > 0) {
+    p.actif = second;
+    return;
+  }
+  const reste = [p.premier, second].find((c) => essaisRestants(p, c) > 0);
+  if (p.joueurs[0].percee || p.joueurs[1].percee || reste === undefined) {
+    finir(p);
+    return;
+  }
+  p.actif = reste;
+  p.tour += 1;
 }
 
 function exiger(condition: boolean, message: string): asserts condition {
@@ -183,7 +271,7 @@ function exiger(condition: boolean, message: string): asserts condition {
 
 /** Joue une action pour un camp. Rend une nouvelle partie, l'ancienne est intacte. */
 export function jouer(avant: Partie, camp: Camp, a: Action): Partie {
-  const p = copier(avant);
+  const p = completer(copier(avant));
   const moi = p.joueurs[camp];
   const face = p.joueurs[autre(camp)];
   const pasToi = 'Ce n’est pas à toi de jouer.';
@@ -191,14 +279,30 @@ export function jouer(avant: Partie, camp: Camp, a: Action): Partie {
   switch (a.t) {
     case 'changer': {
       exiger(p.phase === 'preparation' && !moi.pret, 'Trop tard pour changer de team.');
+      exiger(p.options.donne !== 'trois', 'Choisis parmi les trois.');
       const h = new Hasard(p.rng);
-      moi.team = piocher(p, h, [moi.team, face.team]);
+      donner(moi, piocher(p, h, [moi.team, face.team]));
       p.rng = h.etat();
+      return p;
+    }
+    case 'choisir':
+      exiger(p.phase === 'preparation' && !moi.pret, 'Trop tard pour changer de team.');
+      exiger(moi.choix.includes(a.id), 'Choisis parmi les trois.');
+      donner(moi, a.id);
+      return p;
+    case 'ecrire': {
+      exiger(p.phase === 'preparation' && !moi.pret, 'Trop tard pour changer de team.');
+      exiger(p.options.donne === 'libre', 'Dans cette partie, les teams sont tirées au sort.');
+      const texte = nettoyer(sansQui(nettoyer(a.texte, REGLE_MAX)), TEAM_MAX).replace(/[\s.]+$/, '');
+      exiger(cle(texte).length >= 3 && /\p{L}/u.test(texte), 'Écris la règle de ta team : « ont une cape », par exemple.');
+      donner(moi, TEAM_LIBRE, texte);
       return p;
     }
     case 'pret':
       exiger(p.phase === 'preparation', 'La manche a déjà commencé.');
+      exiger(moi.team !== null, 'Choisis d’abord ta team.');
       moi.pret = true;
+      moi.choix = [];
       if (face.pret) p.phase = 'proposer';
       return p;
     case 'proposer': {
@@ -221,7 +325,7 @@ export function jouer(avant: Partie, camp: Camp, a: Action): Partie {
       }
       moi.porte.push({ id: p.prochainId++, nom: p.attente, verdict: a.verdict, tour: p.tour, corrigee: false });
       p.attente = null;
-      if (p.tour >= TOUR_DES_REGLES) p.phase = 'deviner';
+      if (p.tour >= p.options.regle && essaisRestants(p, p.actif) > 0) p.phase = 'deviner';
       else finDeTour(p);
       return p;
     case 'deviner': {
@@ -259,7 +363,12 @@ export function jouer(avant: Partie, camp: Camp, a: Action): Partie {
       return p;
     case 'rejouer':
       exiger(p.phase === 'fini', 'La manche n’est pas finie.');
+      if (vainqueur(p) !== null) {
+        p.manche = 0;
+        for (const j of p.joueurs) j.victoires = 0;
+      }
       if (a.niveau) p.niveau = a.niveau;
+      if (a.options) p.options = a.options;
       p.manche += 1;
       p.premier = autre(p.premier);
       p.actif = p.premier;
@@ -275,8 +384,15 @@ export function jouer(avant: Partie, camp: Camp, a: Action): Partie {
 
 /** Ce qu'un camp a le droit de voir : jamais la team d'en face avant la fin. */
 export function vuePour(p: Partie, camp: Camp): Partie {
-  const v = copier(p);
-  if (v.phase !== 'fini') v.joueurs[autre(camp)].team = null;
+  const v = completer(copier(p));
+  if (v.phase !== 'fini') {
+    const face = v.joueurs[autre(camp)];
+    // Calculé avant d'effacer : passé un certain tour, la famille se dit, et rien d'autre.
+    face.indice = indiceDe(v, autre(camp));
+    face.team = null;
+    face.texte = null;
+    face.choix = [];
+  }
   // La graine et la liste des teams sorties la trahiraient tout autant.
   v.rng = 0;
   v.vues = [];

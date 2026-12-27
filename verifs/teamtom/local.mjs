@@ -10,9 +10,9 @@ for (const k of choix) {
   const vue = async (n, attente = 350) => { await p.waitForTimeout(attente); const x = `${D}${k}-${String(++i).padStart(2, '0')}-${n}.png`; await p.screenshot({ path: x }); f.push(x); dire(`${k} ${n}`, await mesure(p), p.err); p.err.length = 0; };
   const but = (n) => p.getByRole('button', { name: n, exact: true });
   const ecris = async (sel, t) => { await p.tape(sel); await p.keyboard.insertText(t); };
-  const tenir = async (l, n) => { const r = await l.boundingBox(); await p.t('touchStart', [[r.x + r.width / 2, r.y + r.height / 2]]); await vue(n, 500); await p.t('touchEnd', []); await p.waitForTimeout(120); if (await p.locator('.papier-team').count()) throw Error('secret encore là'); };
+  const tenir = async (l, n) => { const r = await l.boundingBox(); await p.t('touchStart', [[r.x + r.width / 2, r.y + r.height / 2]]); await vue(n, 500); await p.t('touchEnd', []); await p.waitForTimeout(120); if (await p.locator('.fiche:not(.cachee)').count()) throw Error('secret encore là'); };
   await p.goto(URL); await vue('accueil', 900);
-  await p.tape(but('Les règles, en vitesse')); await vue('regles'); await p.goBack(); await p.waitForTimeout(200);
+  await p.tape(but('Les règles')); await vue('regles'); await p.goBack(); await p.waitForTimeout(200);
   if (await p.locator('.feuille').count()) console.log('KO retour ne ferme pas la feuille');
   await p.tape(p.locator('.casier-choix.camp-0')); await vue('prenoms');
   await ecris('.casier-nom.camp-0 input', 'Léa'); await ecris('.casier-nom.camp-1 input', 'Tom');

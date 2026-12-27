@@ -5,7 +5,7 @@ const tailles = (process.argv[2] ?? '1280x720').split(',');
 const longues = [...TEAMS].sort((a, b) => b.texte.length - a.texte.length);
 const noms = 'Tintin,Hermione Granger,Shrek,Le Capitaine Haddock,Obélix,Pikachu,Le Professeur Tournesol du Capitaine,Mario,Batman,Fifi Brindacier,Gandalf,Homer Simpson,Lara Croft,Merlin l’Enchanteur,Zorro,Nemo,Heidi,Lupin,Dark Vador,Le Schtroumpf grognon,Blanche-Neige,Totoro,Sonic,Mary Poppins,Spider-Man,Astérix,Mulan,Bob l’éponge,Casper,Rumpelstiltskinrumpelstiltskinrumpel,Popeye'.split(',');
 const faire = (prenoms, tours, extreme) => {
-  let q = nouvellePartie(prenoms, 12, 'tout'); if (extreme) { q.joueurs[0].team = longues[0].id; q.joueurs[1].team = longues[1].id; }
+  let q = nouvellePartie(prenoms, 12, 'tout'); if (extreme) { [0, 1].forEach((c) => Object.assign(q.joueurs[c], { team: longues[c].id, texte: longues[c].texte })); }
   q = jouer(jouer(q, 0, { t: 'pret' }), 1, { t: 'pret' }); let i = 0; const e = {};
   const propose = () => { q = jouer(q, q.actif, { t: 'proposer', nom: noms[i++] }); };
   while (i < tours * 2) { propose(); q = jouer(q, 1 - q.actif, { t: 'juger', verdict: i % 3 ? 'dehors' : 'dedans' }); if (q.phase === 'deviner') { if (i === 12 || i === 19) { q = jouer(q, q.actif, { t: 'deviner', texte: 'portent un chapeau ridicule' }); q = jouer(q, 1 - q.actif, { t: 'valider', juste: false }); } else q = jouer(q, q.actif, { t: 'passer' }); } }

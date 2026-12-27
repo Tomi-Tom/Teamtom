@@ -1,15 +1,17 @@
 /** Chacun regarde sa team : on maintient la porte, elle se referme dès qu'on lâche. */
 import { BoutonSon, LienArcade } from '@tombp/arcade';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
-import { autre, texteTeam, type Action, type Camp, type Partie } from '@teamtom/engine';
+import { TEAM_LIBRE, TEAM_MAX, autre, nettoyer, sansQui, texteDe, type Action, type Camp, type Partie } from '@teamtom/engine';
 
 import { useClavier, useGrand, vibrer } from '../lib/ecran.js';
 import { useMaintien } from '../lib/maintien.js';
 import { useRaccourcis, useToucheMaintenue } from '../lib/raccourcis.js';
+import { particularites } from '../lib/reglages.js';
 import { sons } from '../lib/sons.js';
 import { typo } from '../lib/textes.js';
 import { Casier, PapierTeam } from './Casier.js';
+import { ChoisirTeam } from './ChoisirTeam.js';
 import { Raccourci } from './Raccourci.js';
 
 export interface PreparationProps {
@@ -20,15 +22,27 @@ export interface PreparationProps {
   agir: (camp: Camp, a: Action) => void;
   bloque?: boolean;
   bandeau?: ReactNode;
+  /** Le refus d'une team écrite. */
+  erreur?: { message: string; n: number } | null;
+  /** L'autre joue sur une page pas à jour : les réglages attendront. */
+  ancienne?: boolean;
   sortie: ReactNode;
 }
 
-export function Preparation({ partie: p, camp, partage, agir, bloque = false, bandeau, sortie }: PreparationProps) {
+export function Preparation({ partie: p, camp, partage, agir, bloque = false, bandeau, erreur = null, ancienne = false, sortie }: PreparationProps) {
   const j = p.joueurs[camp];
   const face = p.joueurs[autre(camp)];
+  const { donne } = p.options;
+  const maTeam = texteDe(j);
+  /** On revient sur son choix. */
+  const [reprend, setReprend] = useState(false);
+  const choisit = donne !== 'tirage' && !j.pret && (maTeam === null || reprend);
+  useEffect(() => setReprend(false), [maTeam]);
+  // Une erreur d'avant cet écran ne concerne pas ce casier.
+  const [dejaDite] = useState(erreur?.n ?? 0);
   const [vue, setVue] = useState<string | null>(null);
   const maintien = useMaintien(() => {
-    setVue(j.team);
+    setVue(maTeam);
     sons.porte();
     vibrer(10);
   });
@@ -39,18 +53,19 @@ export function Preparation({ partie: p, camp, partage, agir, bloque = false, ba
   const [laissee, setLaissee] = useState(false);
   const basculer = () => {
     sons.porte();
-    setVue(j.team);
+    setVue(maTeam);
     setLaissee(!laissee);
   };
   const ouvert = libre ? laissee : maintien.ouvert;
-  const texte = ouvert ? texteTeam(j.team) : null;
-  const dejaVue = (libre && laissee) || (vue !== null && vue === j.team);
+  const texte = ouvert ? maTeam : null;
+  // Choisie ou écrite, on la connaît ; tirée au sort, il faut l'avoir regardée.
+  const dejaVue = (libre && laissee) || (vue !== null && vue === maTeam) || donne === 'trois' || j.team === TEAM_LIBRE;
   const retenir = () => {
     sons.porte();
     agir(camp, { t: 'pret' });
   };
-  useToucheMaintenue(maintien, clavier && !libre);
-  useRaccourcis(clavier, { t: libre && basculer, Enter: dejaVue && !j.pret && !bloque && !maintien.ouvert && retenir }, `${p.manche}-${camp}`);
+  useToucheMaintenue(maintien, clavier && !libre && !choisit);
+  useRaccourcis(clavier, { t: libre && !choisit && basculer, Enter: dejaVue && !choisit && !j.pret && !bloque && !maintien.ouvert && retenir }, `${p.manche}-${camp}`);
   const consigne = libre
     ? dejaVue
       ? 'Rouvre quand tu veux'
@@ -58,6 +73,8 @@ export function Preparation({ partie: p, camp, partage, agir, bloque = false, ba
     : dejaVue
       ? 'Maintiens pour revoir'
       : 'Maintiens la porte pour l’ouvrir';
+
+  const dits = particularites(p.options);
 
   return (
     <div className={`ecran preparation camp-${camp} ${partage && camp === 1 ? 'a-droite' : 'a-gauche'}`}>
@@ -71,8 +88,22 @@ export function Preparation({ partie: p, camp, partage, agir, bloque = false, ba
       {bandeau}
       <div className="pour-toi">
         <h1>{typo(partage ? `${j.nom}, à toi ${grand ? 'l’écran' : 'le téléphone'}` : `${j.nom}, voici ton casier`)}</h1>
-        <p>{typo(partage ? `${face.nom} regarde ailleurs. Promis ?` : 'Ta team est dedans. Garde-la pour toi.')}</p>
+        <p>{typo(partage ? `${face.nom} regarde ailleurs. Promis ?` : choisit ? 'Ta team, personne d’autre ne la voit.' : 'Ta team est dedans. Garde-la pour toi.')}</p>
       </div>
+      {choisit ? (
+        <ChoisirTeam
+          joueur={j}
+          donne={donne}
+          couvert={partage}
+          bloque={bloque}
+          erreur={erreur && erreur.n > dejaDite ? erreur.message : null}
+          agir={(a) => {
+            agir(camp, a);
+            // La même team, reprise telle quelle : rien ne changera, on referme ici.
+            if (a.t === 'choisir' || (a.t === 'ecrire' && `qui ${nettoyer(sansQui(a.texte), TEAM_MAX)}` === maTeam)) setReprend(false);
+          }}
+        />
+      ) : (
       <div className="scene-casier">
         <Casier camp={camp} nom={j.nom} ouvert={ouvert} dedans={texte && <PapierTeam texte={texte} />}>
           <p className="consigne-porte">
@@ -90,15 +121,18 @@ export function Preparation({ partie: p, camp, partage, agir, bloque = false, ba
           <button type="button" className="prise-porte" aria-label={`Maintenir pour ouvrir le casier de ${j.nom}`} {...maintien.prise} />
         )}
       </div>
+      )}
       <div className="pied">
-        {j.pret ? (
+        {dits.length > 0 && <p className="reglages-dits">{typo(`Réglages : ${dits.join(', ')}.`)}</p>}
+        {ancienne && <p className="reglages-dits">{typo(`La page de ${face.nom} n’est pas à jour : on joue sans réglages.`)}</p>}
+        {choisit ? null : j.pret ? (
           <p className="patiente" role="status">
             {typo(`C’est retenu. On attend que ${face.nom} ait vu sa team.`)}
           </p>
         ) : (
           <div className="touches deux">
-            <button type="button" className="touche discrete" disabled={!dejaVue || bloque} onClick={() => agir(camp, { t: 'changer' })}>
-              Une autre team
+            <button type="button" className="touche discrete" disabled={!dejaVue || bloque} onClick={() => (donne === 'tirage' ? agir(camp, { t: 'changer' }) : setReprend(true))}>
+              {donne === 'tirage' ? 'Une autre team' : donne === 'trois' ? 'Revoir les trois' : 'Réécrire'}
             </button>
             <button
               type="button"

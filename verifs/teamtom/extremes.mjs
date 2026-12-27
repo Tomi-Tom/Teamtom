@@ -3,7 +3,7 @@ import { nouvellePartie, jouer, TEAMS } from '../../packages/engine/dist/index.j
 import { ouvrir, tel, mesure, dire, planche } from './outils.mjs';
 const D = 'teamtom/apres/';
 const longues = [...TEAMS].sort((a, b) => b.texte.length - a.texte.length); console.log(longues.slice(0, 2).map((t) => t.texte).join(' | '));
-let q = nouvellePartie(['Maximilien-Alexa', 'Wilhelmine-Agath'], 12, 'tout'); q.joueurs[0].team = longues[0].id; q.joueurs[1].team = longues[1].id;
+let q = nouvellePartie(['Maximilien-Alexa', 'Wilhelmine-Agath'], 12, 'tout'); [0, 1].forEach((c) => Object.assign(q.joueurs[c], { team: longues[c].id, texte: longues[c].texte }));
 q = jouer(jouer(q, 0, { t: 'pret' }), 1, { t: 'pret' });
 const noms = ['Rumpelstiltskinrumpelstiltskinrumpel', 'Le Professeur Tournesol du Capitaine', 'Ed', 'Zorro', 'Merlin l’Enchanteur', 'Heidi', 'Nemo'];
 let i = 0; const juge = () => { q = jouer(q, q.actif, { t: 'proposer', nom: noms[i++] }); };

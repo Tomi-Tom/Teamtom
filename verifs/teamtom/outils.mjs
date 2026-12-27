@@ -9,7 +9,7 @@ export async function tel(b,[w,h],opt={}){const c=await b.newContext({viewport:{
 export const mesure=p=>p.evaluate(()=>{const v=e=>{const r=e.getBoundingClientRect();const s=getComputedStyle(e);return r.width>1&&r.height>1&&s.visibility!='hidden'&&+s.opacity>0};
  const cache=e=>{for(let x=e;x;x=x.parentElement)if(getComputedStyle(x).clipPath==='inset(50%)')return true;return false};
  const feuille=document.querySelector('.feuille')||document;
- const cib=[...feuille.querySelectorAll('button,a,input,select,summary,[role=button]')].filter(v).filter(e=>!e.closest('[aria-hidden=true]')&&!cache(e));
+ const cib=[...feuille.querySelectorAll('button,a,input,select,summary,[role=button]')].filter(v).filter(e=>!e.closest('[aria-hidden=true]')&&!cache(e)&&!e.closest('.en-ligne-droite'));
  const nom=e=>(e.ariaLabel||e.innerText||e.id||e.className.baseVal||e.className||e.tagName).toString().replace(/\s+/g,' ').slice(0,36);
  const petites=[],dehors=[],couverts=[];
  for(const e of cib){let r=e.getBoundingClientRect();const autre=e.closest('.couloir .casier:not(.devant)')&&!matchMedia('(min-width:700px)').matches;if(autre)continue;

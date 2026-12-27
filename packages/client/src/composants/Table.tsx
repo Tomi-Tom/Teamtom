@@ -5,14 +5,16 @@
 import { BoutonSon, LienArcade } from '@tombp/arcade';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-import { TOUR_DES_REGLES, autre, texteTeam, type Action, type Camp, type Etiquette as Donnee, type Partie } from '@teamtom/engine';
+import { autre, indiceDe, texteDe, type Action, type Camp, type Etiquette as Donnee, type Partie } from '@teamtom/engine';
 
 import { mouvementReduit, useClavier, useGrand, vibrer } from '../lib/ecran.js';
 import { useMaintien } from '../lib/maintien.js';
 import { ecrireCachee, lireCachee } from '../lib/memoire.js';
 import { useRaccourcis, useToucheMaintenue } from '../lib/raccourcis.js';
 import { sons } from '../lib/sons.js';
-import { de, typo } from '../lib/textes.js';
+import { limitesDe } from '../lib/catalogue.js';
+import { de, motIndice, typo } from '../lib/textes.js';
+import { Catalogue } from './Catalogue.js';
 import { Casier, PapierTeam } from './Casier.js';
 import { Coffre } from './Coffre.js';
 import { Etiquette, travers } from './Etiquette.js';
@@ -44,7 +46,7 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
   const [neuve, setNeuve] = useState<number | null>(null);
   const [annonce, setAnnonce] = useState<{ texte: string; ton: 'dedans' | 'dehors' | 'neutre' } | null>(null);
   const [corriger, setCorriger] = useState<{ camp: Camp; id: number } | null>(null);
-  const [menu, setMenu] = useState<'menu' | 'regles' | 'abandon' | null>(null);
+  const [menu, setMenu] = useState<'menu' | 'regles' | 'teams' | 'abandon' | null>(null);
 
   const couloir = useRef<HTMLElement>(null);
   const portes = useRef<[HTMLElement | null, HTMLElement | null]>([null, null]);
@@ -172,8 +174,11 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
     setDevant(el.scrollLeft > (el.scrollWidth - el.clientWidth) / 2 ? 1 : 0);
   };
 
+  // Le même objet tant que la partie ne change pas de cadre : la liste ne se refait pas à chaque coup.
+  const [limites] = useState(() => limitesDe(p));
+
   const aCorriger = corriger && (p.joueurs[corriger.camp].porte.find((e) => e.id === corriger.id) ?? null);
-  const team = ouverte ? texteTeam(p.joueurs[enJeu].team) : null;
+  const team = ouverte ? texteDe(p.joueurs[enJeu]) : null;
 
   const coffre = (c: Camp): ReactNode => {
     if (moi === null) {
@@ -193,7 +198,7 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
     }
     if (c !== moi) return <Coffre camp={c} texte={null} />;
     return (
-      <Coffre camp={c} texte={cachee ? null : texteTeam(p.joueurs[moi].team)}>
+      <Coffre camp={c} texte={cachee ? null : texteDe(p.joueurs[moi])}>
         <button type="button" className="coffre-bouton" onClick={basculer}>
           {cachee ? 'Voir ma team' : 'Cacher'} <Raccourci touche="T" />
         </button>
@@ -208,7 +213,7 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
         <LienArcade id="TBP-014" className="arcade-court" />
         <p className="tour">
           <strong>Tour {p.tour}</strong>
-          {p.tour < TOUR_DES_REGLES && <span> règle au 3e</span>}
+          {p.tour < p.options.regle && <span> règle au {p.options.regle}e</span>}
         </p>
         {grand && <Marque partie={p} gauche={gauche} />}
         <BoutonSon />
@@ -230,6 +235,7 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
         {([0, 1] as const).map((c) => {
           const j = p.joueurs[c];
           const correctible = moi === null || moi === c;
+          const indice = indiceDe(p, c);
           return (
             <Casier
               key={c}
@@ -245,12 +251,13 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
               className={`${c === enJeu ? 'en-jeu' : ''} ${c === devant ? 'devant' : ''} ${c === gauche ? 'a-gauche' : 'a-droite'} ${j.porte.length > 4 || j.essais.length > 0 ? 'chargee' : ''}`}
             >
               <Mur
-                cle={`${j.porte.length}-${j.essais.length}-${j.porte.filter((e) => e.corrigee).length}`}
+                cle={`${indice ?? ''}-${j.porte.length}-${j.essais.length}-${j.porte.filter((e) => e.corrigee).length}`}
                 ajuste={grand}
                 surMur={(el) => {
                   murs.current[c] = el;
                 }}
               >
+                {indice && <p className="indice">{typo(motIndice(indice))}</p>}
                 {j.porte.length === 0 && (
                   <p className="porte-vide">
                     {typo(
@@ -294,6 +301,7 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
         revoir={permis && !(moi !== null && (aRegarder || grand)) ? maintien : null}
         cachee={grand && cachee}
         feuille={menu !== null || corriger !== null}
+        surCatalogue={() => setMenu('teams')}
       />
 
       {corriger && aCorriger && (
@@ -335,6 +343,9 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
             <button type="button" className="touche discrete" onClick={() => setMenu('regles')}>
               Les règles
             </button>
+            <button type="button" className="touche discrete" onClick={() => setMenu('teams')}>
+              Toutes les teams
+            </button>
             <button type="button" className="touche discrete" onClick={surSortir}>
               Retour à l’accueil <small>la partie est gardée</small>
             </button>
@@ -346,9 +357,10 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
       )}
       {menu === 'regles' && (
         <Feuille titre="Les règles" surFermer={() => setMenu(null)}>
-          <Regles />
+          <Regles options={p.options} />
         </Feuille>
       )}
+      {menu === 'teams' && <Catalogue limites={limites} surFermer={() => setMenu(null)} />}
       {menu === 'abandon' && (
         <Feuille titre={typo(moi === null ? 'Qui abandonne ?' : 'Tu rends ta clé ?')} surFermer={() => setMenu(null)}>
           <p>Les deux casiers s’ouvrent, et la manche va à l’autre.</p>

@@ -5,16 +5,17 @@
 import { BoutonSon } from '@tombp/arcade';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
-import { NOM_MAX, autre, type Action, type Camp, type Niveau } from '@teamtom/engine';
-import { normaliserCode, type MessageClient } from '@teamtom/server/protocole';
+import { NOM_MAX, OPTIONS_ORIGINE, autre, completer, type Action, type Camp } from '@teamtom/engine';
+import { normaliserCode, type MessageClient, type VueSalon } from '@teamtom/server/protocole';
 
-import { ChoixNiveau } from '../composants/ChoixNiveau.js';
 import { DecorPorte } from '../composants/Decor.js';
 import { Fin } from '../composants/Fin.js';
 import { Preparation } from '../composants/Preparation.js';
+import { ChoixReglages } from '../composants/Reglages.js';
 import { Table } from '../composants/Table.js';
 import { useEcranAllume, useGrand } from '../lib/ecran.js';
-import { ecrireNiveau } from '../lib/memoire.js';
+import { ecrireReglages } from '../lib/memoire.js';
+import type { Reglages } from '../lib/reglages.js';
 import { useRetour } from '../lib/retour.js';
 import { copier, partager, typo } from '../lib/textes.js';
 import { adresseCanal, codeInvite, lienInvitation, oublierInvitation } from './adresse.js';
@@ -28,7 +29,7 @@ export interface Entree {
 }
 
 export interface EnLigneProps {
-  niveau: Niveau;
+  reglages: Reglages;
   entree?: Entree | null;
   surAccueil: () => void;
   surLocal: () => void;
@@ -36,7 +37,7 @@ export interface EnLigneProps {
   adresse?: string | null;
 }
 
-export function EnLigne({ niveau, entree = null, surAccueil, surLocal, adresse = adresseCanal() }: EnLigneProps) {
+export function EnLigne({ reglages, entree = null, surAccueil, surLocal, adresse = adresseCanal() }: EnLigneProps) {
   const [etat, setEtat] = useState<EtatCanal | null>(null);
   const canal = useRef<CanalSalon | null>(null);
   const [invite] = useState(() => normaliserCode(codeInvite() ?? ''));
@@ -63,10 +64,10 @@ export function EnLigne({ niveau, entree = null, surAccueil, surLocal, adresse =
   };
 
   // Celui qui ouvre la partie apporte son choix de teams.
-  const niveauPose = useRef(false);
+  const reglagesPoses = useRef(false);
   const entrer = ({ nom, code: c }: Entree) => {
     ecrireNom(nom);
-    niveauPose.current = c !== null;
+    reglagesPoses.current = c !== null;
     if (c === null) {
       brancher({ creer: true, nom });
       return;
@@ -94,11 +95,16 @@ export function EnLigne({ niveau, entree = null, surAccueil, surLocal, adresse =
   }, [code]);
 
   const envoyer = (m: MessageClient) => canal.current?.envoyer(m) ?? false;
+  // Un salon plus ancien que la page ne connaît que « faciles » et « toutes ».
+  const regler = (v: VueSalon, { niveau, options }: Reglages) => {
+    if (v.options) envoyer({ t: 'reglages', niveau, options });
+    else envoyer({ t: 'niveau', niveau: niveau === 'facile' ? 'facile' : 'tout' });
+  };
   const seul = vue !== null && vue.partie === null;
   useEffect(() => {
-    if (!seul || niveauPose.current || !vue) return;
-    niveauPose.current = true;
-    if (vue.niveau !== niveau) envoyer({ t: 'niveau', niveau });
+    if (!seul || reglagesPoses.current || !vue) return;
+    reglagesPoses.current = true;
+    regler(vue, reglages);
   });
 
   if (adresse === null) {
@@ -171,10 +177,11 @@ export function EnLigne({ niveau, entree = null, surAccueil, surLocal, adresse =
         {bandeau}
         <Attente
           code={vue.code}
-          niveau={vue.niveau}
-          surNiveau={(n) => {
-            ecrireNiveau(n);
-            envoyer({ t: 'niveau', niveau: n });
+          reglages={{ niveau: vue.niveau, options: vue.options ?? OPTIONS_ORIGINE }}
+          limite={!vue.options}
+          surReglages={(r) => {
+            ecrireReglages(r);
+            regler(vue, r);
           }}
           surPartir={partir}
         />
@@ -191,9 +198,22 @@ export function EnLigne({ niveau, entree = null, surAccueil, surLocal, adresse =
       Quitter la partie
     </button>
   );
-  const commun = { partie: vue.partie, agir, bloque: coupee, bandeau };
-  if (vue.partie.phase === 'preparation') return <Preparation key={vue.partie.manche} {...commun} camp={vue.moi} partage={false} sortie={sortie} />;
-  if (vue.partie.phase === 'fini') return <Fin key={vue.partie.manche} {...commun} moi={vue.moi} sortie={sortie} />;
+  const partie = completer(vue.partie, 1);
+  const commun = { partie, agir, bloque: coupee, bandeau };
+  if (partie.phase === 'preparation') {
+    return (
+      <Preparation
+        key={partie.manche}
+        {...commun}
+        camp={vue.moi}
+        partage={false}
+        erreur={etat?.erreur ?? null}
+        ancienne={vue.ancienne}
+        sortie={sortie}
+      />
+    );
+  }
+  if (partie.phase === 'fini') return <Fin key={partie.manche} {...commun} moi={vue.moi} limite={!vue.options} sortie={sortie} />;
   return <Table {...commun} moi={vue.moi} erreur={etat?.erreur ?? null} surSortir={quitterEcran} surPartir={partir} />;
 }
 
@@ -282,7 +302,7 @@ function Seuil({
   );
 }
 
-function Attente({ code, niveau, surNiveau, surPartir }: { code: string; niveau: Niveau; surNiveau: (n: Niveau) => void; surPartir: () => void }) {
+function Attente({ code, reglages, limite, surReglages, surPartir }: { code: string; reglages: Reglages; limite: boolean; surReglages: (r: Reglages) => void; surPartir: () => void }) {
   const [note, setNote] = useState<string | null>(null);
   const lien = lienInvitation(code);
   const grand = useGrand();
@@ -328,7 +348,7 @@ function Attente({ code, niveau, surNiveau, surPartir }: { code: string; niveau:
       <p className="note" role="status">
         {note ? typo(note) : 'La partie commence dès que vous êtes deux.'}
       </p>
-      <ChoixNiveau niveau={niveau} surChoix={surNiveau} />
+      <ChoixReglages reglages={reglages} surChoix={surReglages} limite={limite} />
       <button type="button" className="sortie" onClick={surPartir}>
         Annuler la partie
       </button>

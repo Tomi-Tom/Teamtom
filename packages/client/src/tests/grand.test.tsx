@@ -9,6 +9,7 @@ import { EnLigne } from '../en-ligne/EnLigne.js';
 import { lirePartie } from '../lib/memoire.js';
 import { REPIT_MS } from '../lib/raccourcis.js';
 import { FauxWS, brancher } from './faux-salon.js';
+import { REGLAGES_DEFAUT } from '../lib/reglages.js';
 
 const partie = () => {
   const p = lirePartie();
@@ -151,7 +152,7 @@ describe('chacun son ordinateur', () => {
     FauxWS.tous = [];
     vi.stubGlobal('WebSocket', FauxWS);
     const salon = brancher();
-    const props = { niveau: 'facile' as const, surAccueil: vi.fn(), surLocal: vi.fn(), adresse: 'ws://salon/ws' };
+    const props = { reglages: REGLAGES_DEFAUT, surAccueil: vi.fn(), surLocal: vi.fn(), adresse: 'ws://salon/ws' };
     const entrer = async (nom: string, code: string | null) => {
       const r = render(<EnLigne {...props} entree={{ nom, code }} />);
       await attendre(30);

@@ -3,8 +3,13 @@
  * des intentions, le salon répond par une vue complète, déjà filtrée.
  */
 
-import type { Action, Camp, Niveau, Partie } from '@teamtom/engine';
+import type { Action, Camp, Niveau, Options, Partie } from '@teamtom/engine';
 
+/**
+ * Changer ce nombre coupe la parole aux pages ouvertes avant la mise à jour. Ce
+ * qui s'ajoute sans rien casser passe plutôt par un champ facultatif : ainsi
+ * `edition` (absente : 1) dit quelle réserve de teams la page connaît.
+ */
 export const VERSION_PROTOCOLE = 1;
 export const CHEMIN_CANAL = '/ws';
 export const TAILLE_MESSAGE_MAX = 1024;
@@ -26,9 +31,11 @@ export function normaliserCode(brut: string): string | null {
 }
 
 export type MessageClient =
-  | { t: 'entrer'; nom?: string; jeton?: string; v?: number }
+  | { t: 'entrer'; nom?: string; jeton?: string; v?: number; edition?: number }
   | { t: 'jouer'; action: Action }
   | { t: 'niveau'; niveau: Niveau }
+  /** Avant la partie. Seulement si la vue porte `options` : un salon plus ancien ne connaît pas ce message. */
+  | { t: 'reglages'; niveau: Niveau; options: Options }
   /** Libère la place de l'autre, s'il est parti sans prévenir. */
   | { t: 'liberer' }
   | { t: 'partir' }
@@ -45,6 +52,10 @@ export interface VueSalon {
   /** Par camp ; `null` : la place est libre. */
   membres: [MembreVue | null, MembreVue | null];
   niveau: Niveau;
+  /** Absentes : le salon date d'avant les réglages. */
+  options?: Options;
+  /** En face, la page date d'avant les réglages : on joue avec ceux d'origine. */
+  ancienne?: boolean;
   /** `null` tant qu'on n'est pas deux. */
   partie: Partie | null;
   /** L'autre est absent depuis assez longtemps pour qu'on libère sa place. */
