@@ -234,6 +234,7 @@ def tore(c, r, e, m):
 def ballon(c, r, tourne=(0.5, 0.3, 0.2)):
     """Un vrai ballon : icosaèdre tronqué, pentagones noirs, coutures creusées."""
     bm = bmesh.new()
+    lay = bm.verts.layers.float.new('creux')
     bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1)
     bmesh.ops.bevel(bm, geom=list(bm.verts), offset=33.333, offset_type='PERCENT', segments=1, affect='VERTICES', profile=0.5)
     bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=0.01)
@@ -244,7 +245,6 @@ def ballon(c, r, tourne=(0.5, 0.3, 0.2)):
     for f in bords:
         f.material_index = 2
     creux = {v for v in bm.verts if all(f.material_index == 2 for f in v.link_faces)}
-    lay = bm.verts.layers.float.new('creux')
     for v in creux:
         v[lay] = 1.0
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if f.material_index != 2])

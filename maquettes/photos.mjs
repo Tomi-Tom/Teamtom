@@ -26,7 +26,7 @@ for (const [nom, adresse] of vues) {
       if (!propre && e.tagName !== 'INPUT') continue;
       const t = parseFloat(getComputedStyle(e).fontSize);
       const b = e.getBoundingClientRect();
-      const quoi = (e.value ?? e.textContent).trim().slice(0, 30);
+      const quoi = e.textContent.trim().slice(0, 30);
       if (t < 16) r.push(`petit ${t}px « ${quoi} »`);
       if (b.width && (b.left < 0 || b.top < 0 || b.right > 1440 || b.bottom > 900)) r.push(`hors écran « ${quoi} » ${[b.left, b.top, b.right, b.bottom].map(Math.round)}`);
       if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') r.push(`déborde « ${quoi} »`);
