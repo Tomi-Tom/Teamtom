@@ -146,6 +146,69 @@ html.grand {
   cursor: pointer;
 }
 
+/* Les petites pièces grandissent avec l'écran, comme le reste. */
+.grand .bouton-menu,
+.grand .barre .arcade-son-bouton {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.grand .bouton-menu svg,
+.grand .fermer svg {
+  width: 1.4rem;
+}
+.grand .arcade-son-eq {
+  height: 1.1rem;
+  scale: 1.15;
+}
+.grand .arcade-lien-losange {
+  width: 0.65rem;
+  height: 0.65rem;
+}
+.grand .ouies {
+  gap: 0.32rem;
+}
+.grand .ouies i {
+  height: 0.44rem;
+}
+.grand .poignee {
+  width: 1.5rem;
+  height: 2.6rem;
+}
+.grand .poignee::after {
+  inset: 0.25rem 0.38rem 0.88rem;
+}
+.grand .charniere {
+  width: 0.5rem;
+  height: 2.1rem;
+}
+.grand .eclats {
+  width: 0.9rem;
+  max-height: 26rem;
+}
+.grand .camp-0 .autocollant {
+  right: 1.5rem;
+  bottom: 3.9rem;
+  width: 4.6rem;
+}
+.grand .camp-0 .mot {
+  left: 1.5rem;
+  bottom: 3.6rem;
+  width: 5.75rem;
+}
+.grand .camp-1 .autocollant {
+  left: 1.6rem;
+  bottom: 4.1rem;
+  width: 3.9rem;
+}
+.grand .camp-1 .mot {
+  right: 1.4rem;
+  bottom: 3.75rem;
+  width: 6.5rem;
+}
+.grand .ballon {
+  max-height: 6rem;
+}
+
 /* ---------- La table ---------- */
 .grand .table .barre .tour {
   display: none;
@@ -153,11 +216,20 @@ html.grand {
 .marque {
   flex: 1;
   display: flex;
+  min-width: 0;
   align-items: center;
   justify-content: center;
   gap: 0.7rem;
   font-size: 1.12rem;
   font-weight: 700;
+}
+.marque em {
+  font-style: normal;
+}
+.marque em,
+.marque b {
+  flex: none;
+  white-space: nowrap;
 }
 .marque span {
   max-width: 14rem;
@@ -187,7 +259,7 @@ html.grand {
 .grand .couloir .casier {
   display: grid;
   flex: 1 1 0;
-  grid-template: minmax(7.6rem, 23%) minmax(0, 1fr) / minmax(0, 1fr);
+  grid-template: minmax(7.4rem, 20%) minmax(0, 1fr) / minmax(0, 1fr);
   gap: 0.4rem;
 }
 .grand .couloir .a-droite {
@@ -870,8 +942,21 @@ html.grand {
   }
 }
 
+/* Porte étroite : la plaque prend la place de la poignée. */
+@container (max-width: 350px) {
+  .grand .couloir .porte > .serrure .poignee {
+    display: none;
+  }
+  .grand .couloir .porte-nom {
+    font-size: min(1.45rem, max(1rem, calc((100cqw - 6.2rem) / (var(--lettres) * 0.56))));
+  }
+}
+
 /* Tablette debout : tout tient sans défiler. */
 @media (max-width: 999px) {
+  .marque em {
+    display: none;
+  }
   .grand .machine .molette {
     display: none;
   }
@@ -1097,6 +1182,9 @@ html.grand {
     align-self: center;
     min-height: 60vh;
     align-content: center;
+  }
+  .grand .seuil main > .panneau {
+    min-height: 0;
   }
   .grand .seuil main > .touche,
   .grand .copies {

@@ -378,7 +378,7 @@ function Marque({ partie: p, gauche }: { partie: Partie; gauche: Camp }) {
   const [g, d] = [p.joueurs[gauche], p.joueurs[autre(gauche)]];
   return (
     <p className="marque">
-      Manche {p.manche}
+      <em>Manche {p.manche}</em>
       <span className={`camp-${gauche}`}>{g.nom}</span>
       <b>
         {g.victoires} – {d.victoires}
