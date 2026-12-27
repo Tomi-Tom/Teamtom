@@ -1,0 +1,24 @@
+{
+  "name": "teamtom",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Teamtom — devine la team secrète d'en face, à deux : sur un seul téléphone, ou chacun le sien",
+  "type": "module",
+  "workspaces": ["packages/engine", "packages/server", "packages/client", "packages/worker"],
+  "scripts": {
+    "dev": "npm run dev -w @teamtom/client",
+    "dev:salon": "npm run dev -w @teamtom/server",
+    "dev:en-ligne": "npm-run-all --parallel dev:salon dev",
+    "build": "npm run build -w @teamtom/engine && npm run build -w @teamtom/client",
+    "test": "npm-run-all --parallel test:*",
+    "test:engine": "npm run test -w @teamtom/engine",
+    "test:server": "npm run test -w @teamtom/server",
+    "test:worker": "npm run test -w @teamtom/worker",
+    "test:client": "npm run test -w @teamtom/client",
+    "typecheck": "npm run typecheck -w @teamtom/engine && npm run typecheck -w @teamtom/server && npm run typecheck -w @teamtom/worker && npm run typecheck -w @teamtom/client",
+    "worker:dev": "npm run build -w @teamtom/engine && npm run dev -w @teamtom/worker",
+    "worker:deploy": "npm run build -w @teamtom/engine && npm run deploy -w @teamtom/worker"
+  },
+  "devDependencies": { "typescript": "^5.7.3", "npm-run-all": "^4.1.5" },
+  "engines": { "node": ">=20" }
+}
