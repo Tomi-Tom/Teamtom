@@ -62,7 +62,7 @@ kbd { display: inline-block; padding: .22em .5em .12em; border: 1.5px solid curr
 .score { display: inline-flex; align-items: center; gap: 6px; }
 .score i { width: 24px; height: 13px; border-radius: 3px; border: 2px solid currentColor; opacity: .75; }
 .score i.on { opacity: 1; } .score i.b.on { background: #2f8fbd; } .score i.j.on { background: #ffcb35; }
-.score b { margin: 3px 3px 0; }
+.score b { margin: 0 3px; }
 .rate { display: inline-block; font-weight: 800; color: #b3241d; }
 .essai { display: inline-block; padding: 7px 14px 4px; background: var(--papier); color: var(--encre); font: 600 18px/1.25 Overpass, sans-serif; box-shadow: var(--ox) var(--oy) var(--of) var(--oc); transform: rotate(var(--r, 0deg)); white-space: nowrap; }
 .essai s { text-decoration-thickness: 2px; text-decoration-color: #b3241d; }
