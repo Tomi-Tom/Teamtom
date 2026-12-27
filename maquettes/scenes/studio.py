@@ -1,7 +1,7 @@
 """Direction C : la nature morte. Deux papiers de couleur, un rouleau de ruban géant, un soleil dur."""
 from commun import *
 
-BLEU, JAUNE = '#4c9cc4', '#f6bf1f'
+BLEU, JAUNE = '#4596c2', '#fcc81a'
 
 
 def papier(nom, couleur):
@@ -13,7 +13,7 @@ def papier(nom, couleur):
 
 
 def plastique(nom, couleur):
-    return simple(nom, couleur, 0.24, vernis=0.5, grain=0.03, g_ech=14)
+    return simple(nom, couleur, 0.34, vernis=0.22, grain=0.03, g_ech=14)
 
 
 def feuille(px0, px1, couleur, z=0.07, bord=1.0):
@@ -45,11 +45,11 @@ def rouleau(cx, cy, r0, r1, tours, larg, m, suite, sens=-1):
         a = s * math.pi / 2
         pts.append(((x0 + (x1 - x0) * t, bout[1], (larg / 2) * math.cos(a) + .02 + .02 * s), (0, math.sin(a), math.cos(a)), larg))
     pts.append(((xf, bout[1], .04), (0, 1, 0), larg))
-    return ruban(pts, m)
+    return ruban(pts, m, 0.022, simple('tranche', '#e6e0d0', 0.5))
 
 
-def eclairage(force=5.6):
+def eclairage(force=4.4):
     monde('#dbe7f5', 0.62)
     d = Vector((0.72, -0.52, -0.62)).normalized()
-    lampe('SUN', (0, 0, 20), Vector((0, 0, 20)) + d, '#fff1d9', force, 0.012)
-    lampe('AREA', (-5, 8, 9), (0, 0, 0), '#ffffff', 260, 9, 1.2)
+    lampe('SUN', (0, 0, 20), Vector((0, 0, 20)) + d, '#fff6e6', force, 0.012)
+    lampe('AREA', (-5, 8, 9), (0, 0, 0), '#ffffff', 220, 9, 1.2, reflet=True)

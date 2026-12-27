@@ -1,14 +1,14 @@
 """Direction A : le casier ouvert, le soir. Dedans, c'est dedans ; dehors, c'est sur la porte."""
 from commun import *
 
-BLEU, BLEU2 = '#5f9ab3', '#4b8299'
-JAUNE, JAUNE2 = '#f0bf35', '#d9a321'
+BLEU, BLEU2 = '#6dabc6', '#558fa9'
+JAUNE, JAUNE2 = '#f7c93e', '#e6b12a'
 
 
 def matieres():
     return dict(
         bleu=tole('bleu', BLEU, BLEU2, 0.75), jaune=tole('jaune', JAUNE, JAUNE2, 0.8),
-        nuit=tole('nuit', '#2a4a56', '#20404b', 0.5), fond=tole('fond', '#c98b35', '#a96f22', 0.3),
+        nuit=tole('nuit', '#2a4a56', '#20404b', 0.5), fond=tole('fond', '#d8ab62', '#bd8a42', 0.3),
         noir=simple('noir', '#0c1418', 0.7), chrome=simple('chrome', '#c9ced0', 0.22, 1.0),
         creme=simple('creme', '#e9dfc8', 0.42, vernis=0.15, grain=0.12, g_ech=90),
         gomme=simple('gomme', '#1b1f22', 0.6, grain=0.1), banc=bois('banc', '#7a4a28', '#47270f'),
@@ -28,8 +28,8 @@ def cavite(x0, y0, x1, y1, m, prof=2.0, tablette=None):
         t = P(720, tablette).y
         bloc((a.x, t - 0.06, -prof), (b.x, t, -0.12), m['fond'], 0.015)
     # Le néon, glissé derrière le linteau : on voit sa lumière, pas le tube.
-    lampe('AREA', ((a.x + b.x) / 2, b.y - 0.08, -0.35), ((a.x + b.x) / 2, a.y, -1.5), '#ffd9a0', 95, (b.x - a.x) * 0.85, 0.25)
-    lampe('AREA', ((a.x + b.x) / 2, (a.y + b.y) / 2, 0.9), ((a.x + b.x) / 2, (a.y + b.y) / 2, -2), '#ffe2b4', 26, (b.x - a.x) * 0.7, 2.5)
+    lampe('AREA', ((a.x + b.x) / 2, b.y - 0.08, -0.35), ((a.x + b.x) / 2, a.y, -1.5), '#ffe0ae', 105, (b.x - a.x) * 0.85, 0.25)
+    lampe('AREA', ((a.x + b.x) / 2, (a.y + b.y) / 2, 0.9), ((a.x + b.x) / 2, (a.y + b.y) / 2, -2), '#ffe9c8', 30, (b.x - a.x) * 0.7, 2.5)
 
 
 def pivot(px, angle):
@@ -47,7 +47,7 @@ def ouies(cx, y, larg, m, corps, n=4, parent=None, z=0.0, s=1):
         bloc((cx - larg / 2 - 0.02, yy + 0.02, z - 0.01), (cx + larg / 2 + 0.02, yy + 0.062, z + 0.05 * s), corps, 0.02, parent=parent)
 
 
-def porte(px, sens, larg, y0, y1, angle, corps, m, poignee=True):
+def porte(px, sens, larg, y0, y1, angle, corps, m, poignee=True, py=0.52):
     """sens = 1 : charnière à gauche. angle en degrés, 0 = fermée."""
     p = pivot(px, -angle * sens)
     h, b = P(720, y0).y, P(720, y1).y
@@ -65,9 +65,9 @@ def porte(px, sens, larg, y0, y1, angle, corps, m, poignee=True):
     ouies(cx, h - 0.32, larg * 0.42, m, corps, 3, p, z=-0.07, s=-1)
     if poignee:
         c = (larg - 0.33) * sens
-        bloc((c - .15, h - 1.02, -.01), (c + .15, h - 0.52, .035), m['chrome'], 0.03, parent=p)
-        bloc((c - .09, h - .95, .0), (c + .09, h - 0.59, .042), m['noir'], 0.02, parent=p)
-        bloc((c - .07, h - .80, .02), (c + .07, h - 0.62, .11), m['chrome'], 0.03, parent=p)
+        bloc((c - .15, h - py - .5, -.01), (c + .15, h - py, .035), m['chrome'], 0.03, parent=p)
+        bloc((c - .09, h - py - .43, .0), (c + .09, h - py - .07, .042), m['noir'], 0.02, parent=p)
+        bloc((c - .07, h - py - .28, .02), (c + .07, h - py - .10, .11), m['chrome'], 0.03, parent=p)
     for v in (h - 0.75, b + 0.75):
         o = cylindre((0, v, 0.0), 0.055, 0.42, m['chrome'], 'y')
         o.parent = p

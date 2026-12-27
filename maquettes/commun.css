@@ -13,6 +13,7 @@
 body { width: 1440px; height: 900px; overflow: hidden; color: var(--encre); font: 500 20px/1.3 Overpass, sans-serif; -webkit-font-smoothing: antialiased; }
 .scene { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #222 center / 100% 100%; perspective-origin: 720px 450px; }
 .scene > *, .abs { position: absolute; }
+.scene > header.barre { position: absolute; }
 button, input { font: inherit; color: inherit; border: 0; background: none; }
 button { cursor: pointer; }
 h1, h2, h3 { font-size: inherit; font-weight: inherit; }
@@ -40,7 +41,9 @@ ul { list-style: none; }
 .ruban.bleu { --fond: #2f7fa3; } .ruban.jaune { --fond: var(--jaune); color: #17242a; text-shadow: 0 .04em 0 rgb(255 255 255 / .55); }
 .neuf { outline: 0; }
 
-.tas { font-size: var(--t, 24px); }
+.tas { position: relative; font-size: var(--t, 24px); }
+.abs.tas, .scene > .tas { position: absolute; }
+h1, h2, p, li { text-wrap: balance; }
 .tas.rangs { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; gap: .42em .5em; }
 .tas.pile { display: flex; flex-direction: column; align-items: flex-start; gap: .36em; }
 .tas.rond { text-align: center; line-height: 0; }

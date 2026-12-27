@@ -30,7 +30,7 @@ jobs:
       - id: commun
         run: |
           s=maquettes/scenes; f=$(case ${{ matrix.scene }} in A-*) echo casiers;; B-*) echo gymnase;; *) echo studio;; esac)
-          echo "cle=$(cat $s/commun.py $s/$f.py $s/${{ matrix.scene }}.py maquettes/reglages.env | sha256sum | cut -c1-20)" >> "$GITHUB_OUTPUT"
+          echo "cle=$(cat $s/commun.py $s/$f.py $s/${{ matrix.scene }}.py maquettes/reglages.env .github/workflows/maquettes.yml | sha256sum | cut -c1-20)" >> "$GITHUB_OUTPUT"
       - id: deja
         uses: actions/cache@v4
         with:
@@ -51,14 +51,14 @@ jobs:
             curl -sfL https://download.blender.org/release/Blender4.2/$BLENDER.tar.xz -o /tmp/b.tar.xz
             mkdir -p ~/blender && tar xf /tmp/b.tar.xz -C ~/blender --strip-components 1
           fi
-          pip install -q fonttools
+          pip install -q fonttools skia-pathops
           g=https://raw.githubusercontent.com/google/fonts/main/ofl
           curl -sfL "$g/sofiasansextracondensed/SofiaSansExtraCondensed%5Bwght%5D.ttf" -o /tmp/v.ttf
           curl -sfL "$g/overpassmono/OverpassMono%5Bwght%5D.ttf" -o /tmp/r.ttf
           mkdir -p rendu
           cd maquettes
-          fonttools varLib.instancer /tmp/v.ttf wght=900 -o polices/varsity.ttf -q
-          fonttools varLib.instancer /tmp/r.ttf wght=700 -o polices/ruban.ttf -q
+          fonttools varLib.instancer /tmp/v.ttf wght=900 --remove-overlaps -o polices/varsity.ttf -q
+          fonttools varLib.instancer /tmp/r.ttf wght=700 --remove-overlaps -o polices/ruban.ttf -q
           set -a; . ./reglages.env; set +a
           PYTHONPATH=scenes ~/blender/blender -b --python-use-system-env --python-exit-code 1 -P scenes/${{ matrix.scene }}.py -- ${{ matrix.scene }} "$GITHUB_WORKSPACE/rendu" | grep -vE '^Fra:.*Sample' | tail -40
           test -f "$GITHUB_WORKSPACE/rendu/${{ matrix.scene }}.png"

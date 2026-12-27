@@ -263,7 +263,7 @@ def ballon(c, r, tourne=(0.5, 0.3, 0.2)):
     return o
 
 
-def ruban(points, m, epais=0.018):
+def ruban(points, m, epais=0.018, tranche=None):
     """Une bande de plastique : [(centre, direction de la largeur, largeur)]."""
     me = bpy.data.meshes.new('ruban')
     vs = []
@@ -276,6 +276,11 @@ def ruban(points, m, epais=0.018):
     bpy.context.scene.collection.objects.link(o)
     s = o.modifiers.new('e', 'SOLIDIFY')
     s.thickness, s.offset = epais, 0
+    if tranche:
+        s.material_offset_rim = 1
+        me.materials.append(m)
+        me.materials.append(tranche)
+        return o
     return pose(o, m)
 
 
@@ -291,7 +296,7 @@ def texte(mot, police, taille, c, m, relief=0.0, arrondi=0.0, tourne=0.0, ecart=
 
 
 # ---------- lumières ----------
-def lampe(genre, c, vers, couleur, force, taille=1.0, taille_y=None, vue=False):
+def lampe(genre, c, vers, couleur, force, taille=1.0, taille_y=None, vue=False, reflet=False):
     l = bpy.data.lights.new('l', genre)
     l.color, l.energy = rgb(couleur)[:3], force
     if genre == 'AREA':
@@ -304,5 +309,5 @@ def lampe(genre, c, vers, couleur, force, taille=1.0, taille_y=None, vue=False):
     bpy.context.scene.collection.objects.link(o)
     o.location = c
     o.rotation_euler = (Vector(vers) - Vector(c)).to_track_quat('-Z', 'Y').to_euler()
-    o.visible_camera = vue
+    o.visible_camera, o.visible_glossy = vue, reflet
     return o

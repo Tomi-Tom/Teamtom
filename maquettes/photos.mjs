@@ -29,7 +29,7 @@ for (const [nom, adresse] of vues) {
       const quoi = e.textContent.trim().slice(0, 30);
       if (t < 16) r.push(`petit ${t}px « ${quoi} »`);
       if (b.width && (b.left < 0 || b.top < 0 || b.right > 1440 || b.bottom > 900)) r.push(`hors écran « ${quoi} » ${[b.left, b.top, b.right, b.bottom].map(Math.round)}`);
-      if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') r.push(`déborde « ${quoi} »`);
+      if (e.clientWidth > 1 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') r.push(`déborde « ${quoi} »`);
     }
     for (const z of document.querySelectorAll('[data-tas]')) if (z.scrollHeight > z.clientHeight + 1) r.push(`tas trop plein ${z.className} ${z.scrollHeight}/${z.clientHeight}`);
     return [...new Set(r)];

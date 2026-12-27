@@ -9,29 +9,29 @@
   .barre { left: 28px; right: 28px; top: 8px; height: 40px; font-size: 19px; font-weight: 700; }
   .barre .milieu { position: absolute; left: 560px; display: flex; gap: 26px; } .barre .fin { margin-left: auto; }
   svg { inset: 0; mix-blend-mode: multiply; font: 900 52px Terrain; letter-spacing: .05em; }
-  .bib { left: 214px; top: 186px; width: 276px; height: 122px; padding: 12px 0 0; text-align: center; background: linear-gradient(165deg, #fffef8, #ece6d6); border-radius: 5px; transform: rotate(-2deg); box-shadow: 5px 6px 5px rgb(10 25 40 / .45); }
+  .bib { left: 202px; top: 180px; width: 300px; height: 132px; padding: 13px 0 0; text-align: center; background: linear-gradient(165deg, #fffef8, #ece6d6); border-radius: 5px; transform: rotate(-2deg); box-shadow: 5px 6px 5px rgb(10 25 40 / .45); }
   .bib::before, .bib::after { content: ''; position: absolute; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: #7c8587; box-shadow: inset 1px 1px 1px #333; } .bib::before { left: 10px; } .bib::after { right: 10px; }
-  .bib p { font-size: 20px; font-weight: 700; } .bib strong { display: block; font: 900 86px/.95 Terrain; color: #c4302b; }
+  .bib p { font-size: 23px; font-weight: 700; } .bib strong { display: block; font: 900 96px/.92 Terrain; color: #c4302b; }
   .dans { left: 82px; top: 322px; width: 540px; height: 340px; }
-  .hors { left: 664px; top: 150px; width: 262px; height: 430px; }
+  .hors { left: 668px; top: 150px; width: 304px; height: 430px; }
   h3 { font: 800 34px/1 Terrain; letter-spacing: .02em; }
-  .petit { left: 1036px; top: 128px; width: 340px; height: 290px; }
-  .hors2 { left: 980px; top: 522px; width: 430px; height: 128px; }
+  .petit { left: 1052px; top: 128px; width: 340px; height: 290px; }
+  .hors2 { left: 1024px; top: 522px; width: 386px; height: 160px; }
   .revoir { font-size: 18px; font-weight: 700; }
   .consigne { left: 40px; top: 748px; width: 380px; } .consigne h1 { font: 900 50px/.92 Terrain; } .consigne p { margin-top: 8px; font-size: 20px; font-weight: 600; }
-  .fente { left: 440px; top: 770px; width: 606px; height: 86px; padding: 6px 28px 0; font-size: 54px; background: linear-gradient(rgb(255 255 255 / .3), transparent 12% 84%, rgb(0 0 0 / .4)), linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .1) 40% 55%, transparent 64%), #1a1e21; box-shadow: 4px 5px 4px rgb(60 25 0 / .5); }
-  .touche { left: 1090px; top: 776px; width: 276px; height: 72px; padding-top: 4px; font-size: 28px; font-weight: 800; color: #2b2003; }
+  .fente { left: 476px; top: 767px; width: 550px; height: 92px; padding-top: 6px; font-size: 56px; }
+  .touche { left: 1194px; top: 776px; width: 192px; height: 72px; padding-top: 4px; font-size: 24px; font-weight: 800; color: #2b2003; }
 </style>
 <main class="scene">
-  <svg width="1440" height="900" aria-hidden="true"><path id="a" d="M52 418a300 300 0 0 1 600 0" fill="none"/><path id="b" d="M1012 268a194 194 0 0 1 388 0" fill="none"/>
+  <svg width="1440" height="900" aria-hidden="true"><path id="a" d="M52 418a300 300 0 0 1 600 0" fill="none"/><path id="b" d="M1034 268a188 188 0 0 1 376 0" fill="none"/>
     <text fill="#1b5673" text-anchor="middle"><textPath href="#a" startOffset="50%">LA TEAM DE LÉA</textPath></text><text fill="#7a4d00" text-anchor="middle" font-size="38"><textPath href="#b" startOffset="50%">LA TEAM DE TOM</textPath></text></svg>
   <header class="barre"><button>Arcade</button><span class="milieu"><span>Manche 2, tour <b data-tour>8</b></span><span>Léa <b>1</b></span><span>Tom <b>0</b></span></span><button class="fin">Menu</button></header>
   <div class="bib"><p>Les personnages qui</p><strong>?</strong></div>
   <div class="tas rond dans" data-tas="lea +" data-rond="270 96 262" data-max="40" data-fou=".8"></div>
-  <h3 style="left:664px;top:104px">Dehors</h3><div class="tas pile hors" data-tas="lea -" data-max="36" data-fou="4"></div>
+  <h3 style="left:668px;top:104px">Dehors</h3><div class="tas pile hors" data-tas="lea -" data-max="36" data-fou="4"></div>
   <p class="essai" data-des="7" style="left:660px;top:640px;--r:-2deg;padding-inline:12px"><s>qui portent une cape</s> <span class="rate">raté</span></p>
-  <div class="tas rond petit" data-tas="tom +" data-rond="170 140 168" data-max="28" data-fou=".8"></div>
-  <h3 style="left:982px;top:478px">Dehors</h3><button class="revoir" style="right:30px;top:478px">Revoir ma team <kbd>T</kbd></button>
+  <div class="tas rond petit" data-tas="tom +" data-rond="170 140 162" data-max="28" data-fou=".8"></div>
+  <h3 style="left:1024px;top:478px">Dehors</h3><button class="revoir" style="right:30px;top:478px">Revoir ma team <kbd>T</kbd></button>
   <div class="tas rangs hors2" data-tas="tom -" data-max="26" data-fou="2"></div>
   <div class="consigne"><h1>Tom, propose un personnage</h1><p>Léa dira s’il est dans sa team.</p></div>
   <div class="saisie fente">Spirou<i></i></div>
