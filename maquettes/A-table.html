@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Teamtom, direction A, la table</title>
+<link rel="stylesheet" href="commun.css">
+<script src="commun.js" defer></script>
+<style>
+  .scene { background-image: url(decors/A-table.png); perspective: 1400px; color: #f3efe2; }
+  .barre { left: 484px; right: 40px; top: 10px; height: 40px; }
+  .barre .fin { margin-left: auto; }
+  .porte { left: 10px; top: 62px; width: 460px; height: 588px; transform-origin: 100% 388px; transform: rotateY(46deg) translateZ(7px); }
+  .porte h3, .fond h3 { font-size: 26px; font-weight: 800; }
+  .porte h3 { left: 40px; top: 88px; color: #0d2029; }
+  .porte .tas { left: 38px; top: 132px; width: 392px; height: 400px; }
+  .fond { left: 470px; top: 62px; width: 460px; height: 588px; transform: translateZ(-196px); --oy: 7px; --of: 8px; --oc: rgb(50 20 0 / .55); }
+  .fond h3 { left: 26px; top: 176px; color: #3a1c04; }
+  .fond .tas { left: 24px; top: 216px; width: 416px; height: 276px; }
+  .fiche { left: 498px; top: 76px; width: 404px; background: linear-gradient(170deg, #fffdf4, #f3e8cd); color: var(--encre); transform: rotate(-1.4deg); box-shadow: 0 14px 18px rgb(40 15 0 / .5), 0 1px 2px rgb(0 0 0 / .4); }
+  .fiche h2 { padding: 7px 18px 3px; background: linear-gradient(#cf372f, #b92a23); color: #fff; font-size: 22px; font-weight: 800; }
+  .fiche p { padding: 12px 18px 12px; font-size: 32px; font-weight: 800; line-height: 1.22; letter-spacing: -.01em; }
+  .fiche u { display: inline-block; height: .78em; margin-left: .12em; vertical-align: -.08em; background: #15191c; text-decoration: none; border-radius: 3px 6px 2px 5px; transform: rotate(-.6deg); }
+  .jaune-porte { left: 968px; top: 62px; width: 432px; height: 588px; color: #2b2003; --oy: 3px; }
+  .jaune-porte h2 { left: 30px; top: 84px; font-size: 26px; font-weight: 800; }
+  .jaune-porte h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .jaune-porte .g { left: 30px; width: 372px; }
+  .jaune-porte .tas { height: 158px; }
+  .revoir { left: 30px; bottom: 26px; font-size: 18px; font-weight: 700; }
+  .consigne { left: 306px; top: 700px; width: 786px; display: flex; align-items: baseline; justify-content: center; gap: 18px; white-space: nowrap; text-shadow: 0 2px 6px rgb(0 0 0 / .6); }
+  .consigne h1 { font-size: 36px; font-weight: 800; letter-spacing: -.01em; }
+  .consigne p { font-size: 20px; color: #cfdfe3; }
+  .fente { left: 336px; top: 796px; width: 510px; height: 72px; padding: 6px 24px 0; font-size: 44px; background: linear-gradient(rgb(255 255 255 / .22), transparent 14% 80%, rgb(0 0 0 / .4)), #1a1e21; border-radius: 3px; }
+  .touche { left: 876px; top: 794px; width: 190px; height: 68px; padding-top: 4px; font-size: 25px; font-weight: 800; color: #2b2003; }
+</style>
+<main class="scene">
+  <header class="barre"><span>Manche 2, tour <b data-tour>8</b></span><span>Léa <b>1</b></span><span>Tom <b>0</b></span><button class="fin">Son</button><button>Menu</button></header>
+  <section class="porte" aria-label="Dehors"><h3 class="abs">Dehors</h3><div class="abs tas rangs" data-tas="lea -" data-max="42" data-fou="2"></div></section>
+  <section class="fond" aria-label="Dedans"><h3 class="abs">Dedans</h3><div class="abs tas pile" data-tas="lea +" data-max="42" data-fou=".7"></div></section>
+  <section class="fiche"><h2>La team de Léa</h2><p>Les personnages qui <u style="width:96px;margin-left:0"></u> <u style="width:52px"></u> <u style="width:170px"></u></p></section>
+  <p class="essai" data-des="7" style="left:600px;top:606px;--r:1.6deg"><s>qui portent une cape</s> <span class="rate">raté</span></p>
+  <section class="jaune-porte">
+    <h2 class="abs">La team de Tom</h2>
+    <div class="abs g" style="top:132px"><h3>Dedans</h3><div class="tas rangs" data-tas="tom +" data-max="27"></div></div>
+    <div class="abs g" style="top:332px"><h3>Dehors</h3><div class="tas rangs" data-tas="tom -" data-max="27"></div></div>
+    <button class="abs revoir">Revoir ma team <kbd>T</kbd></button>
+  </section>
+  <div class="consigne"><h1>Tom, propose un personnage</h1><p>Léa dira s’il est dans sa team.</p></div>
+  <div class="saisie fente">Spirou<i></i></div>
+  <button class="touche">Imprimer <kbd>↵</kbd></button>
+</main>
+</html>
