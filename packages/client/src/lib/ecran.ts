@@ -68,6 +68,8 @@ export function useMedia(requete: string): boolean {
 export const mouvementReduit = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function vibrer(motif: number | number[]): void {
+  // Sans geste avant (page rechargée sur la fin), le navigateur refuse et râle.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try {
     navigator.vibrate?.(motif);
   } catch {

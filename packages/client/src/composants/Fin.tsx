@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 import { gagnants, texteTeam, type Action, type Camp, type Niveau, type Partie } from '@teamtom/engine';
 
+import { mouvementReduit, vibrer } from '../lib/ecran.js';
 import { sons } from '../lib/sons.js';
 import { partager, textePartage, titreFin, typo } from '../lib/textes.js';
 import { Casier, PapierTeam } from './Casier.js';
@@ -21,19 +22,28 @@ export interface FinProps {
 
 export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: FinProps) {
   const [ouvert, setOuvert] = useState(false);
+  /** Les fiches montrent d'abord leur « ? », puis se retournent. */
+  const [revele, setRevele] = useState(false);
   const [niveau, setNiveau] = useState<Niveau>(p.niveau);
   const [note, setNote] = useState<string | null>(null);
   const { titre, detail } = titreFin(p, moi);
   const g = gagnants(p);
 
   useEffect(() => {
-    const id = window.setTimeout(() => {
+    const reduit = mouvementReduit();
+    const a = window.setTimeout(() => {
       setOuvert(true);
-      if (!contexte()) return;
-      sons.porte();
-      window.setTimeout(() => bruitages.verdict(moi === null || g.includes(moi) ? 'gagne' : 'perdu'), 260);
-    }, 350);
-    return () => window.clearTimeout(id);
+      if (contexte()) sons.porte();
+    }, reduit ? 0 : 450);
+    const b = window.setTimeout(() => {
+      setRevele(true);
+      vibrer([20, 40, 50]);
+      if (contexte()) bruitages.verdict(moi === null || g.includes(moi) ? 'gagne' : 'perdu');
+    }, reduit ? 0 : 1350);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
     // Une seule ouverture par fin de manche.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -50,7 +60,7 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: F
       <main>
         <h1>{titre}</h1>
         <p className="detail">{detail}</p>
-        <div className="deux-casiers">
+        <div className={`deux-casiers ${ouvert ? 'allume' : ''}`}>
           {([0, 1] as const).map((c) => (
             <Casier
               key={c}
@@ -60,7 +70,7 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: F
               dedans={
                 <>
                   <p className="fond-nom">{p.joueurs[c].nom}</p>
-                  <PapierTeam texte={texteTeam(p.joueurs[c].team) ?? ''} />
+                  <PapierTeam key={String(revele)} cachee={!revele} texte={texteTeam(p.joueurs[c].team) ?? ''} />
                 </>
               }
             />
@@ -98,7 +108,7 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: F
         <details className="recap">
           <summary>Revoir les étiquettes</summary>
           {([0, 1] as const).map((c) => (
-            <div key={c} className={`recap-porte camp-${c}`}>
+            <div key={c} className={`recap-porte tole camp-${c}`}>
               <h2>Porte de {p.joueurs[c].nom}</h2>
               <ul className="etiquettes">
                 {p.joueurs[c].porte.map((e) => (

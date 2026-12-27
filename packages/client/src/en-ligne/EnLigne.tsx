@@ -9,6 +9,7 @@ import { NOM_MAX, autre, type Action, type Camp, type Niveau } from '@teamtom/en
 import { normaliserCode, type MessageClient } from '@teamtom/server/protocole';
 
 import { ChoixNiveau } from '../composants/ChoixNiveau.js';
+import { DecorPorte } from '../composants/Decor.js';
 import { Fin } from '../composants/Fin.js';
 import { Preparation } from '../composants/Preparation.js';
 import { Table } from '../composants/Table.js';
@@ -224,6 +225,13 @@ function Seuil({
   return (
     <Cadre surRetour={surRetour}>
       <h1>{typo(invite ? 'On t’attend !' : 'Chacun le sien')}</h1>
+      <div className="panneau tole camp-1">
+        <DecorPorte camp={1} vie={false} />
+        <span className="ouies" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
       <label className="champ-nom">
         <span>Ton prénom</span>
         <input value={nom} maxLength={NOM_MAX} onChange={(e) => setNom(e.target.value)} autoComplete="off" autoCapitalize="words" spellCheck={false} placeholder="Prénom" />
@@ -240,6 +248,7 @@ function Seuil({
           Rejoindre
         </button>
       </form>
+      </div>
       <button type="button" className={`touche ${invite ? 'discrete' : ''}`} disabled={occupe} onClick={() => entrer(false)}>
         Ouvrir une partie
       </button>
@@ -256,12 +265,20 @@ function Attente({ code, niveau, surNiveau, surPartir }: { code: string; niveau:
   return (
     <>
       <h1>Il manque quelqu’un</h1>
-      <p>{typo('Envoie le lien, ou dicte ce code :')}</p>
-      <p className="code-partie">
-        <span className="ruban">
-          <span className="lettres">{code}</span>
+      <div className="panneau tole camp-1">
+        <DecorPorte camp={1} />
+        <span className="ouies" aria-hidden="true">
+          <i />
+          <i />
+          <i />
         </span>
-      </p>
+        <p>{typo('Ce casier est libre. Envoie le lien, ou dicte ce code :')}</p>
+        <p className="code-partie">
+          <span className="ruban">
+            <span className="lettres">{code}</span>
+          </span>
+        </p>
+      </div>
       <button
         type="button"
         className="touche"

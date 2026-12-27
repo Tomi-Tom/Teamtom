@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import { NOM_MAX, type Niveau } from '@teamtom/engine';
 
+import { DecorPorte } from '../composants/Decor.js';
 import { lirePrenoms } from '../lib/memoire.js';
 import { typo } from '../lib/textes.js';
 
@@ -23,8 +24,14 @@ export function Prenoms({ niveau, erreur, surDebut, surRetour }: { niveau: Nivea
         <h1>{typo('À qui sont les casiers ?')}</h1>
         <div className="deux-noms">
           {([0, 1] as const).map((c) => (
-            <label key={c} className={`casier-nom camp-${c}`}>
-              <span>Casier {c === 0 ? 'bleu' : 'jaune'}</span>
+            <label key={c} className={`casier-nom tole camp-${c}`}>
+              <DecorPorte camp={c} vie={false} />
+              <span className="ouies" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="quel-casier">Casier {c === 0 ? 'bleu' : 'jaune'}</span>
               <input
                 value={noms[c]}
                 maxLength={NOM_MAX}

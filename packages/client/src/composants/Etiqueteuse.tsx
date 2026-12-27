@@ -2,7 +2,7 @@
  * L'étiqueteuse, sous le pouce. Son contenu suit la phase ; ce qu'elle dit en
  * haut répond toujours à la même question : c'est à qui, et de faire quoi ?
  */
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 
 import {
   PERSONNAGE_MAX,
@@ -132,7 +132,7 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir }: Et
       {aMoi && p.phase === 'juger' && p.attente !== null && (
         <>
           <AJuger key={p.attente} nom={p.attente} surVerdict={(verdict) => jouer({ t: 'juger', verdict })} />
-          {maTeam && <p className="ma-team">Ta team : {maTeam}</p>}
+          {maTeam && <p className="ma-team">{typo(`Ta team : ${maTeam}`)}</p>}
           <div className="touches deux">
             <button type="button" className="touche dehors" disabled={bloque} onClick={() => jouer({ t: 'juger', verdict: 'dehors' })}>
               Dehors
@@ -158,7 +158,7 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir }: Et
             </p>
             {maTeam && (
               <p className="bout-papier vraie">
-                <small>{typo('Ta vraie team :')}</small> {maTeam}
+                <small>{typo('Ta vraie team :')}</small> {typo(maTeam)}
               </p>
             )}
           </div>
@@ -185,7 +185,8 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir }: Et
             value={saisie === 'nom' ? nom : regle}
             maxLength={saisie === 'nom' ? PERSONNAGE_MAX : REGLE_MAX}
             onChange={(e) => taper(e.target.value)}
-            placeholder={saisie === 'nom' ? 'Dark Vador' : 'sont chauves'}
+            style={{ '--lettres': nom.length } as CSSProperties}
+            placeholder={saisie === 'nom' ? 'Zorro' : 'sont chauves'}
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}

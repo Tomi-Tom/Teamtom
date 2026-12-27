@@ -1,10 +1,13 @@
 /**
- * Un casier : le fond, et la porte de tôle qui s'ouvre dessus. Le contenu du
- * fond n'existe dans la page que porte ouverte : fermé, il n'y a rien à trouver.
+ * Un casier : le fond éclairé, et la porte de tôle qui s'ouvre dessus. La fiche
+ * de la team n'existe dans la page que porte ouverte : fermé, il n'y a rien à trouver.
  */
 import type { ReactNode, Ref } from 'react';
 
 import type { Camp } from '@teamtom/engine';
+
+import { typo } from '../lib/textes.js';
+import { DecorFond, DecorPorte } from './Decor.js';
 
 export interface CasierProps {
   camp: Camp;
@@ -21,8 +24,12 @@ export interface CasierProps {
 export function Casier({ camp, nom, ouvert, dedans, children, className = '', ref }: CasierProps) {
   return (
     <section ref={ref} className={`casier camp-${camp} ${ouvert ? 'est-ouvert' : ''} ${className}`} aria-label={`Casier de ${nom}`}>
-      <div className="fond">{ouvert && dedans}</div>
-      <div className="porte">
+      <div className="fond">
+        <DecorFond />
+        {ouvert && dedans}
+      </div>
+      <div className="porte tole">
+        <DecorPorte camp={camp} />
         <div className="ouies" aria-hidden="true">
           <i />
           <i />
@@ -38,11 +45,21 @@ export function Casier({ camp, nom, ouvert, dedans, children, className = '', re
   );
 }
 
-/** Le papier scotché au fond du casier, avec la team écrite dessus. */
-export function PapierTeam({ texte }: { texte: string }) {
+/** La fiche accrochée au fond du casier, bandeau rouge et team en grand. */
+export function PapierTeam({ texte, cachee = false }: { texte: string; cachee?: boolean }) {
   return (
-    <p className="papier-team" role="status">
-      <span>La team des personnages</span> <strong>{texte}</strong>
-    </p>
+    <div className={`fiche ${cachee ? 'cachee' : ''}`} role="status">
+      <b>Team</b>
+      {cachee ? (
+        <strong className="mystere" aria-hidden="true">
+          ?
+        </strong>
+      ) : (
+        <p>
+          {' '}
+          <span className="des-personnages">des personnages</span> <strong>{typo(texte)}</strong>
+        </p>
+      )}
+    </div>
   );
 }

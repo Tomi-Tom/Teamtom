@@ -1,7 +1,7 @@
 /* Teamtom : un couloir de casiers. Tôle peinte, ruban gaufré, papier scotché. */
 
 :root {
-  --mur: #16303b;
+  --mur: #14242c;
   --encre: #14242c;
   --bleu: #6fa3b8;
   --bleu-clair: #8fbccd;
@@ -13,9 +13,9 @@
   --plastique-ombre: #cbbd9c;
   --papier: #fbf7ea;
   --noir-ruban: #1d2124;
-  --vert: #1b7546;
-  --vert-ombre: #0f4f2d;
-  --rouge: #b3261c;
+  --vert: #1a7f46;
+  --vert-ombre: #0d4a28;
+  --rouge: #c4302b;
   --rouge-ombre: #7c150e;
   --craie: #e9f1f2;
 
@@ -635,8 +635,8 @@ h2:focus-visible,
   --chant: var(--rouge-ombre);
 }
 .touche.discrete {
-  --face: #dccfae;
-  --chant: #a89870;
+  --face: #d9caa2;
+  --chant: #97875c;
   color: var(--encre);
   min-height: 46px;
   font-size: 1rem;
