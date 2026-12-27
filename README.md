@@ -79,11 +79,11 @@ la même chose. Sur téléphone, une porte à la fois ; couché ou sur ordinateu
 
 ## Mise en ligne
 
-- **La page** : `vercel.json` est prêt. `VITE_CHANNEL_URL` n'y est **pas** posée tant que le serveur n'est
-  pas en ligne : d'ici là, « Chacun le sien » répond « Bientôt » et propose un seul téléphone.
-- **Le serveur** se déploie à la main, après `npx wrangler login` une fois : `npm run worker:deploy`.
-  Ensuite, dans `vercel.json`, mettre `VITE_CHANNEL_URL=wss://<adresse du worker>/ws` devant
-  `npm run build -w @teamtom/client`, comme dans Undertom.
+- **La page** : projet Vercel `teamtom`. Tant que le dépôt n'y est pas relié (l'application Vercel de
+  GitHub doit avoir accès à `Teamtom`), un push ne publie rien : lancer
+  `vercel deploy --prod --scope tomitoms-projects`. `VITE_CHANNEL_URL` est posée dans `vercel.json`.
+- **Le serveur** : le Worker `teamtom-salon`, à la main, avec `npm run worker:deploy`
+  (après `npx wrangler login` une fois).
 
 Variables (noms seulement) : `VITE_CHANNEL_URL` (adresse du serveur), `ORIGINES` (sites admis, dans
 `packages/worker/wrangler.jsonc`), `PORT` et `HOST` (salon local).
