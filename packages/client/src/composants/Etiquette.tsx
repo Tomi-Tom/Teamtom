@@ -1,4 +1,6 @@
 /** Une étiquette de l'étiqueteuse, collée sur une porte. */
+import type { CSSProperties } from 'react';
+
 import type { Etiquette as Donnee } from '@teamtom/engine';
 
 /** Un peu de travers, mais toujours pareil pour une même étiquette. */
@@ -14,7 +16,7 @@ export function Etiquette({ e, neuve, surToucher }: { e: Donnee; neuve: boolean;
       {e.corrigee && <span className="corrigee">corrigée</span>}
     </>
   );
-  const props = { className: `etiquette ${neuve ? 'neuve' : ''}`, style: { rotate: travers(e.id) }, 'data-id': e.id };
+  const props = { className: `etiquette ${neuve ? 'neuve' : ''}`, style: { rotate: travers(e.id), '--lettres': [...e.nom].length } as CSSProperties, 'data-id': e.id };
   return surToucher ? (
     <button type="button" {...props} title="Corriger cette étiquette" onClick={surToucher}>
       {contenu}

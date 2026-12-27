@@ -2,7 +2,7 @@
  * Un casier : le fond éclairé, et la porte de tôle qui s'ouvre dessus. La fiche
  * de la team n'existe dans la page que porte ouverte : fermé, il n'y a rien à trouver.
  */
-import type { ReactNode, Ref } from 'react';
+import type { CSSProperties, ReactNode, Ref } from 'react';
 
 import type { Camp } from '@teamtom/engine';
 
@@ -41,7 +41,9 @@ export function Casier({ camp, nom, plaque = nom, ouvert, dedans, coffre, childr
           <i />
         </div>
         <div className="serrure">
-          <span className="porte-nom">{plaque}</span>
+          <span className="porte-nom" style={{ '--lettres': plaque.length } as CSSProperties}>
+            {plaque}
+          </span>
           <span className="poignee" aria-hidden="true" />
         </div>
         {children}

@@ -32,6 +32,10 @@ const propose = async () => { await ecrit(noms[n++], 'Imprimer'); await p.getByT
 const juge = (dedans) => repond(dedans ? 'ArrowRight' : 'ArrowLeft', dedans ? 'Dedans' : 'Dehors');
 // Écrire ne déclenche rien, même T et les flèches.
 if (!doigt) { await k.type('Tt'); await k.press('ArrowLeft'); await k.press('ArrowRight'); ko((await partie()).phase === 'proposer' && (await p.locator('#saisie').inputValue()) === 'Tt', 'T et flèches dans le champ n’écrivent que du texte'); for (let i = 0; i < 2; i++) await k.press('Backspace'); }
+if (doigt) { // Le clavier d'une tablette réduit la page : la composition ne doit pas changer sous les doigts.
+  const { width, height } = p.viewportSize(); await clic(p.locator('#saisie')); await p.setViewportSize({ width, height: Math.round(height * 0.52) }); await vue('clavier-ouvert', 700);
+  ko(await p.evaluate(() => document.documentElement.classList.contains('grand')) && await p.actif('#saisie'), 'clavier ouvert, même composition et même champ'); await p.setViewportSize({ width, height }); await p.waitForTimeout(500);
+}
 await propose(); await vue('juger');
 if (clavier) { await k.down('t'); await vue('revoir'); ko(await p.locator('.fiche').count() === 1, 'T tenue montre la fiche'); await k.up('t'); await p.waitForTimeout(150); await cache('T lâchée'); await juge(true); }
 else if (!doigt) { const r = await p.locator('.coffre-prise').boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + 30); await p.mouse.down(); await vue('revoir'); await p.mouse.up(); await p.waitForTimeout(150); await cache('coffre lâché');

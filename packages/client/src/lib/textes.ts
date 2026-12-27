@@ -27,7 +27,7 @@ export function consigne(p: Partie, moi: Camp | null, clavier = false): Consigne
   if (moi === null || camp === moi) {
     switch (p.phase) {
       case 'juger':
-        return c('Dans ta team, ou pas ?', clavier ? 'Glisse l’étiquette, clique, ou prends les flèches.' : 'Glisse l’étiquette, ou appuie.');
+        return c('Dans ta team, ou pas ?', clavier ? 'Glisse, clique, ou prends les flèches.' : 'Glisse l’étiquette, ou appuie.');
       case 'deviner':
         return c(`La règle ${de(face)}, tu l’as ?`, 'Un essai par tour. Se taire est permis.');
       case 'valider':

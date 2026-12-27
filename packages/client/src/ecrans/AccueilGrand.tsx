@@ -161,9 +161,11 @@ export function AccueilGrand({ niveau, surNiveau, reprises, surJouer, surEntrer 
               {enLigne && (
                 <form
                   className="formulaire"
-                  onSubmit={(e: FormEvent) => {
+                  onSubmit={(e: FormEvent) => e.preventDefault()}
+                  onKeyDown={(e) => {
+                    // Deux boutons, donc pas d'envoi tout seul : avec un code Entrée rejoint, sans code elle ouvre.
+                    if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement)) return;
                     e.preventDefault();
-                    // Entrée fait ce que le formulaire dit : avec un code on rejoint, sans code on ouvre.
                     entrer(code.trim() !== '');
                   }}
                 >

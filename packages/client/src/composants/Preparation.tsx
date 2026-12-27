@@ -76,7 +76,12 @@ export function Preparation({ partie: p, camp, partage, agir, bloque = false, ba
       <div className="scene-casier">
         <Casier camp={camp} nom={j.nom} ouvert={ouvert} dedans={texte && <PapierTeam texte={texte} />}>
           <p className="consigne-porte">
-            {consigne} <Raccourci touche="T" />
+            {consigne}
+            {clavier && (
+              <span className="ou-touche" aria-hidden="true">
+                {libre ? 'ou appuie sur' : 'ou'} <Raccourci touche="T" />
+              </span>
+            )}
           </p>
         </Casier>
         {libre ? (

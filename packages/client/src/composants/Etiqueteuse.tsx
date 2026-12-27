@@ -133,7 +133,7 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir, cach
   const montrerErreur = erreur !== null && erreur.n > vueErreur && aMoi;
   const boutonRevoir = revoir && (
     <button type="button" className="touche discrete revoir" {...revoir.prise}>
-      <span>Revoir ma team</span> <small>maintiens</small> <Raccourci touche="T" />
+      <span>Revoir ma team</span> <small className={clavier ? 'sr' : ''}>maintiens</small> <Raccourci touche="T" />
     </button>
   );
   const maTeam = moi !== null && !cachee && texteTeam(p.joueurs[moi].team);

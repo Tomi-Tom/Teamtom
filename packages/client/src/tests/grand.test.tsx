@@ -76,6 +76,25 @@ describe('à deux devant le même ordinateur', () => {
     expect(screen.getByRole('region', { name: 'Chacun son écran' })).toBeInTheDocument();
   });
 
+  it('en ligne, Entrée ouvre une partie, ou la rejoint si un code est tapé', () => {
+    for (const code of ['', 'kzqb']) {
+      FauxWS.tous = [];
+      FauxWS.surOuverture = null;
+      vi.stubGlobal('WebSocket', FauxWS);
+      const { unmount } = render(<App />);
+      const porte = within(screen.getByRole('region', { name: 'Chacun son écran' }));
+      const prenom = porte.getByPlaceholderText('Prénom');
+      fireEvent.keyDown(prenom, { key: 'Enter' });
+      expect(porte.getByRole('alert')).toHaveTextContent('Écris d’abord ton prénom.');
+      fireEvent.change(prenom, { target: { value: 'Léa' } });
+      fireEvent.change(porte.getByPlaceholderText('KZQB'), { target: { value: code } });
+      fireEvent.keyDown(prenom, { key: 'Enter' });
+      expect(FauxWS.tous.at(-1)?.url).toMatch(code ? /\?code=KZQB$/ : /\?creer=1$/);
+      unmount();
+      sessionStorage.clear();
+    }
+  });
+
   it('se joue aux flèches, et T ne montre la team que tenue, à celui qui répond', async () => {
     await commencer();
     expect(partie().phase).toBe('proposer');

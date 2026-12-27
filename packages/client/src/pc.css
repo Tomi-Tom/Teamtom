@@ -44,6 +44,12 @@ html.grand {
   min-height: 3rem;
   font-size: 1.12rem;
 }
+.grand .machine .deux .touche.discrete {
+  gap: 0.2rem 0.45rem;
+  padding-right: 0.4rem;
+  padding-left: 0.4rem;
+  font-size: 1.06rem;
+}
 .grand .touche small {
   font-size: 1rem;
 }
@@ -175,7 +181,7 @@ html.grand {
   border-radius: 3px;
 }
 .grand .couloir .porte-nom {
-  font-size: 1.45rem;
+  font-size: min(1.45rem, max(1rem, calc((100cqw - 8.2rem) / (var(--lettres) * 0.56))));
 }
 .grand .couloir .porte > .serrure .poignee {
   width: 1.7rem;
@@ -199,12 +205,17 @@ html.grand {
   pointer-events: none;
 }
 
+/* Un nom tient sur une ligne : coupé en deux, il aurait l'air de deux étiquettes.
+   Chaque long nom rétrécit donc pour lui seul. `--dispo` : la largeur du mur. */
+.grand .mur {
+  --dispo: calc(100cqw - 3.7rem);
+}
 .grand .mur .ruban {
-  font-size: var(--taille, 1.9rem);
-  line-height: 1.62;
+  font-size: min(var(--taille, 1.9rem), max(1rem, calc(var(--dispo) / (var(--lettres) * 0.63 + 1.2))));
+  line-height: 1.6;
 }
 .grand .mur .etiquettes {
-  gap: 0.25rem 0.75rem;
+  gap: 0.2rem 0.75rem;
 }
 .grand .mur .etiquette {
   min-height: 0;
@@ -228,10 +239,10 @@ html.grand {
 .grand .essais b {
   font-size: 1rem;
 }
+/* Au doigt : un appui de travers n'ouvre qu'une question, 40 px suffisent. */
 @media (pointer: coarse) {
-  .grand button.etiquette {
-    min-height: 44px;
-    min-width: 44px;
+  .grand .mur button.etiquette {
+    min-height: 40px;
   }
 }
 
@@ -783,8 +794,18 @@ html.grand {
     font-size: min(5.3rem, 6.6vw);
   }
   .cote-titre {
-    align-content: center;
-    gap: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .cote-titre > .titre-colle {
+    margin-top: auto;
+  }
+  /* Au pied du mur, à la hauteur du choix des teams. */
+  .cote-titre > .lien-regles {
+    min-height: 3.1rem;
+    margin-top: auto;
   }
   .etapes {
     grid-template-columns: minmax(0, 1fr);
@@ -806,7 +827,81 @@ html.grand {
   }
 }
 
+/* Tablette debout : tout tient sans défiler. */
+@media (max-width: 999px) {
+  .grand .machine .molette {
+    display: none;
+  }
+  .grand .a-qui {
+    padding-right: 1.5rem;
+  }
+  .accueil-grand main {
+    gap: 1rem;
+  }
+  .accueil-grand .titre-colle h1 {
+    font-size: min(5.6rem, 14vw);
+  }
+  .cote-titre,
+  .cote-casiers {
+    gap: 0.8rem;
+  }
+  .etapes li {
+    padding: 0.8rem 0.8rem 0.7rem;
+    font-size: 1.06rem;
+  }
+  .etapes strong {
+    font-size: 1.15rem;
+  }
+  .etapes .mini-fiche,
+  .etapes .mini-essai {
+    display: none;
+  }
+  .panneau-accueil {
+    padding: 1.4rem 1.3rem 1.5rem;
+  }
+  .panneau-accueil .ouies {
+    display: none;
+  }
+  .porte-accueil.camp-1 {
+    padding-left: 4.6rem;
+  }
+  .porte-accueil .entrebaillement .fiche {
+    width: 5.6rem;
+  }
+  .porte-accueil .entrebaillement .mystere {
+    padding-left: 1rem;
+  }
+  .porte-accueil .entrebaillement .ballon {
+    left: 0.4rem;
+    width: 3.4rem;
+  }
+}
+
 /* ---------- La préparation ---------- */
+/* Vue de loin, une grande porte ouverte ne passe plus sur les boutons. */
+.grand .scene-casier .casier,
+.grand .deux-casiers .casier {
+  perspective: 480rem;
+}
+.ou-touche {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+  font-size: 1.35rem;
+  font-weight: 650;
+}
+/* Le casier de droite s'ouvre vers la droite. */
+.grand .a-droite .scene-casier .porte {
+  transform-origin: right;
+}
+.grand .a-droite .scene-casier .casier:not(.est-ouvert) .porte {
+  transform: rotateY(15deg) scaleX(0.945);
+}
+.grand .a-droite .scene-casier .est-ouvert .porte {
+  transform: rotateY(79deg);
+}
 .grand .pour-toi h1 {
   font-size: 3rem;
 }
@@ -820,6 +915,12 @@ html.grand {
 }
 .grand .scene-casier .fond {
   padding: 1.5rem 1.5rem 22% 24%;
+}
+.grand .a-droite .scene-casier .fond {
+  padding: 1.5rem 24% 22% 1.5rem;
+}
+.grand .a-droite .scene-casier .decor-fond {
+  scale: -1 1;
 }
 .grand .scene-casier .porte {
   padding: 1.6rem 1.4rem;
@@ -841,11 +942,11 @@ html.grand {
   font-size: 2.2rem;
 }
 .grand .consigne-porte kbd {
-  margin-top: 0.4rem;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
 }
 .grand .pied {
   gap: 0.8rem;
+  padding-top: 2rem;
   width: min(100%, 36rem);
 }
 @media (min-width: 1000px) {
@@ -914,7 +1015,8 @@ html.grand {
   padding: 0.6rem 0 6rem;
 }
 .grand .panneau .code-partie .ruban {
-  font-size: min(9rem, 21vw);
+  font-size: min(9rem, 16vw);
+  white-space: nowrap;
 }
 .grand .en-ligne .note {
   user-select: text;
@@ -967,7 +1069,7 @@ html.grand {
     align-self: start;
   }
   .grand .panneau .code-partie .ruban {
-    font-size: min(12rem, 12vw);
+    font-size: min(9.4rem, 10.2vw);
   }
 }
 
@@ -985,7 +1087,7 @@ html.grand {
 }
 .grand .deux-casiers {
   gap: 1rem;
-  height: 52vh;
+  height: 46vh;
 }
 .grand .deux-casiers::before {
   z-index: -1;
@@ -1040,14 +1142,20 @@ html.grand {
   font-size: clamp(1.25rem, 7.4cqw, 1.9rem);
 }
 .grand .bilan {
+  --dispo: calc(79cqw - 2.4rem);
   padding: 0.2rem 0.3rem;
   text-align: left;
 }
 .grand .score {
   font-size: 1.25rem;
+  line-height: 1.12;
+}
+.grand .score span {
+  padding: 0.45rem 0.5rem 0.25rem;
+  white-space: normal;
 }
 .grand .score b {
-  font-size: 3.2rem;
+  font-size: 3rem;
 }
 .grand .actions-fin .touche:first-child {
   min-height: 4.2rem;
@@ -1134,4 +1242,11 @@ html.grand {
 }
 .grand .feuille .exemple .ruban {
   font-size: 1.2rem;
+}
+
+/* Une porte ouverte dépasse un peu de l'écran : ce n'est pas une raison de défiler. */
+@media (min-width: 1000px) and (min-height: 620px) {
+  .grand .ecran.fin {
+    overflow: hidden;
+  }
 }

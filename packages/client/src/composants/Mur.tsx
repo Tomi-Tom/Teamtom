@@ -1,13 +1,13 @@
 /**
  * Ce qui est collé sur une porte. Sur grand écran, les étiquettes sont aussi
  * grandes que la place le permet : énormes au début, plus petites à la
- * quinzième, jamais sous 17 px. Au-delà, le mur défile.
+ * quinzième, jamais sous 16 px. Au-delà, le mur défile.
  */
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 /** En rem. Le ruban et les papiers en dépendent, dans `pc.css`. */
 const MAX = 1.9;
-const MIN = 1.1;
+const MIN = 1;
 const PAS = 0.1;
 
 export interface MurProps {
