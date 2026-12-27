@@ -1,5 +1,6 @@
-"""Direction A : le casier ouvert, le soir. Dedans, c'est dedans ; dehors, c'est sur la porte."""
-from commun import *
+"""Le couloir, le soir. Dedans, c'est dedans ; dehors, c'est collé sur la porte.
+Mesures en pixels d'une scène de 1440 sur 900 : les mêmes que dans `bureau.css`, à cent près."""
+from outils import *
 
 BLEU, BLEU2 = '#6dabc6', '#558fa9'
 JAUNE, JAUNE2 = '#f7c93e', '#e6b12a'
@@ -13,6 +14,7 @@ def matieres():
         creme=simple('creme', '#e9dfc8', 0.42, vernis=0.15, grain=0.12, g_ech=90),
         gomme=simple('gomme', '#1b1f22', 0.6, grain=0.1), banc=bois('banc', '#7a4a28', '#47270f'),
         or_=simple('or', '#f3bd2c', 0.35, vernis=0.3, grain=0.05),
+        rouge=simple('rouge', '#c93029', 0.35, vernis=0.3, grain=0.05), vert=simple('vert', '#17834a', 0.35, vernis=0.3, grain=0.05),
     )
 
 
@@ -85,16 +87,23 @@ def rangee(m, x0, y0, x1, y1, pas, sauf):
         x += pas
 
 
-def machine(m, x0, y0, x1, y1, z, fente, touche):
-    """L'étiqueteuse : un bloc de plastique, une fente, une grosse touche."""
+def etabli(m):
+    """Le banc de bois, au premier plan."""
+    b = P(720, 806, 0.5).y
+    bloc((-14, b - 0.4, 0.5), (14, b, 6.0), m['banc'], 0.05)
+
+
+def machine(m, x0, x1, fentes, touches):
+    """L'étiqueteuse : un bloc de plastique, des fentes, de grosses touches."""
+    y0, y1, z = 772, 886, 3.0
     plaque(x0, y0, x1, y1, z - 1.3, z, m['creme'], 0.16, 6)
-    plaque(x0 + 14, y1 - 6, x0 + 90, y1 + 7, z - 1.0, z - .2, m['gomme'], 0.03)
-    plaque(x1 - 90, y1 - 6, x1 - 14, y1 + 7, z - 1.0, z - .2, m['gomme'], 0.03)
-    f0, g0, f1, g1 = fente
-    plaque(f0 - 9, g0 - 9, f1 + 9, g1 + 9, z - .2, z + .025, m['gomme'], 0.05, 4)
-    t0, u0, t1, u1 = touche
-    plaque(t0 - 7, u0 - 5, t1 + 7, u1 + 7, z - .2, z + .02, m['gomme'], 0.08, 4)
-    plaque(t0, u0, t1, u1, z - .1, z + .17, m['or_'], 0.09, 6)
+    for a in (x0 + 14, x1 - 90):
+        plaque(a, y1 - 6, a + 76, y1 + 7, z - 1.0, z - .2, m['gomme'], 0.03)
+    for f0, f1 in fentes:
+        plaque(f0 - 9, 787, f1 + 9, 877, z - .2, z + .025, m['gomme'], 0.05, 4)
+    for t0, t1, couleur in touches:
+        plaque(t0 - 7, 789, t1 + 7, 869, z - .2, z + .02, m['gomme'], 0.08, 4)
+        plaque(t0, 794, t1, 862, z - .1, z + .17, m[couleur], 0.09, 6)
     # La molette dépasse sur le côté : on la reconnaît, elle ne prend pas la place.
     c = P(x1 + 6, (y0 + y1) / 2, z - .6)
     cylindre(c, 0.42, 0.30, m['gomme'], 'x', 0.05)
@@ -105,11 +114,56 @@ def machine(m, x0, y0, x1, y1, z, fente, touche):
 
 
 def couloir(m, bas):
-    """Le mur, le socle et le banc."""
-    bloc((-14, -8, -2.4), (14, 9, -2.2), m['nuit'], 0)
-    plaque(-300, -120, 1740, 34, -0.6, 0.12, m['nuit'], 0.04)
+    """Le mur et le socle."""
+    bloc((-18, -10, -2.4), (18, 11, -2.2), m['nuit'], 0)
+    plaque(-700, -300, 2140, 34, -0.6, 0.12, m['nuit'], 0.04)
     y = P(720, bas).y
-    bloc((-14, y - 3, -0.8), (14, y, -0.05), m['nuit'], 0.04)
-    bloc((-14, y - 1.6, -0.06), (14, y - 1.25, 0.25), m['noir'], 0.03)
-    b = P(720, 806, 0.5).y
-    bloc((-14, b - 0.4, 0.5), (14, b, 6.0), m['banc'], 0.05)
+    bloc((-18, y - 3, -0.8), (18, y, -0.05), m['nuit'], 0.04)
+    bloc((-18, y - 1.6, -0.06), (18, y - 1.25, 0.25), m['noir'], 0.03)
+    etabli(m)
+
+
+def livres(x, sol, l, h, prof):
+    for i, (c, d) in enumerate((('#b23a2c', .05), ('#e8dcc0', -.1), ('#2f6f86', 0))):
+        x0, y = P(x, 0, -1).x + i * .05, P(720, sol).y + i * h
+        bloc((x0, y, -prof), (x0 + l + d, y + h - .01, -.5), simple('livre', c, 0.6), 0.02)
+
+
+def eclairage(bas=480):
+    lampe('AREA', (0, 1.5, 9.5), (0, -3.6, 2.5), '#fff3e0', bas, 5, 1.2)
+
+
+def table(devant, autre, ouvert):
+    """Le casier en jeu au centre, sa porte à gauche ; l'autre, fermé, à droite."""
+    debut(14, 0.15)
+    monde('#7fb0c6', 0.24)
+    m = matieres()
+    couloir(m, 656)
+    if ouvert:
+        cavite(470, 62, 930, 650, m, 2.0, 566)
+        porte(470, 1, 4.6, 62, 650, 134, m[devant], m, poignee=False)
+        ballon((P(858, 600, -0.9).x, P(720, 650).y + 0.36, -0.9), 0.36)
+        livres(500, 650, 1.7, .17, 1.7)
+        lampe('AREA', (-2.0, 0.6, 2.6), (-6, 0.2, 1.6), '#ffe0b4', 95, 1.2, 4)
+        rangee(m, -740, 62, 460, 650, 200, [])
+    else:
+        porte(470, 1, 4.6, 62, 650, 0, m[devant], m, py=2.7)
+        rangee(m, -740, 62, 460, 650, 200, [])
+        lampe('AREA', (-1.5, 5.5, 6), (-.2, 0.5, 0), '#fff0d6', 420, 3, 2)
+    porte(1412, -1, 4.44, 62, 650, 0, m[autre], m, py=5.1)
+    rangee(m, 1420, 62, 2100, 650, 200, [])
+    plaque(934, 62, 964, 650, -0.4, -0.02, m['nuit'], 0.02)
+    lampe('AREA', (5.5, 5.5, 6), (4.4, 0.5, 0), '#fff0d6', 300 if ouvert else 170, 3, 2)
+    eclairage()
+    fin()
+
+
+def etabli_seul(x0, x1, fentes, touches):
+    """L'étiqueteuse et le banc, détourés : ils passent devant le couloir."""
+    debut(14, 0.15, (735, 1030))
+    monde('#7fb0c6', 0.24)
+    m = matieres()
+    etabli(m)
+    machine(m, x0, x1, fentes, touches)
+    eclairage()
+    fin()

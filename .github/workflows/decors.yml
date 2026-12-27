@@ -1,0 +1,57 @@
+# Les décors du grand écran, calculés en 3D par Blender. À relancer seulement si
+# `decors/` change : les images à ranger dans packages/client/src/bureau/decors
+# sont dans l'archive « decors ».
+name: Décors
+
+on:
+  push:
+    branches: [pc2]
+    paths: ['decors/**', '.github/workflows/decors.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decors
+  cancel-in-progress: true
+
+jobs:
+  decor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [accueil, bleu, jaune, bleu-ferme, jaune-ferme, etabli-deux, etabli-champ, etabli-choix, classeur]
+    env:
+      BLENDER: blender-4.2.9-linux-x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: outil
+        with:
+          path: ~/blender
+          key: ${{ env.BLENDER }}
+      - name: Calculer le décor
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then
+            curl -sfL --retry 6 --retry-all-errors --retry-delay 3 https://download.blender.org/release/Blender4.2/$BLENDER.tar.xz -o /tmp/b.tar.xz
+            mkdir -p ~/blender && tar xf /tmp/b.tar.xz -C ~/blender --strip-components 1
+          fi
+          mkdir -p rendu; set -a; . decors/reglages.env; set +a
+          PYTHONPATH=decors ~/blender/blender -b --python-use-system-env --python-exit-code 1 -P decors/scenes.py -- ${{ matrix.scene }} "$PWD/rendu" | grep -vE '^Fra:.*Sample' | tail -40
+          test -f rendu/${{ matrix.scene }}.png
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Alléger
+        run: |
+          mkdir -p leger; npm install --no-audit --no-fund --prefix decors sharp@0.35.6
+          node decors/convertir.mjs rendu leger
+      - uses: actions/upload-artifact@v4
+        with:
+          name: decor-${{ matrix.scene }}
+          path: leger
+          retention-days: 7

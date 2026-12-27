@@ -1,6 +1,7 @@
-"""Les outils des décors. Un repère unique : 1 unité = 100 pixels sur le plan z = 0,
-caméra dans l'axe à la distance D. La page HTML pose ses textes avec `perspective: D*100px`,
-elle tombe donc pile sur le décor, sans aucun calcul."""
+"""Les outils des décors. Un repère unique, partagé avec `bureau.css` : 1 unité = 1 rem sur le
+plan z = 0, caméra dans l'axe à 14 unités. La page pose ses textes avec `perspective: 14rem`,
+elle tombe donc pile sur le décor. La scène fait 14,4 sur 9 ; le décor déborde tout autour
+(21,6 sur 11,6) pour les écrans plus larges ou plus hauts."""
 import math, os, random, sys
 import bpy, bmesh
 from mathutils import Vector, Matrix
@@ -11,7 +12,11 @@ ECH = float(os.environ.get('ECHELLE', '1'))
 D = 14.0
 
 
-def debut(distance, expo=0.0):
+LARGE, HAUT = 2160, 1160
+
+
+def debut(distance, expo=0.0, bande=None):
+    """`bande` : (y0, y1), en pixels de scène, pour ne calculer qu'une bande détourée."""
     global D
     D = distance
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -22,11 +27,14 @@ def debut(distance, expo=0.0):
     s.cycles.use_adaptive_sampling = True
     s.cycles.use_denoising = True
     s.cycles.max_bounces = 8
-    s.render.resolution_x, s.render.resolution_y = int(1440 * ECH), int(900 * ECH)
+    s.render.resolution_x, s.render.resolution_y = round(LARGE * ECH), round(HAUT * ECH)
+    if bande:
+        s.render.film_transparent = s.render.use_border = s.render.use_crop_to_border = True
+        s.render.border_min_y, s.render.border_max_y = 0.5 - (bande[1] - 450) / HAUT, 0.5 + (450 - bande[0]) / HAUT
     s.view_settings.view_transform = 'Khronos PBR Neutral'
     s.view_settings.exposure = expo
     c = bpy.data.cameras.new('cam')
-    c.sensor_width, c.lens = 36, 36 * D / 14.4
+    c.sensor_width, c.lens = 36, 36 * D / (LARGE / 100)
     c.clip_end = 200
     o = bpy.data.objects.new('cam', c)
     o.location = (0, 0, D)
@@ -45,6 +53,7 @@ def monde(couleur, force):
 def fin():
     s = bpy.context.scene
     s.render.image_settings.file_format = 'PNG'
+    s.render.image_settings.color_mode = 'RGBA' if s.render.film_transparent else 'RGB'
     s.render.filepath = os.path.join(SORTIE, NOM + '.png')
     bpy.ops.render.render(write_still=True)
 
@@ -261,38 +270,6 @@ def ballon(c, r, tourne=(0.5, 0.3, 0.2)):
     for n, coul in (('blanc', '#f2ede0'), ('noir', '#17191c'), ('couture', '#6d675a')):
         me.materials.append(simple('b-' + n, coul, 0.38, vernis=0.3, grain=0.08, g_ech=30))
     return o
-
-
-def ruban(points, m, epais=0.018, tranche=None):
-    """Une bande de plastique : [(centre, direction de la largeur, largeur)]."""
-    me = bpy.data.meshes.new('ruban')
-    vs = []
-    for c, d, l in points:
-        d = Vector(d).normalized() * l / 2
-        vs += [Vector(c) - d, Vector(c) + d]
-    me.from_pydata(vs, [], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(points) - 1)])
-    me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
-    o = bpy.data.objects.new('ruban', me)
-    bpy.context.scene.collection.objects.link(o)
-    s = o.modifiers.new('e', 'SOLIDIFY')
-    s.thickness, s.offset = epais, 0
-    if tranche:
-        s.material_offset_rim = 1
-        me.materials.append(m)
-        me.materials.append(tranche)
-        return o
-    return pose(o, m)
-
-
-def texte(mot, police, taille, c, m, relief=0.0, arrondi=0.0, tourne=0.0, ecart=1.0):
-    cu = bpy.data.curves.new('t', 'FONT')
-    cu.body, cu.font = mot, bpy.data.fonts.load(os.path.abspath(police), check_existing=True)
-    cu.size, cu.extrude, cu.bevel_depth, cu.bevel_resolution = taille, relief, arrondi, 3
-    cu.align_x, cu.align_y, cu.space_character = 'CENTER', 'CENTER', ecart
-    o = bpy.data.objects.new('t', cu)
-    bpy.context.scene.collection.objects.link(o)
-    o.location, o.rotation_euler = c, (0, 0, tourne)
-    return pose(o, m)
 
 
 # ---------- lumières ----------
