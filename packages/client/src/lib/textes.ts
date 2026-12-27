@@ -1,0 +1,87 @@
+/** Les phrases du jeu qui dépendent de la partie. */
+import { aQui, autre, gagnants, texteTeam, type Camp, type Partie } from '@teamtom/engine';
+
+/** Les espaces insécables du français : jamais un « ? » seul en début de ligne. */
+export const typo = (t: string): string => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+
+/** « de Tom », « d’Alice ». */
+export const de = (nom: string): string =>
+  /^[aeiouh]/i.test(nom.normalize('NFD')) ? `d’${nom}` : `de ${nom}`;
+
+/** « ceux qui ont une cape » et « ont une cape » finissent pareil après « qui… ». */
+export const sansQui = (t: string): string => t.trim().replace(/^(les personnages |ceux |celles )?qui\s+/i, '');
+
+export interface Consigne {
+  /** Celui qui doit agir. */
+  camp: Camp;
+  titre: string;
+  detail: string;
+}
+
+/** Qui fait quoi maintenant. `moi` est `null` quand on partage le téléphone. */
+export function consigne(p: Partie, moi: Camp | null): Consigne {
+  const camp = aQui(p) ?? p.actif;
+  const lui = p.joueurs[camp].nom;
+  const face = p.joueurs[autre(camp)].nom;
+  const c = (titre: string, detail: string): Consigne => ({ camp, titre: typo(titre), detail: typo(detail) });
+  if (moi === null || camp === moi) {
+    switch (p.phase) {
+      case 'juger':
+        return c('Dans ta team, ou pas ?', 'Glisse l’étiquette, ou appuie.');
+      case 'deviner':
+        return c(`La règle ${de(face)}, tu l’as ?`, 'Un essai par tour. Se taire est permis.');
+      case 'valider':
+        return c('C’est bien ta règle ?', 'Si l’idée y est, ça compte.');
+      default:
+        return c('Propose un personnage', `Sera-t-il dans la team ${de(face)} ?`);
+    }
+  }
+  switch (p.phase) {
+    case 'juger':
+      return c(`${lui} vérifie sa team`, `Ton étiquette : ${p.attente ?? ''}`);
+    case 'deviner':
+      return c(`${lui} pense à ta règle`, 'Un essai, ou rien.');
+    case 'valider':
+      return c(`${lui} compare ta règle`, `Ton idée : ${p.attente ?? ''}`);
+    default:
+      return c(`${lui} cherche un personnage`, 'Bientôt une étiquette sur ta porte.');
+  }
+}
+
+export function titreFin(p: Partie, moi: Camp | null): { titre: string; detail: string } {
+  const g = gagnants(p);
+  const [a, b] = p.joueurs;
+  const t = (titre: string, detail: string) => ({ titre: typo(titre), detail: typo(detail) });
+  if (g.length === 2) return t('Égalité !', `${a.nom} et ${b.nom} se sont percés à jour au même tour.`);
+  const camp = g[0] ?? 0;
+  const lui = p.joueurs[camp].nom;
+  const face = p.joueurs[autre(camp)].nom;
+  const titre = moi === camp ? 'Tu gagnes !' : `${lui} gagne !`;
+  if (p.abandon !== null) return t(titre, p.abandon === moi ? 'Tu as rendu ta clé.' : `${face} a rendu sa clé.`);
+  if (moi === camp) return t(titre, `Le casier ${de(face)} n’a plus de secret.`);
+  if (moi !== null) return t(titre, 'Ton casier n’a plus de secret.');
+  return t(titre, `Le casier ${de(face)} n’a plus de secret.`);
+}
+
+export function textePartage(p: Partie): string {
+  const ligne = (c: Camp) => `${p.joueurs[c].nom} : les personnages ${texteTeam(p.joueurs[c].team) ?? ''}`;
+  return `Teamtom. Nos teams secrètes :\n${ligne(0)}\n${ligne(1)}\nTu les aurais trouvées ?`;
+}
+
+/** Partage du téléphone, sinon copie, sinon on montre le texte. */
+export async function partager(texte: string, url: string): Promise<'partage' | 'copie' | 'rien'> {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Teamtom', text: texte, url });
+      return 'partage';
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return 'partage';
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(`${texte}\n${url}`);
+    return 'copie';
+  } catch {
+    return 'rien';
+  }
+}
