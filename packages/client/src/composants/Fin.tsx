@@ -2,14 +2,17 @@
 import { BoutonSon, bruitages, contexte } from '@tombp/arcade';
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { gagnants, texteTeam, type Action, type Camp, type Niveau, type Partie } from '@teamtom/engine';
+import { autre, gagnants, texteTeam, type Action, type Camp, type Niveau, type Partie } from '@teamtom/engine';
 
-import { mouvementReduit, vibrer } from '../lib/ecran.js';
+import { mouvementReduit, useClavier, useGrand, vibrer } from '../lib/ecran.js';
+import { useRaccourcis } from '../lib/raccourcis.js';
 import { sons } from '../lib/sons.js';
 import { partager, textePartage, titreFin, typo } from '../lib/textes.js';
 import { Casier, PapierTeam } from './Casier.js';
 import { ChoixNiveau } from './ChoixNiveau.js';
 import { Etiquette } from './Etiquette.js';
+import { Mur } from './Mur.js';
+import { Raccourci } from './Raccourci.js';
 
 export interface FinProps {
   partie: Partie;
@@ -28,6 +31,11 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: F
   const [note, setNote] = useState<string | null>(null);
   const { titre, detail } = titreFin(p, moi);
   const g = gagnants(p);
+  const grand = useGrand();
+  const gauche: Camp = moi ?? 0;
+  const droite = autre(gauche);
+  const rejouer = () => agir(moi ?? 0, { t: 'rejouer', niveau });
+  useRaccourcis(useClavier(), { Enter: revele && !bloque && rejouer }, `${p.manche}-${String(revele)}`);
 
   useEffect(() => {
     const reduit = mouvementReduit();
@@ -66,26 +74,32 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: F
               key={c}
               camp={c}
               nom={p.joueurs[c].nom}
+              className={`${c === gauche ? 'a-gauche' : 'a-droite'} ${p.joueurs[c].porte.length > 7 ? 'bien-rempli' : ''}`}
               ouvert={ouvert}
               dedans={
                 <>
                   <p className="fond-nom">{p.joueurs[c].nom}</p>
                   <PapierTeam key={String(revele)} cachee={!revele} texte={texteTeam(p.joueurs[c].team) ?? ''} />
+                  {grand && (
+                    <Mur cle={String(p.joueurs[c].porte.length)} ajuste className="bilan">
+                      <Collees partie={p} camp={c} />
+                    </Mur>
+                  )}
                 </>
               }
             />
           ))}
         </div>
         <p className="score" aria-label={`Manches gagnées : ${p.joueurs[0].nom} ${p.joueurs[0].victoires}, ${p.joueurs[1].nom} ${p.joueurs[1].victoires}`}>
-          <span className="camp-0">{p.joueurs[0].nom}</span>
+          <span className={`camp-${grand ? gauche : 0}`}>{p.joueurs[grand ? gauche : 0].nom}</span>
           <b>
-            {p.joueurs[0].victoires} – {p.joueurs[1].victoires}
+            {p.joueurs[grand ? gauche : 0].victoires} – {p.joueurs[grand ? droite : 1].victoires}
           </b>
-          <span className="camp-1">{p.joueurs[1].nom}</span>
+          <span className={`camp-${grand ? droite : 1}`}>{p.joueurs[grand ? droite : 1].nom}</span>
         </p>
         <div className="actions-fin">
-          <button type="button" className="touche" disabled={bloque} onClick={() => agir(moi ?? 0, { t: 'rejouer', niveau })}>
-            Rejouer
+          <button type="button" className="touche" disabled={bloque} onClick={rejouer}>
+            Rejouer <Raccourci touche="Entrée" />
           </button>
           <a className="touche discrete" href="https://arcade.tombp.fr/#TBP-014">
             L’arcade
@@ -105,24 +119,33 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: F
           {note && typo(note)}
         </p>
         <ChoixNiveau niveau={niveau} surChoix={setNiveau} />
-        <details className="recap">
-          <summary>Revoir les étiquettes</summary>
-          {([0, 1] as const).map((c) => (
-            <div key={c} className={`recap-porte tole camp-${c}`}>
-              <h2>Porte de {p.joueurs[c].nom}</h2>
-              <ul className="etiquettes">
-                {p.joueurs[c].porte.map((e) => (
-                  <li key={e.id}>
-                    <Etiquette e={e} neuve={false} surToucher={null} />
-                  </li>
-                ))}
-              </ul>
-              {p.joueurs[c].porte.length === 0 && <p>Rien de collé.</p>}
-            </div>
-          ))}
-        </details>
+        {!grand && (
+          <details className="recap">
+            <summary>Revoir les étiquettes</summary>
+            {([0, 1] as const).map((c) => (
+              <div key={c} className={`recap-porte tole camp-${c}`}>
+                <h2>Porte de {p.joueurs[c].nom}</h2>
+                <Collees partie={p} camp={c} />
+              </div>
+            ))}
+          </details>
+        )}
         {sortie}
       </main>
     </div>
+  );
+}
+
+function Collees({ partie: p, camp }: { partie: Partie; camp: Camp }) {
+  const { nom, porte } = p.joueurs[camp];
+  if (porte.length === 0) return <p>Rien de collé.</p>;
+  return (
+    <ul className="etiquettes" aria-label={`Étiquettes sur la porte de ${nom}`}>
+      {porte.map((e) => (
+        <li key={e.id}>
+          <Etiquette e={e} neuve={false} surToucher={null} />
+        </li>
+      ))}
+    </ul>
   );
 }

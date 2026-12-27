@@ -18,8 +18,8 @@ export interface Consigne {
   detail: string;
 }
 
-/** Qui fait quoi maintenant. `moi` est `null` quand on partage le téléphone. */
-export function consigne(p: Partie, moi: Camp | null): Consigne {
+/** Qui fait quoi maintenant. `moi` est `null` quand on partage l'écran. */
+export function consigne(p: Partie, moi: Camp | null, clavier = false): Consigne {
   const camp = aQui(p) ?? p.actif;
   const lui = p.joueurs[camp].nom;
   const face = p.joueurs[autre(camp)].nom;
@@ -27,7 +27,7 @@ export function consigne(p: Partie, moi: Camp | null): Consigne {
   if (moi === null || camp === moi) {
     switch (p.phase) {
       case 'juger':
-        return c('Dans ta team, ou pas ?', 'Glisse l’étiquette, ou appuie.');
+        return c('Dans ta team, ou pas ?', clavier ? 'Glisse l’étiquette, clique, ou prends les flèches.' : 'Glisse l’étiquette, ou appuie.');
       case 'deviner':
         return c(`La règle ${de(face)}, tu l’as ?`, 'Un essai par tour. Se taire est permis.');
       case 'valider':
@@ -68,6 +68,15 @@ export function textePartage(p: Partie): string {
   return `Teamtom. Nos teams secrètes :\n${ligne(0)}\n${ligne(1)}\nTu les aurais trouvées ?`;
 }
 
+export async function copier(texte: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(texte);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Partage du téléphone, sinon copie, sinon on montre le texte. */
 export async function partager(texte: string, url: string): Promise<'partage' | 'copie' | 'rien'> {
   if (navigator.share) {
@@ -78,10 +87,5 @@ export async function partager(texte: string, url: string): Promise<'partage' | 
       if (e instanceof DOMException && e.name === 'AbortError') return 'partage';
     }
   }
-  try {
-    await navigator.clipboard.writeText(`${texte}\n${url}`);
-    return 'copie';
-  } catch {
-    return 'rien';
-  }
+  return (await copier(`${texte}\n${url}`)) ? 'copie' : 'rien';
 }

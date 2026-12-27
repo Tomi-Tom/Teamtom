@@ -1,5 +1,5 @@
 /**
- * Chacun le sien. Le téléphone ne tient aucune partie : il montre la vue que le
+ * Chacun son appareil. La page ne tient aucune partie : il montre la vue que le
  * salon lui envoie, déjà filtrée, et envoie des intentions.
  */
 import { BoutonSon } from '@tombp/arcade';
@@ -13,29 +13,37 @@ import { DecorPorte } from '../composants/Decor.js';
 import { Fin } from '../composants/Fin.js';
 import { Preparation } from '../composants/Preparation.js';
 import { Table } from '../composants/Table.js';
-import { useEcranAllume } from '../lib/ecran.js';
+import { useEcranAllume, useGrand } from '../lib/ecran.js';
 import { ecrireNiveau } from '../lib/memoire.js';
 import { useRetour } from '../lib/retour.js';
-import { partager, typo } from '../lib/textes.js';
+import { copier, partager, typo } from '../lib/textes.js';
 import { adresseCanal, codeInvite, lienInvitation, oublierInvitation } from './adresse.js';
 import { CanalSalon, type Demande, type EtatCanal } from './canal.js';
 import { ecrireNom, lireNom, lirePlace } from './memoire.js';
 
+/** Ce qu'on a tapé à l'accueil du grand écran. `code` à `null` : ouvrir une partie. */
+export interface Entree {
+  nom: string;
+  code: string | null;
+}
+
 export interface EnLigneProps {
   niveau: Niveau;
+  entree?: Entree | null;
   surAccueil: () => void;
   surLocal: () => void;
   /** `undefined` : l'adresse habituelle. Les tests en posent une autre. */
   adresse?: string | null;
 }
 
-export function EnLigne({ niveau, surAccueil, surLocal, adresse = adresseCanal() }: EnLigneProps) {
+export function EnLigne({ niveau, entree = null, surAccueil, surLocal, adresse = adresseCanal() }: EnLigneProps) {
   const [etat, setEtat] = useState<EtatCanal | null>(null);
   const canal = useRef<CanalSalon | null>(null);
   const [invite] = useState(() => normaliserCode(codeInvite() ?? ''));
   /** Une action partie, pas encore de réponse : un double appui ne joue pas deux fois. */
   const envoiJusqua = useRef(0);
   useEcranAllume();
+  const grand = useGrand();
 
   const quitterEcran = () => {
     oublierInvitation();
@@ -54,7 +62,24 @@ export function EnLigne({ niveau, surAccueil, surLocal, adresse = adresseCanal()
     });
   };
 
+  // Celui qui ouvre la partie apporte son choix de teams.
+  const niveauPose = useRef(false);
+  const entrer = ({ nom, code: c }: Entree) => {
+    ecrireNom(nom);
+    niveauPose.current = c !== null;
+    if (c === null) {
+      brancher({ creer: true, nom });
+      return;
+    }
+    const place = lirePlace();
+    brancher({ creer: false, code: c, nom, ...(place?.code === c ? { jeton: place.jeton } : {}) });
+  };
+
   useEffect(() => {
+    if (entree) {
+      entrer(entree);
+      return () => canal.current?.arreter();
+    }
     // Une place gardée se reprend toute seule, sauf invitation vers une autre partie.
     const place = lirePlace();
     if (place && (invite === null || invite === place.code)) brancher({ creer: false, ...place });
@@ -70,8 +95,6 @@ export function EnLigne({ niveau, surAccueil, surLocal, adresse = adresseCanal()
 
   const envoyer = (m: MessageClient) => canal.current?.envoyer(m) ?? false;
   const seul = vue !== null && vue.partie === null;
-  // Celui qui ouvre la partie apporte son choix de teams.
-  const niveauPose = useRef(false);
   useEffect(() => {
     if (!seul || niveauPose.current || !vue) return;
     niveauPose.current = true;
@@ -82,7 +105,13 @@ export function EnLigne({ niveau, surAccueil, surLocal, adresse = adresseCanal()
     return (
       <Cadre surRetour={quitterEcran}>
         <h1>Bientôt</h1>
-        <p>{typo('Le jeu en ligne arrive bientôt. En attendant, un seul téléphone suffit : on se le passe.')}</p>
+        <p>
+          {typo(
+            grand
+              ? 'Le jeu en ligne arrive bientôt. En attendant, jouez à deux devant le même écran.'
+              : 'Le jeu en ligne arrive bientôt. En attendant, un seul téléphone suffit : on se le passe.',
+          )}
+        </p>
         <button
           type="button"
           className="touche"
@@ -91,7 +120,7 @@ export function EnLigne({ niveau, surAccueil, surLocal, adresse = adresseCanal()
             surLocal();
           }}
         >
-          Jouer sur un seul téléphone
+          {grand ? 'Jouer sur le même écran' : 'Jouer sur un seul téléphone'}
         </button>
       </Cadre>
     );
@@ -101,20 +130,11 @@ export function EnLigne({ niveau, surAccueil, surLocal, adresse = adresseCanal()
     return (
       <Seuil
         invite={invite}
+        codeTape={entree?.code ?? ''}
         occupe={etat !== null && !etat.fin}
         message={etat?.fin?.message ?? etat?.erreur?.message ?? null}
         surRetour={quitterEcran}
-        surEntrer={(nom, c) => {
-          ecrireNom(nom);
-          if (c === null) {
-            niveauPose.current = false;
-            brancher({ creer: true, nom });
-            return;
-          }
-          niveauPose.current = true;
-          const place = lirePlace();
-          brancher({ creer: false, code: c, nom, ...(place?.code === c ? { jeton: place.jeton } : {}) });
-        }}
+        surEntrer={(nom, c) => entrer({ nom, code: c })}
       />
     );
   }
@@ -147,7 +167,7 @@ export function EnLigne({ niveau, surAccueil, surLocal, adresse = adresseCanal()
 
   if (!vue.partie) {
     return (
-      <Cadre surRetour={quitterEcran}>
+      <Cadre sorte="attente" surRetour={quitterEcran}>
         {bandeau}
         <Attente
           code={vue.code}
@@ -177,9 +197,9 @@ export function EnLigne({ niveau, surAccueil, surLocal, adresse = adresseCanal()
   return <Table {...commun} moi={vue.moi} erreur={etat?.erreur ?? null} surSortir={quitterEcran} surPartir={partir} />;
 }
 
-function Cadre({ surRetour, children }: { surRetour: () => void; children: ReactNode }) {
+function Cadre({ sorte = '', surRetour, children }: { sorte?: 'seuil' | 'attente' | ''; surRetour: () => void; children: ReactNode }) {
   return (
-    <div className="ecran en-ligne">
+    <div className={`ecran en-ligne ${sorte}`}>
       <header className="barre">
         <button type="button" className="retour" onClick={surRetour}>
           Retour
@@ -194,19 +214,22 @@ function Cadre({ surRetour, children }: { surRetour: () => void; children: React
 
 function Seuil({
   invite,
+  codeTape,
   occupe,
   message,
   surEntrer,
   surRetour,
 }: {
   invite: string | null;
+  codeTape: string;
   occupe: boolean;
   message: string | null;
   surEntrer: (nom: string, code: string | null) => void;
   surRetour: () => void;
 }) {
   const [nom, setNom] = useState(lireNom);
-  const [code, setCode] = useState(invite ?? '');
+  const [code, setCode] = useState(invite ?? codeTape);
+  const grand = useGrand();
   const [manque, setManque] = useState<string | null>(null);
   const entrer = (avecCode: boolean) => {
     const c = normaliserCode(code);
@@ -223,8 +246,8 @@ function Seuil({
   };
   const dit = manque ?? message;
   return (
-    <Cadre surRetour={surRetour}>
-      <h1>{typo(invite ? 'On t’attend !' : 'Chacun le sien')}</h1>
+    <Cadre sorte="seuil" surRetour={surRetour}>
+      <h1>{typo(invite ? 'On t’attend !' : grand ? 'Chacun son écran' : 'Chacun le sien')}</h1>
       <div className="panneau tole camp-1">
         <DecorPorte camp={1} vie={false} />
         <span className="ouies" aria-hidden="true">
@@ -262,6 +285,8 @@ function Seuil({
 function Attente({ code, niveau, surNiveau, surPartir }: { code: string; niveau: Niveau; surNiveau: (n: Niveau) => void; surPartir: () => void }) {
   const [note, setNote] = useState<string | null>(null);
   const lien = lienInvitation(code);
+  const grand = useGrand();
+  const prendre = async (quoi: string, dit: string) => setNote((await copier(quoi)) ? dit : quoi);
   return (
     <>
       <h1>Il manque quelqu’un</h1>
@@ -279,16 +304,27 @@ function Attente({ code, niveau, surNiveau, surPartir }: { code: string; niveau:
           </span>
         </p>
       </div>
-      <button
-        type="button"
-        className="touche"
-        onClick={async () => {
-          const r = await partager('Teamtom : viens deviner ma team secrète.', lien);
-          setNote(r === 'copie' ? 'Lien copié : tu n’as plus qu’à le coller.' : r === 'rien' ? lien : null);
-        }}
-      >
-        Inviter
-      </button>
+      {grand ? (
+        <div className="touches deux copies">
+          <button type="button" className="touche" onClick={() => void prendre(lien, 'Lien copié : tu n’as plus qu’à le coller.')}>
+            Copier le lien
+          </button>
+          <button type="button" className="touche discrete" onClick={() => void prendre(code, 'Code copié : tu n’as plus qu’à le coller.')}>
+            Copier le code
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="touche"
+          onClick={async () => {
+            const r = await partager('Teamtom : viens deviner ma team secrète.', lien);
+            setNote(r === 'copie' ? 'Lien copié : tu n’as plus qu’à le coller.' : r === 'rien' ? lien : null);
+          }}
+        >
+          Inviter
+        </button>
+      )}
       <p className="note" role="status">
         {note ? typo(note) : 'La partie commence dès que vous êtes deux.'}
       </p>

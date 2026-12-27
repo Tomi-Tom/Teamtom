@@ -39,6 +39,35 @@ function Battant({ camp, titre, detail }: { camp: Camp; titre: string; detail: s
   );
 }
 
+export function TitreColle() {
+  return (
+    <div className="titre-colle">
+      <h1 aria-label="Teamtom">
+        <span className="bande bleue" aria-hidden="true">
+          Team
+        </span>
+        <span className="bande jaune" aria-hidden="true">
+          Tom
+        </span>
+      </h1>
+      <p className="bout-papier">{typo('Chacun a sa team secrète. Trouve la règle de celle d’en face.')}</p>
+    </div>
+  );
+}
+
+export function Reprises({ reprises }: { reprises: Reprise[] }) {
+  if (reprises.length === 0) return null;
+  return (
+    <div className="reprises">
+      {reprises.map((r) => (
+        <button key={r.titre} type="button" className="reprise" onClick={r.reprendre}>
+          <strong>{r.titre}</strong> <span>{r.detail}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function Accueil({ niveau, surNiveau, surLocal, surEnLigne, reprises }: AccueilProps) {
   const [regles, setRegles] = useState(false);
   return (
@@ -49,26 +78,8 @@ export function Accueil({ niveau, surNiveau, surLocal, surEnLigne, reprises }: A
         <BoutonSon />
       </header>
       <main>
-        <div className="titre-colle">
-          <h1 aria-label="Teamtom">
-            <span className="bande bleue" aria-hidden="true">
-              Team
-            </span>
-            <span className="bande jaune" aria-hidden="true">
-              Tom
-            </span>
-          </h1>
-          <p className="bout-papier">{typo('Chacun a sa team secrète. Trouve la règle de celle d’en face.')}</p>
-        </div>
-        {reprises.length > 0 && (
-          <div className="reprises">
-            {reprises.map((r) => (
-              <button key={r.titre} type="button" className="reprise" onClick={r.reprendre}>
-                <strong>{r.titre}</strong> <span>{r.detail}</span>
-              </button>
-            ))}
-          </div>
-        )}
+        <TitreColle />
+        <Reprises reprises={reprises} />
         <div className="choix-casiers">
           <button type="button" className="casier-choix camp-0" onClick={surLocal}>
             <Battant camp={0} titre="Un seul téléphone" detail="On se le passe" />

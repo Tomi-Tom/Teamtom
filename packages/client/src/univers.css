@@ -16,7 +16,7 @@
     radial-gradient(130% 380px at 24% -90px, rgb(190 230 240 / 0.42), transparent 72%),
     linear-gradient(transparent calc(100% - 84px), #050c10 calc(100% - 84px) calc(100% - 78px), #203a45 calc(100% - 78px), #0d1b22),
     linear-gradient(rgb(20 36 44 / 0.35), rgb(20 36 44 / 0.72) 70%),
-    var(--rangee) 50% 48px / 150px 560px,
+    var(--rangee) 50% 48px / var(--maille, 150px 560px),
     #14242c;
 }
 .ecran::before {
@@ -781,35 +781,5 @@
   }
   .deux-casiers {
     height: min(300px, 74vh);
-  }
-}
-
-/* ---------- Tablette et ordinateur ---------- */
-@media (min-width: 700px) and (min-height: 501px) {
-  .titre-colle h1 {
-    font-size: 6rem;
-  }
-  .choix-casiers {
-    min-height: 340px;
-  }
-  .casier-choix .porte-nom {
-    font-size: 1.3rem;
-  }
-  .couloir .casier:not(.en-jeu) .porte {
-    filter: none;
-  }
-  /* La porte qui attend passe dans l'ombre, d'un voile : un filtre coûterait cher. */
-  .couloir .casier:not(.en-jeu) .porte::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgb(10 25 32 / 0.16);
-    pointer-events: none;
-  }
-  .machine {
-    border-radius: 14px 14px 0 0;
-  }
-  .fond {
-    padding-bottom: 20%;
   }
 }

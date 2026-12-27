@@ -8,6 +8,8 @@ const estTouche = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter';
 
 export interface Maintien {
   ouvert: boolean;
+  ouvrir: () => void;
+  fermer: () => void;
   prise: {
     onPointerDown: (e: PointerEvent) => void;
     onKeyDown: (e: KeyboardEvent) => void;
@@ -39,6 +41,8 @@ export function useMaintien(surOuverture?: () => void): Maintien {
 
   return {
     ouvert,
+    ouvrir,
+    fermer,
     prise: {
       onPointerDown: (e) => {
         if (e.button === 0 && e.isPrimary !== false) ouvrir();

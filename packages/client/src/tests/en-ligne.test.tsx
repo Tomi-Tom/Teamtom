@@ -3,47 +3,11 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { texteTeam } from '@teamtom/engine';
-import type { MessageServeur } from '@teamtom/server/protocole';
 
-import { Salon } from '../../../server/src/salon.js';
 import { CanalSalon, type EtatCanal } from '../en-ligne/canal.js';
 import { EnLigne } from '../en-ligne/EnLigne.js';
 import { lirePlace } from '../en-ligne/memoire.js';
-
-class FauxWS {
-  static readonly OPEN = 1;
-  static tous: FauxWS[] = [];
-  static surOuverture: ((ws: FauxWS) => void) | null = null;
-  readyState = 0;
-  envoyes: Record<string, unknown>[] = [];
-  surEnvoi: ((m: Record<string, unknown>) => void) | null = null;
-  onopen: (() => void) | null = null;
-  onclose: (() => void) | null = null;
-  onmessage: ((e: { data: string }) => void) | null = null;
-  onerror: (() => void) | null = null;
-  constructor(readonly url: string) {
-    FauxWS.tous.push(this);
-    FauxWS.surOuverture?.(this);
-  }
-  send(d: string) {
-    const m = JSON.parse(d) as Record<string, unknown>;
-    this.envoyes.push(m);
-    this.surEnvoi?.(m);
-  }
-  close() {
-    if (this.readyState === 3) return;
-    this.readyState = 3;
-    this.onclose?.();
-  }
-  ouvrir() {
-    this.readyState = 1;
-    this.onopen?.();
-  }
-  recevoir(m: MessageServeur) {
-    this.onmessage?.({ data: JSON.stringify(m) });
-  }
-}
-const dernier = () => FauxWS.tous.at(-1) as FauxWS;
+import { FauxWS, brancher, dernier } from './faux-salon.js';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -108,21 +72,6 @@ describe('le fil', () => {
 });
 
 describe('deux téléphones', () => {
-  /** Branche les faux fils sur le vrai salon du serveur. */
-  const brancher = () => {
-    const salon = new Salon('KZQB', { graine: () => 5 });
-    let cx = 0;
-    FauxWS.surOuverture = (ws) => {
-      const id = `c${++cx}`;
-      // Comme sur le réseau : la réponse n'arrive jamais pendant l'envoi.
-      ws.surEnvoi = (m) => void window.setTimeout(() => salon.recevoir(id, m), 5);
-      queueMicrotask(() => {
-        salon.connecter(id, (m) => act(() => ws.recevoir(m)));
-        act(() => ws.ouvrir());
-      });
-    };
-    return salon;
-  };
   const props = { niveau: 'facile' as const, surAccueil: vi.fn(), surLocal: vi.fn(), adresse: 'ws://salon/ws' };
   const entrer = async (nom: string, bouton: string, code?: string) => {
     const r = render(<EnLigne {...props} />);

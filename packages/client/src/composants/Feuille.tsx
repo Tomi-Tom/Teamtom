@@ -9,6 +9,19 @@ export function Feuille({ titre, surFermer, children }: { titre: string; surFerm
   const boite = useRef<HTMLDivElement>(null);
   useRetour(surFermer);
 
+  const fermer = useRef(surFermer);
+  fermer.current = surFermer;
+  // Sur la page entière : un clic sur le voile ou un bouton disparu rend le curseur à la page.
+  useEffect(() => {
+    const surEchap = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      fermer.current();
+    };
+    document.addEventListener('keydown', surEchap);
+    return () => document.removeEventListener('keydown', surEchap);
+  }, []);
+
   useEffect(() => {
     const avant = document.activeElement;
     boite.current?.focus({ preventScroll: true });
@@ -27,10 +40,6 @@ export function Feuille({ titre, surFermer, children }: { titre: string; surFerm
         aria-label={titre}
         tabIndex={-1}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') {
-            e.stopPropagation();
-            surFermer();
-          }
           if (e.key !== 'Tab') return;
           const l = [...(boite.current?.querySelectorAll<HTMLElement>(FOCALISABLES) ?? [])];
           const [premier, dernier] = [l[0], l.at(-1)];

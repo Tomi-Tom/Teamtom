@@ -1,0 +1,1137 @@
+/* ======================================================================
+   Ordinateur et tablette. Tout est sous `.grand`, posée par lib/ecran.ts :
+   rien d'ici ne touche au téléphone.
+   Trois colonnes dès 1000 px : une porte, l'étiqueteuse, l'autre porte. En
+   dessous (tablette debout), les portes en haut et l'étiqueteuse en bas.
+   Tout est en rem, et le rem suit l'écran : 16 px à 1280, 30 px à 2560.
+   Donc 1rem est le plancher de lecture : jamais moins, sauf décor.
+   ====================================================================== */
+
+html.grand {
+  font-size: max(100%, min(1.25vw, 2.2vh, 30px));
+}
+@media (max-width: 999px) {
+  html.grand {
+    font-size: max(100%, min(2.1vw, 1.5vh));
+  }
+}
+.grand .ecran {
+  --bord-g: max(1.5rem, env(safe-area-inset-left));
+  --bord-d: max(1.5rem, env(safe-area-inset-right));
+  --bord-b: max(1.25rem, env(safe-area-inset-bottom));
+  --maille: 9.4rem 35rem;
+}
+
+/* ---------- Ce qui se clique ---------- */
+.grand kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  padding: 0.12em 0.4em 0;
+  border: 1.5px solid;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.14);
+  font: 700 1rem/1.35 var(--mono);
+  text-transform: none;
+}
+.grand .touche {
+  gap: 0.2rem 0.7rem;
+  min-height: 3.6rem;
+  padding: 0.5rem 0.9rem 0.35rem;
+  font-size: 1.3rem;
+}
+.grand .touche.discrete {
+  min-height: 3rem;
+  font-size: 1.12rem;
+}
+.grand .touche small {
+  font-size: 1rem;
+}
+.grand .barre {
+  min-height: 3.4rem;
+  gap: 0.5rem;
+}
+.grand .barre .arcade-lien {
+  font-size: 1rem;
+}
+.grand .sortie,
+.grand .retour,
+.grand .lien-regles {
+  font-size: 1.1rem;
+}
+.grand .detail,
+.grand .note,
+.grand .avis-machine,
+.grand .annonce,
+.grand .bandeau {
+  font-size: 1.18rem;
+}
+.grand .niveau button {
+  min-height: 2.9rem;
+  font-size: 1.12rem;
+}
+@media (hover: hover) {
+  .grand .touche {
+    transition: filter 0.12s;
+  }
+  .grand .touche:hover:not(:disabled) {
+    filter: brightness(1.14);
+  }
+  .grand .niveau button:not([aria-pressed='true']):hover,
+  .grand .bouton-menu:hover {
+    background: rgb(233 241 242 / 0.14);
+  }
+  .grand .reprise:hover {
+    background: #fff;
+    transform: translateX(4px);
+  }
+  .grand button.etiquette:hover {
+    z-index: 2;
+    transform: translateY(-3px) scale(1.04);
+  }
+  .grand button.etiquette:hover .ruban {
+    outline: 3px solid #fff;
+  }
+  .grand .rail:not([data-tenue]) .a-juger:hover {
+    transform: scale(1.05);
+  }
+  .grand .prise-porte:hover,
+  .grand .coffre-prise:hover {
+    background: linear-gradient(100deg, rgb(255 255 255 / 0.2), transparent 60%);
+  }
+  .grand .sortie:hover,
+  .grand .retour:hover,
+  .grand .lien-regles:hover {
+    text-decoration-thickness: 3px;
+  }
+}
+.grand button.etiquette {
+  transition: transform 0.12s;
+}
+.grand .prise-porte,
+.grand .coffre-prise {
+  cursor: pointer;
+}
+
+/* ---------- La table ---------- */
+.grand .table .barre .tour {
+  display: none;
+}
+.marque {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.marque span {
+  max-width: 14rem;
+  margin-left: 0.6rem;
+  padding: 0.2rem 0.7rem 0.05rem;
+  overflow: hidden;
+  background: var(--tole);
+  color: var(--encre);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.marque b + span {
+  margin-left: 0;
+}
+.marque b {
+  font: 800 1.5rem/1 var(--mono);
+}
+.grand .annonce {
+  top: 0.4rem;
+  padding: 0.7rem 1.2rem 0.5rem;
+}
+.grand .couloir {
+  gap: 1rem;
+  padding-top: 0.25rem;
+  overflow: hidden;
+}
+.grand .couloir .casier {
+  display: grid;
+  flex: 1 1 0;
+  grid-template: minmax(7.6rem, 23%) minmax(0, 1fr) / minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.grand .couloir .a-droite {
+  order: 1;
+}
+/* La porte n'est jamais ouverte ici, c'est le coffre qui s'ouvre. */
+.grand .a-coffre > .fond,
+.grand .a-coffre > .porte > .ouies {
+  display: none;
+}
+.grand .a-coffre > .porte.tole {
+  position: relative;
+  grid-area: 2 / 1;
+  gap: 0.6rem;
+  min-height: 0;
+  padding: 1.4rem 1.2rem 1.3rem;
+  border-bottom: 1px solid #0b171d;
+  border-radius: 3px;
+}
+.grand .couloir .porte-nom {
+  font-size: 1.45rem;
+}
+.grand .couloir .porte > .serrure .poignee {
+  width: 1.7rem;
+  height: 2.8rem;
+}
+.grand .chargee .vie,
+.grand .chargee .ouies-bas {
+  display: none;
+}
+/* La porte en jeu est sous la lumière, l'autre attend dans l'ombre : un voile, un filtre coûterait cher. */
+.grand .couloir .en-jeu > .porte {
+  outline: 3px solid #eefbff;
+  outline-offset: 1px;
+}
+.grand .couloir .casier:not(.en-jeu) > .porte::after,
+.grand .couloir .casier:not(.en-jeu) > .coffre:not(.coffre-ouvert) > .coffre-porte::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(10 25 32 / 0.18);
+  pointer-events: none;
+}
+
+.grand .mur .ruban {
+  font-size: var(--taille, 1.9rem);
+  line-height: 1.62;
+}
+.grand .mur .etiquettes {
+  gap: 0.25rem 0.75rem;
+}
+.grand .mur .etiquette {
+  min-height: 0;
+  padding: 0;
+}
+.grand .corrigee {
+  font-size: 1rem;
+}
+.grand .porte-vide {
+  max-width: 22ch;
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+.grand .essais {
+  gap: 0.4rem 0.6rem;
+}
+.grand .essais li {
+  font-size: max(1rem, calc(var(--taille) * 0.82));
+  font-weight: 650;
+}
+.grand .essais b {
+  font-size: 1rem;
+}
+@media (pointer: coarse) {
+  .grand button.etiquette {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Le compartiment du haut : la team y vit. */
+.coffre {
+  position: relative;
+  min-height: 0;
+  color: var(--encre);
+  perspective: 1400px;
+}
+.coffre-fond {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  padding: 0.7rem 1rem 0.7rem 13%;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgb(60 25 5 / 0.55), transparent 24% 88%, rgb(60 25 5 / 0.35)),
+    radial-gradient(90% 90% at 56% 0, #fff3b8, #ffc75c 46%, transparent),
+    var(--grain),
+    #d58f2b;
+  border: 3px solid #0b171d;
+  box-shadow: inset 0 0 0 3px var(--tole-ombre);
+}
+.coffre-porte.tole {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.6rem;
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.coffre-ouvert .coffre-porte {
+  transform: rotateY(-84deg);
+}
+.coffre-porte .ouies {
+  width: 22%;
+  padding: 0;
+}
+.coffre-porte .ouies i {
+  width: 100%;
+}
+.pochoir {
+  margin-right: auto;
+  opacity: 0.62;
+  font: 800 1.9rem/1 var(--mono);
+  text-transform: uppercase;
+}
+.coffre .fiche {
+  max-height: 100%;
+}
+.coffre .fiche b {
+  padding: 0.22rem 0.7rem 0;
+  font-size: 1rem;
+  text-align: left;
+}
+.coffre .fiche p {
+  padding: 0.4rem 0.8rem 0.45rem;
+}
+.coffre .fiche .des-personnages {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.coffre .fiche strong {
+  margin: 0;
+  font-size: clamp(1.12rem, 5.6cqw, 1.6rem);
+}
+.coffre-prise {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  padding: 0 0 0.7rem;
+  border: 0;
+  background: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.coffre-mot,
+.coffre-bouton {
+  padding: 0.3rem 0.8rem 0.15rem;
+  border: 0;
+  border-radius: 4px;
+  background: #0f222b;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.coffre-bouton {
+  position: absolute;
+  right: 0.8rem;
+  top: 0.55rem;
+  min-height: 2.2rem;
+}
+.coffre:not(.coffre-ouvert) .coffre-bouton {
+  top: auto;
+  bottom: 0.8rem;
+  right: 4.4rem;
+}
+@media (pointer: coarse) {
+  .grand .coffre-bouton {
+    min-height: 44px;
+  }
+}
+@media (hover: hover) {
+  .grand .coffre-bouton:hover {
+    background: #22414d;
+  }
+}
+
+/* ---------- L'étiqueteuse, poste de travail ---------- */
+.grand .machine {
+  gap: 0.8rem;
+  width: min(100% - 3rem, 46rem);
+  margin: 1rem auto 0;
+  padding: 0 1.5rem 1.4rem;
+  border-radius: 14px 14px 0 0;
+}
+.grand .machine .capot {
+  padding-right: 0;
+}
+.grand .a-qui {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 -1.5rem;
+  padding-right: 9rem;
+  background: var(--tole);
+}
+.grand .a-qui > span {
+  padding: 0.5rem 0 0.3rem 1.5rem;
+  background: none;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.grand .compteur {
+  flex: none;
+  padding-top: 0.2rem;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+.grand .compteur small {
+  margin-left: 0.3rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.grand .machine h2 {
+  margin-top: 0.9rem;
+  font-size: 1.9rem;
+}
+.grand .machine .detail {
+  margin-top: 0.2rem;
+}
+.grand .saisie {
+  gap: 0.7rem 0.8rem;
+}
+.grand .saisie label {
+  font-size: 1.18rem;
+}
+.grand .saisie input {
+  min-height: 3.9rem;
+  font-size: 1.6rem;
+}
+.grand .saisie.regle input {
+  font-size: 1.4rem;
+}
+.grand .rail {
+  min-height: 5.4rem;
+  margin: 0 -1.5rem;
+}
+.grand .cote {
+  font-size: 1.12rem;
+}
+.grand .cote.dehors {
+  left: 1rem;
+}
+.grand .cote.dedans {
+  right: 1rem;
+}
+.grand .rail[data-sens='dedans'] .cote,
+.grand .rail[data-sens='dehors'] .cote {
+  font-size: 1.8rem;
+}
+.grand .rail[data-sens='dehors'] .cote.dehors {
+  left: auto;
+}
+.grand .rail[data-sens='dedans'] .cote.dedans {
+  right: auto;
+}
+.grand .a-juger {
+  max-width: calc(100% - 11rem);
+}
+.grand .a-juger .ruban {
+  font-size: 1.9rem;
+}
+.grand .a-juger.longue .ruban {
+  font-size: 1.3rem;
+}
+.grand .ma-team {
+  font-size: 1.18rem;
+}
+.grand .face-a-face .bout-papier {
+  padding: 0.6rem 0.9rem 0.45rem;
+  font-size: 1.35rem;
+}
+.grand .face-a-face small {
+  font-size: 1.05rem;
+}
+.fleche {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .grand .table {
+    grid-template: 'barre barre barre' auto 'haut haut haut' auto 'gauche machine droite' minmax(0, 1fr) / minmax(0, 1fr) min(27rem, 36vw) minmax(0, 1fr);
+    column-gap: 1.6rem;
+    padding: 0 var(--bord-d) var(--bord-b) var(--bord-g);
+  }
+  .grand .table .barre {
+    padding-right: 0;
+    padding-left: 0;
+  }
+  .grand .couloir {
+    display: contents;
+  }
+  .grand .couloir .a-gauche {
+    grid-area: gauche;
+  }
+  .grand .couloir .a-droite {
+    grid-area: droite;
+  }
+  /* La molette dépasse de la machine : une demi-roue, posée derrière le capot. */
+  .grand .machine {
+    display: flex;
+    flex-direction: column;
+    align-self: end;
+    width: auto;
+    min-height: 24.5rem;
+    margin: 0;
+    padding-bottom: 1.5rem;
+    overflow: visible;
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 0 0 2px #0b171d;
+  }
+  .grand .machine .molette {
+    top: -10.2rem;
+    left: calc(50% - 10.2rem);
+    right: auto;
+    width: 20.4rem;
+    clip-path: inset(-4px -4px 50%);
+  }
+  .grand .a-qui {
+    padding-right: 1.5rem;
+  }
+  /* Ce qu'on fait reste en bas, toujours à la même place. */
+  .grand .machine > .capot {
+    margin-bottom: auto;
+  }
+  .grand .saisie {
+    grid-template-columns: 1fr;
+  }
+  .grand .saisie .gachette {
+    margin-bottom: 0.2rem;
+  }
+  /* Vers quelle porte part l'étiquette. */
+  .fleche {
+    position: absolute;
+    top: 5rem;
+    display: block;
+    width: 1.5rem;
+    height: 3rem;
+    background: var(--tole);
+    filter: drop-shadow(0 2px 0 #0b171d);
+  }
+  .fleche.vers-gauche {
+    right: 100%;
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  }
+  .fleche.vers-droite {
+    left: 100%;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+}
+
+/* Clavier d'une tablette, ou fenêtre très basse : la machine garde sa place, le décor s'en va. */
+@container table (max-height: 560px) {
+  .grand .machine {
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden auto;
+  }
+  .grand .machine .molette,
+  .grand .fleche {
+    display: none;
+  }
+  .grand .machine .capot {
+    margin-bottom: 0;
+  }
+  .grand .couloir .casier {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .grand .couloir .coffre {
+    display: none;
+  }
+  .grand .a-coffre > .porte.tole {
+    grid-row: 1;
+  }
+}
+
+/* ---------- L'accueil ---------- */
+.grand .accueil main {
+  width: 100%;
+  min-height: 0;
+}
+.accueil-grand main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 1.4rem;
+}
+.accueil-grand .titre-colle {
+  margin: 0;
+  padding: 0;
+}
+.accueil-grand .titre-colle h1 {
+  font-size: min(6.6rem, 16vw);
+}
+.accueil-grand .bande {
+  --dent: 0.45rem;
+}
+.accueil-grand .titre-colle .bout-papier {
+  max-width: 34ch;
+  margin-top: 0.6rem;
+  padding: 0.7rem 1.4rem 0.55rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.cote-titre,
+.cote-casiers {
+  display: grid;
+  gap: 1.2rem;
+  min-width: 0;
+}
+.cote-titre {
+  justify-items: center;
+}
+.etapes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  width: 100%;
+  list-style: none;
+  counter-reset: etape;
+}
+.etapes li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.5rem 0.8rem;
+  align-content: start;
+  padding: 0.9rem 1rem 0.9rem;
+  background: rgb(8 22 29 / 0.78);
+  border-left: 4px solid var(--jaune);
+  font-size: 1.12rem;
+  counter-increment: etape;
+}
+.etapes li:nth-child(2) {
+  border-color: var(--bleu);
+}
+.etapes li:nth-child(3) {
+  border-color: var(--papier);
+}
+.etapes li::before {
+  content: counter(etape);
+  font: 800 2.2rem/1 var(--mono);
+}
+.etapes strong {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 850;
+}
+.etapes li > span {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.etapes .exemples {
+  gap: 0.4rem 1rem;
+  padding: 0;
+}
+.etapes .ruban {
+  font-size: 1.25rem;
+}
+.mini-fiche,
+.mini-essai {
+  padding: 0.25rem 0.7rem 0.1rem;
+  background: var(--papier);
+  color: var(--encre);
+  font-weight: 700;
+  rotate: -0.8deg;
+}
+.mini-fiche b {
+  margin: -0.25rem 0.5rem -0.1rem -0.7rem;
+  padding: 0.35rem 0.6rem 0.2rem;
+  background: var(--rouge);
+  color: #fff;
+  font: 800 1rem/1.4 var(--mono);
+  text-transform: uppercase;
+}
+.mini-essai b {
+  margin-left: 0.3rem;
+  padding: 0 0.35rem;
+  border: 2px solid var(--vert);
+  color: var(--vert);
+}
+.accueil-grand .reprises {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+.accueil-grand .reprise {
+  min-height: 3rem;
+  font-size: 1.12rem;
+}
+.deux-portes {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 0.5rem;
+  min-height: 0;
+}
+.porte-accueil {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  color: var(--encre);
+}
+.porte-accueil.camp-1 {
+  padding-left: 5.4rem;
+}
+.porte-accueil .entrebaillement .fiche {
+  top: 24%;
+  left: 0.3rem;
+  width: 6.4rem;
+}
+.porte-accueil .entrebaillement .fiche b {
+  font-size: 1.2rem;
+}
+.porte-accueil .entrebaillement .mystere {
+  padding: 0.2rem 0 0 1.4rem;
+  font-size: 3.4rem;
+}
+.porte-accueil .entrebaillement .ballon {
+  left: 0.6rem;
+  width: 4rem;
+}
+.panneau-accueil {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem 1.5rem 3.6rem;
+}
+.porte-accueil.camp-1 .panneau-accueil {
+  box-shadow:
+    inset 2px 2px 0 var(--tole-clair),
+    inset -2px -3px 0 var(--tole-ombre),
+    -8px 6px 18px rgb(50 20 4 / 0.6);
+}
+.panneau-accueil > .porte-nom {
+  align-self: center;
+  max-width: 100%;
+  padding: 0.35rem 1.6rem 0.15rem;
+  font-size: 1.5rem;
+}
+.panneau-accueil .precision {
+  font-size: 1.12rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.formulaire {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.8rem;
+}
+.grand .champ-nom {
+  gap: 0.25rem;
+  font-size: 1.12rem;
+}
+.grand .champ-nom input,
+.grand .casier-nom input {
+  min-height: 3.2rem;
+  font-size: 1.35rem;
+}
+.formulaire > .touche {
+  margin: 0.2rem 0 0.3rem;
+}
+.avec-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 2px solid var(--tole-ombre);
+}
+.avec-code label {
+  grid-column: 1 / -1;
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+.avec-code input {
+  min-width: 0;
+  min-height: 3.4rem;
+  padding: 0.3rem 0.8rem 0;
+  border: 0;
+  background: linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.05) 16% 84%, rgb(0 0 0 / 0.4)) var(--noir-ruban);
+  color: #fff;
+  font: 700 1.5rem var(--mono);
+  letter-spacing: 0.12em;
+}
+.avec-code input::placeholder {
+  color: #aab4b8;
+  opacity: 1;
+  font-weight: 500;
+}
+.panneau-accueil .ouies-bas {
+  bottom: 1.4rem;
+  padding: 0;
+}
+.panneau-accueil .ouies-bas i:first-child {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .accueil-grand main {
+    grid-template: minmax(0, 1fr) / 5fr 8fr;
+    align-content: stretch;
+    gap: 0 2.2rem;
+    padding-top: 0.6rem;
+  }
+  .accueil-grand .titre-colle h1 {
+    font-size: min(5.3rem, 6.6vw);
+  }
+  .cote-titre {
+    align-content: center;
+    gap: 1.1rem;
+  }
+  .etapes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .etapes li {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    padding: 0.7rem 1rem 0.65rem;
+  }
+  .etapes li > span {
+    grid-column: 2;
+  }
+  .cote-casiers {
+    display: flex;
+    flex-direction: column;
+  }
+  .deux-portes {
+    flex: 1;
+  }
+}
+
+/* ---------- La préparation ---------- */
+.grand .pour-toi h1 {
+  font-size: 3rem;
+}
+.grand .pour-toi p,
+.grand .patiente {
+  margin-top: 0.5rem;
+  font-size: 1.35rem;
+}
+.grand .scene-casier {
+  width: min(82%, 34rem);
+}
+.grand .scene-casier .fond {
+  padding: 1.5rem 1.5rem 22% 24%;
+}
+.grand .scene-casier .porte {
+  padding: 1.6rem 1.4rem;
+}
+.grand .scene-casier .porte-nom {
+  font-size: 1.7rem;
+}
+.grand .scene-casier .fiche b {
+  font-size: 1.6rem;
+}
+.grand .scene-casier .fiche p {
+  padding: 1rem 1.2rem 1.1rem;
+  font-size: 1.3rem;
+}
+.grand .scene-casier .fiche strong {
+  font-size: clamp(1.4rem, 7.4cqw, 2.3rem);
+}
+.grand .consigne-porte {
+  font-size: 2.2rem;
+}
+.grand .consigne-porte kbd {
+  margin-top: 0.4rem;
+  font-size: 1.5rem;
+}
+.grand .pied {
+  gap: 0.8rem;
+  width: min(100%, 36rem);
+}
+@media (min-width: 1000px) {
+  .grand .preparation {
+    display: grid;
+    overflow: hidden;
+    grid-template: 'barre barre' auto 'bandeau bandeau' auto 'scene texte' minmax(0, 1fr) 'scene pied' minmax(0, 1fr) / 1.1fr 1fr;
+  }
+  .grand .preparation.a-droite {
+    grid-template: 'barre barre' auto 'bandeau bandeau' auto 'texte scene' minmax(0, 1fr) 'pied scene' minmax(0, 1fr) / 1fr 1.1fr;
+  }
+  .grand .preparation .barre {
+    grid-area: barre;
+  }
+  .grand .preparation .bandeau {
+    grid-area: bandeau;
+  }
+  .grand .pour-toi {
+    grid-area: texte;
+    align-self: end;
+    padding: 0 2rem 1rem;
+  }
+  .grand .scene-casier {
+    grid-area: scene;
+    width: min(100% - 5rem, 36rem);
+    height: calc(100% - 2.2rem);
+    margin: 0.4rem auto 0;
+  }
+  .grand .pied {
+    grid-area: pied;
+    align-self: start;
+    align-content: start;
+    padding: 1rem 2rem;
+  }
+}
+
+/* ---------- Prénoms, seuil, attente ---------- */
+.grand .prenoms form,
+.grand .en-ligne main {
+  gap: 1.2rem;
+  width: min(100%, 44rem);
+  padding-top: 6vh;
+}
+.grand .prenoms h1,
+.grand .en-ligne h1 {
+  font-size: 2.8rem;
+  text-align: center;
+}
+.grand .casier-nom {
+  padding: 1.6rem 1.6rem 4rem;
+}
+.grand .quel-casier {
+  font-size: 1.25rem;
+}
+.grand .panneau {
+  gap: 1.2rem;
+  padding: 2rem 2.2rem 4.5rem;
+}
+.grand .panneau p {
+  font-size: 1.3rem;
+}
+.grand .panneau .rejoindre {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.grand .panneau .code-partie {
+  padding: 0.6rem 0 6rem;
+}
+.grand .panneau .code-partie .ruban {
+  font-size: min(9rem, 21vw);
+}
+.grand .en-ligne .note {
+  user-select: text;
+}
+@media (min-width: 1000px) {
+  .grand .seuil main,
+  .grand .attente main {
+    grid-template-columns: 1.35fr 1fr;
+    align-content: center;
+    gap: 1.2rem 3rem;
+    width: min(100%, 78rem);
+    min-height: calc(100% - 3.6rem);
+    padding-top: 0;
+  }
+  .grand .seuil main {
+    grid-template-rows: 1fr auto 1fr;
+    grid-template-areas: 'panneau titre' 'panneau ouvrir' 'panneau note';
+  }
+  .grand .attente main {
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas: 'panneau titre' 'panneau ouvrir' 'panneau note' 'panneau niveau' 'panneau sortie';
+  }
+  .grand .attente main > .bandeau {
+    grid-column: 1 / -1;
+    grid-row: 6;
+  }
+  .grand .seuil h1,
+  .grand .attente h1 {
+    grid-area: titre;
+    align-self: end;
+  }
+  .grand .en-ligne main > .panneau {
+    grid-area: panneau;
+    align-self: center;
+    min-height: 60vh;
+    align-content: center;
+  }
+  .grand .seuil main > .touche,
+  .grand .copies {
+    grid-area: ouvrir;
+  }
+  .grand .en-ligne main > .note {
+    grid-area: note;
+  }
+  .grand .en-ligne main > .niveau {
+    grid-area: niveau;
+  }
+  .grand .en-ligne main > .sortie {
+    grid-area: sortie;
+    align-self: start;
+  }
+  .grand .panneau .code-partie .ruban {
+    font-size: min(12rem, 12vw);
+  }
+}
+
+/* ---------- La fin ---------- */
+.grand .fin main {
+  isolation: isolate;
+  gap: 0.9rem;
+  width: min(100%, 50rem);
+}
+.grand .fin h1 {
+  font-size: 3.4rem;
+}
+.grand .fin main > .detail {
+  font-size: 1.35rem;
+}
+.grand .deux-casiers {
+  gap: 1rem;
+  height: 52vh;
+}
+.grand .deux-casiers::before {
+  z-index: -1;
+}
+.grand .deux-casiers .casier .fond {
+  justify-content: flex-start;
+  gap: 0.8rem;
+  padding: 1.1rem 1.1rem 8rem 21%;
+}
+.grand .deux-casiers .a-droite .fond {
+  padding: 1.1rem 21% 8rem 1.1rem;
+}
+.grand .deux-casiers .bien-rempli .fond {
+  padding-bottom: 1.1rem;
+}
+.grand .deux-casiers .bien-rempli .decor-fond {
+  display: none;
+}
+/* Les portes s'ouvrent vers l'extérieur : le côté compte, pas la couleur. */
+.grand .deux-casiers .casier .porte {
+  transform-origin: left;
+}
+.grand .deux-casiers .casier.est-ouvert .porte {
+  transform: rotateY(-79deg);
+}
+.grand .deux-casiers .a-gauche .decor-fond {
+  scale: none;
+}
+.grand .deux-casiers .a-droite .decor-fond {
+  scale: -1 1;
+}
+.grand .deux-casiers .casier.a-droite .porte {
+  transform-origin: right;
+}
+.grand .deux-casiers .casier.a-droite.est-ouvert .porte {
+  transform: rotateY(79deg);
+}
+.grand .fond-nom {
+  font-size: 1.35rem;
+}
+.grand .deux-casiers .fiche {
+  flex: none;
+}
+.grand .deux-casiers .fiche b {
+  font-size: 1.2rem;
+}
+.grand .deux-casiers .fiche p {
+  padding: 0.6rem 0.9rem 0.7rem;
+  font-size: 1.05rem;
+}
+.grand .deux-casiers .fiche strong {
+  font-size: clamp(1.25rem, 7.4cqw, 1.9rem);
+}
+.grand .bilan {
+  padding: 0.2rem 0.3rem;
+  text-align: left;
+}
+.grand .score {
+  font-size: 1.25rem;
+}
+.grand .score b {
+  font-size: 3.2rem;
+}
+.grand .actions-fin .touche:first-child {
+  min-height: 4.2rem;
+  font-size: 1.6rem;
+}
+@media (min-width: 1000px) {
+  .grand .fin {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden auto;
+  }
+  .grand .fin main {
+    flex: 1;
+    grid-template: 'gauche titre droite' minmax(6rem, 1fr) 'gauche detail droite' auto 'gauche score droite' auto 'gauche actions droite' auto 'gauche note droite' auto 'gauche niveau droite' auto 'gauche sortie droite' minmax(3rem, 1fr) / minmax(0, 1fr) min(27rem, 34vw) minmax(0, 1fr);
+    gap: 0.9rem 1.6rem;
+    position: relative;
+    width: 100%;
+    min-height: 34rem;
+  }
+  .grand .deux-casiers {
+    display: contents;
+  }
+  /* La lumière sort des casiers, pas du titre. */
+  .grand .deux-casiers::before {
+    inset: 0;
+    background:
+      radial-gradient(34% 62% at 17% 50%, rgb(255 198 96 / 0.75), transparent),
+      radial-gradient(34% 62% at 83% 50%, rgb(255 198 96 / 0.75), transparent);
+  }
+  .grand .deux-casiers .a-gauche {
+    grid-area: gauche;
+  }
+  .grand .deux-casiers .a-droite {
+    grid-area: droite;
+  }
+  .grand .fin h1 {
+    grid-area: titre;
+    align-self: end;
+    text-wrap: balance;
+  }
+  .grand .fin main > .detail {
+    grid-area: detail;
+  }
+  .grand .fin .score {
+    grid-area: score;
+    position: relative;
+  }
+  .grand .fin .actions-fin {
+    grid-area: actions;
+    position: relative;
+  }
+  .grand .fin main > .note {
+    grid-area: note;
+  }
+  .grand .fin main > .niveau {
+    grid-area: niveau;
+    position: relative;
+    background: rgb(20 36 44 / 0.86);
+  }
+  .grand .fin main > .sortie {
+    grid-area: sortie;
+    align-self: start;
+    position: relative;
+  }
+}
+
+/* ---------- Les feuilles : au milieu, posées sur la table ---------- */
+.grand .voile {
+  align-items: center;
+}
+.grand .feuille {
+  gap: 1.1rem;
+  width: min(100% - 3rem, 38rem);
+  max-height: calc(100% - 2rem);
+  padding: 1.4rem 1.9rem 1.9rem;
+  border-radius: 4px;
+  font-size: 1.18rem;
+}
+.grand .feuille h2 {
+  font-size: 1.8rem;
+}
+.grand .feuille .ruban {
+  font-size: 1.6rem;
+}
+.grand .feuille .exemple .ruban {
+  font-size: 1.2rem;
+}

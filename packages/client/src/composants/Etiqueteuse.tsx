@@ -17,12 +17,14 @@ import {
   type Partie,
 } from '@teamtom/engine';
 
-import { useMedia } from '../lib/ecran.js';
+import { useClavier, useGrand, useLarge, useMedia } from '../lib/ecran.js';
 import type { Maintien } from '../lib/maintien.js';
+import { useRaccourcis } from '../lib/raccourcis.js';
 import { sons } from '../lib/sons.js';
 import { consigne, de, sansQui, typo } from '../lib/textes.js';
 import { AJuger } from './AJuger.js';
 import { Molette } from './Molette.js';
+import { Raccourci } from './Raccourci.js';
 
 export interface EtiqueteuseProps {
   partie: Partie;
@@ -34,6 +36,10 @@ export interface EtiqueteuseProps {
   bloque: boolean;
   /** Regarder la team du casier en jeu ; `null` quand ce n'est pas le moment. */
   revoir: Maintien | null;
+  /** Grand écran, en ligne : j'ai caché ma fiche, l'étiqueteuse ne la répète pas. */
+  cachee?: boolean;
+  /** Une feuille est ouverte par-dessus : le curseur lui appartient. */
+  feuille?: boolean;
 }
 
 function notice(p: Partie, moi: Camp | null): string | null {
@@ -49,18 +55,21 @@ function notice(p: Partie, moi: Camp | null): string | null {
   return null;
 }
 
-export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir }: EtiqueteuseProps) {
+export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir, cachee = false, feuille = false }: EtiqueteuseProps) {
   const [nom, setNom] = useState('');
   const [regle, setRegle] = useState('');
   const [vueErreur, setVueErreur] = useState(erreur?.n ?? 0);
   const champ = useRef<HTMLInputElement>(null);
   const titre = useRef<HTMLHeadingElement>(null);
   const souris = useMedia('(pointer: fine)');
+  const grand = useGrand();
+  const large = useLarge();
+  const clavier = useClavier();
 
   const acteur = aQui(p) ?? p.actif;
   const aMoi = moi === null || acteur === moi;
   const face = p.joueurs[autre(acteur)].nom;
-  const texte = consigne(p, moi);
+  const texte = consigne(p, moi, clavier);
   const saisie: 'nom' | 'regle' | null = !aMoi || p.phase === 'proposer' ? 'nom' : p.phase === 'deviner' ? 'regle' : null;
   const jouer = (a: Action) => agir(acteur, a);
   const avis = notice(p, moi);
@@ -86,6 +95,26 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir }: Et
     else if (passe) titre.current?.focus({ preventScroll: true });
   }, [p.phase, cleTour, souris, saisie, aMoi]);
 
+  // Sur ordinateur, à mon tour, le champ prend le curseur même si je viens de
+  // cliquer ailleurs ; et il le reprend quand une feuille se ferme.
+  useEffect(() => {
+    if (!clavier || !saisie || !aMoi || feuille || document.activeElement === champ.current) return;
+    champ.current?.focus({ preventScroll: true });
+  }, [p.phase, cleTour, clavier, saisie, aMoi, feuille]);
+
+  const juge = aMoi && !bloque && p.attente !== null;
+  const juger = (verdict: 'dedans' | 'dehors' | 'inconnu') => jouer({ t: 'juger', verdict });
+  const valider = (juste: boolean) => jouer({ t: 'valider', juste });
+  useRaccourcis(
+    clavier,
+    juge && p.phase === 'juger'
+      ? { ArrowLeft: () => juger('dehors'), ArrowRight: () => juger('dedans'), ArrowDown: () => juger('inconnu') }
+      : juge && p.phase === 'valider'
+        ? { ArrowLeft: () => valider(false), ArrowRight: () => valider(true) }
+        : { Enter: saisie !== null && (() => champ.current?.focus({ preventScroll: true })) },
+    `${cleTour}-${p.phase}-${p.attente ?? ''}`,
+  );
+
   const envoyer = (e: FormEvent) => {
     e.preventDefault();
     if (!aMoi || bloque) return;
@@ -104,17 +133,25 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir }: Et
   const montrerErreur = erreur !== null && erreur.n > vueErreur && aMoi;
   const boutonRevoir = revoir && (
     <button type="button" className="touche discrete revoir" {...revoir.prise}>
-      <span>Revoir ma team</span> <small>maintiens</small>
+      <span>Revoir ma team</span> <small>maintiens</small> <Raccourci touche="T" />
     </button>
   );
-  const maTeam = moi !== null && texteTeam(p.joueurs[moi].team);
+  const maTeam = moi !== null && !cachee && texteTeam(p.joueurs[moi].team);
+  const enJeu = autre(p.actif);
 
   return (
     <section className={`machine camp-${acteur} ${aMoi ? '' : 'attend'}`} aria-label="L’étiqueteuse">
-      <Molette texte={saisie === 'regle' ? regle : nom || p.attente || ''} />
+      {grand && <i className={`fleche camp-${enJeu} ${enJeu === (moi ?? 0) ? 'vers-gauche' : 'vers-droite'}`} aria-hidden="true" />}
+      <Molette texte={saisie === 'regle' ? regle : nom || p.attente || ''} repere={large ? 0 : -135} />
       <div className="capot" aria-live="polite">
         <p className="a-qui">
           <span>{moi !== null && aMoi ? typo(`À toi, ${p.joueurs[acteur].nom}`) : typo(`Au tour ${de(p.joueurs[acteur].nom)}`)}</span>
+          {grand && (
+            <b className="compteur">
+              Tour {p.tour}
+              {p.tour < TOUR_DES_REGLES && <small> règle au 3e</small>}
+            </b>
+          )}
         </p>
         <h2 ref={titre} tabIndex={-1}>
           {texte.titre}
@@ -131,19 +168,19 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir }: Et
 
       {aMoi && p.phase === 'juger' && p.attente !== null && (
         <>
-          <AJuger key={p.attente} nom={p.attente} surVerdict={(verdict) => jouer({ t: 'juger', verdict })} />
+          <AJuger key={p.attente} nom={p.attente} surVerdict={juger} />
           {maTeam && <p className="ma-team">{typo(`Ta team : ${maTeam}`)}</p>}
           <div className="touches deux">
-            <button type="button" className="touche dehors" disabled={bloque} onClick={() => jouer({ t: 'juger', verdict: 'dehors' })}>
-              Dehors
+            <button type="button" className="touche dehors" disabled={bloque} onClick={() => juger('dehors')}>
+              <Raccourci touche="←" /> Dehors
             </button>
-            <button type="button" className="touche dedans" disabled={bloque} onClick={() => jouer({ t: 'juger', verdict: 'dedans' })}>
-              Dedans
+            <button type="button" className="touche dedans" disabled={bloque} onClick={() => juger('dedans')}>
+              Dedans <Raccourci touche="→" />
             </button>
           </div>
           <div className="touches deux">
-            <button type="button" className="touche discrete" disabled={bloque} onClick={() => jouer({ t: 'juger', verdict: 'inconnu' })}>
-              Je ne connais pas
+            <button type="button" className="touche discrete" disabled={bloque} onClick={() => juger('inconnu')}>
+              Je ne connais pas <Raccourci touche="↓" />
             </button>
             {boutonRevoir}
           </div>
@@ -163,11 +200,11 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir }: Et
             )}
           </div>
           <div className="touches deux">
-            <button type="button" className="touche dehors" disabled={bloque} onClick={() => jouer({ t: 'valider', juste: false })}>
-              Non, raté
+            <button type="button" className="touche dehors" disabled={bloque} onClick={() => valider(false)}>
+              <Raccourci touche="←" /> Non, raté
             </button>
-            <button type="button" className="touche dedans" disabled={bloque} onClick={() => jouer({ t: 'valider', juste: true })}>
-              Oui, trouvé
+            <button type="button" className="touche dedans" disabled={bloque} onClick={() => valider(true)}>
+              Oui, trouvé <Raccourci touche="→" />
             </button>
           </div>
           {boutonRevoir}
@@ -194,7 +231,7 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir }: Et
             enterKeyHint="send"
           />
           <button type="submit" className="touche gachette" disabled={bloque || !aMoi}>
-            {saisie === 'nom' ? 'Imprimer' : 'Tenter'}
+            {saisie === 'nom' ? 'Imprimer' : 'Tenter'} <Raccourci touche="Entrée" />
           </button>
         </form>
       )}

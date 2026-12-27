@@ -52,7 +52,7 @@ export function AJuger({ nom, surVerdict }: { nom: string; surVerdict: (v: Verdi
         Dedans
       </span>
       <span
-        className="etiquette a-juger"
+        className={`etiquette a-juger ${nom.length > 16 ? 'longue' : ''}`}
         data-testid="a-juger"
         onPointerDown={(e) => {
           if (prise.current || e.button !== 0) return;

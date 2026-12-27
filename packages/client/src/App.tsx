@@ -1,15 +1,17 @@
 import { Rideau } from '@tombp/arcade';
 import { useState } from 'react';
 
-import type { Partie } from '@teamtom/engine';
+import { ErreurTeamtom, type Niveau, type Partie } from '@teamtom/engine';
 
 import { Accueil, type Reprise } from './ecrans/Accueil.js';
+import { AccueilGrand } from './ecrans/AccueilGrand.js';
 import { JeuLocal } from './ecrans/JeuLocal.js';
 import { codeInvite } from './en-ligne/adresse.js';
-import { EnLigne } from './en-ligne/EnLigne.js';
+import { EnLigne, type Entree } from './en-ligne/EnLigne.js';
 import { lirePlace } from './en-ligne/memoire.js';
-import { useHauteurVisible } from './lib/ecran.js';
+import { useGrand, useHauteurVisible } from './lib/ecran.js';
 import { ecrireEcran, ecrireNiveau, lireEcran, lireNiveau, lirePartie, type Ecran } from './lib/memoire.js';
+import { ouvrirPartie } from './lib/partie.js';
 
 function depart(): { ecran: Ecran; reprise: Partie | null } {
   if (codeInvite() !== null) {
@@ -26,8 +28,12 @@ export function App() {
   useHauteurVisible();
   const [{ ecran, reprise }, setOu] = useState(depart);
   const [niveau, setNiveau] = useState(lireNiveau);
+  /** Grand écran : le prénom et le code se tapent à l'accueil. */
+  const [entree, setEntree] = useState<Entree | null>(null);
+  const grand = useGrand();
 
-  const aller = (e: Ecran, p: Partie | null = null) => {
+  const aller = (e: Ecran, p: Partie | null = null, vers: Entree | null = null) => {
+    setEntree(vers);
     ecrireEcran(e);
     setNiveau(lireNiveau());
     setOu({ ecran: e, reprise: p });
@@ -35,7 +41,7 @@ export function App() {
 
   let contenu;
   if (ecran === 'local') contenu = <JeuLocal reprise={reprise} niveau={niveau} surAccueil={() => aller('accueil')} />;
-  else if (ecran === 'en-ligne') contenu = <EnLigne niveau={niveau} surAccueil={() => aller('accueil')} surLocal={() => aller('local')} />;
+  else if (ecran === 'en-ligne') contenu = <EnLigne niveau={niveau} entree={entree} surAccueil={() => aller('accueil')} surLocal={() => aller('local')} />;
   else {
     const partie = lirePartie();
     const place = lirePlace();
@@ -49,17 +55,30 @@ export function App() {
       });
     }
     if (place) reprises.push({ titre: 'Rejoindre à nouveau', detail: `la partie ${place.code}`, reprendre: () => aller('en-ligne') });
-    contenu = (
-      <Accueil
-        niveau={niveau}
-        surNiveau={(n) => {
-          ecrireNiveau(n);
-          setNiveau(n);
+    const commun = {
+      niveau,
+      surNiveau: (n: Niveau) => {
+        ecrireNiveau(n);
+        setNiveau(n);
+      },
+      reprises,
+    };
+    contenu = grand ? (
+      <AccueilGrand
+        {...commun}
+        surJouer={(noms) => {
+          try {
+            aller('local', ouvrirPartie(noms, niveau));
+            return null;
+          } catch (e) {
+            if (!(e instanceof ErreurTeamtom)) throw e;
+            return e.message;
+          }
         }}
-        surLocal={() => aller('local')}
-        surEnLigne={() => aller('en-ligne')}
-        reprises={reprises}
+        surEntrer={(e) => aller('en-ligne', null, e)}
       />
+    ) : (
+      <Accueil {...commun} surLocal={() => aller('local')} surEnLigne={() => aller('en-ligne')} />
     );
   }
   return (

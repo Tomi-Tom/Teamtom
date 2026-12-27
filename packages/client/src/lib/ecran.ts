@@ -1,5 +1,5 @@
 /** Ce que le jeu demande à l'écran : sa hauteur vraiment visible, et de rester allumé. */
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 /**
  * Pose `--vue-h` et `--vue-y` d'après la partie de la page réellement visible.
@@ -63,6 +63,55 @@ export function useMedia(requete: string): boolean {
     return () => m.removeEventListener('change', suivre);
   }, [requete]);
   return oui;
+}
+
+/*
+ * Le grand écran : ordinateur et tablette. Un store plutôt qu'une media query,
+ * à cause du clavier d'une tablette Android : il réduit la page, et la
+ * composition ne doit pas changer sous les doigts de celui qui écrit.
+ */
+let grand = false;
+let largeur = 0;
+const abonnes = new Set<() => void>();
+
+function mesurerGrand(): void {
+  const large = window.matchMedia('(min-width: 700px)').matches;
+  const haut = window.matchMedia('(min-height: 501px)').matches;
+  const clavier = grand && window.innerWidth === largeur && document.activeElement instanceof HTMLInputElement;
+  largeur = window.innerWidth;
+  grand = large && (haut || clavier);
+  document.documentElement.classList.toggle('grand', grand);
+}
+function surTaille(): void {
+  const avant = grand;
+  mesurerGrand();
+  if (avant !== grand) for (const f of abonnes) f();
+}
+function abonner(f: () => void): () => void {
+  if (abonnes.size === 0) window.addEventListener('resize', surTaille);
+  abonnes.add(f);
+  return () => {
+    abonnes.delete(f);
+    if (abonnes.size === 0) window.removeEventListener('resize', surTaille);
+  };
+}
+function lireGrand(): boolean {
+  // Personne n'écoute encore : la dernière mesure peut être périmée.
+  if (abonnes.size === 0) mesurerGrand();
+  return grand;
+}
+
+/** Vrai sur ordinateur et tablette. Pose aussi la classe `grand` sur la page, pour `pc.css`. */
+export const useGrand = (): boolean => useSyncExternalStore(abonner, lireGrand);
+/** Assez large pour trois colonnes : une porte, l'étiqueteuse, l'autre porte. */
+export function useLarge(): boolean {
+  const large = useMedia('(min-width: 1000px)');
+  return useGrand() && large;
+}
+/** Une vraie souris, donc sans doute un clavier : les raccourcis s'écrivent sur les boutons. */
+export function useClavier(): boolean {
+  const souris = useMedia('(hover: hover) and (pointer: fine)');
+  return useGrand() && souris;
 }
 
 export const mouvementReduit = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

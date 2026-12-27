@@ -8,6 +8,7 @@ const CLE_PARTIE = 'teamtom.partie';
 const CLE_NOMS = 'teamtom.prenoms';
 const CLE_NIVEAU = 'teamtom.niveau';
 const CLE_ECRAN = 'teamtom.ecran';
+const CLE_CACHEE = 'teamtom.cachee';
 const VERSION = 1;
 
 type Sorte = 'localStorage' | 'sessionStorage';
@@ -69,3 +70,7 @@ export function lireEcran(): Ecran {
   return v === 'local' || v === 'en-ligne' ? v : 'accueil';
 }
 export const ecrireEcran = (e: Ecran): void => ecrire(CLE_ECRAN, e, 'sessionStorage');
+
+/** Sur grand écran, en ligne : ma fiche reste ouverte, sauf si je l'ai cachée. */
+export const lireCachee = (): boolean => lire(CLE_CACHEE, 'sessionStorage') === true;
+export const ecrireCachee = (v: boolean): void => ecrire(CLE_CACHEE, v, 'sessionStorage');

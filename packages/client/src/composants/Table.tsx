@@ -7,14 +7,19 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 
 import { TOUR_DES_REGLES, autre, texteTeam, type Action, type Camp, type Etiquette as Donnee, type Partie } from '@teamtom/engine';
 
-import { mouvementReduit, vibrer } from '../lib/ecran.js';
+import { mouvementReduit, useClavier, useGrand, vibrer } from '../lib/ecran.js';
 import { useMaintien } from '../lib/maintien.js';
+import { ecrireCachee, lireCachee } from '../lib/memoire.js';
+import { useRaccourcis, useToucheMaintenue } from '../lib/raccourcis.js';
 import { sons } from '../lib/sons.js';
 import { de, typo } from '../lib/textes.js';
 import { Casier, PapierTeam } from './Casier.js';
+import { Coffre } from './Coffre.js';
 import { Etiquette, travers } from './Etiquette.js';
 import { Etiqueteuse } from './Etiqueteuse.js';
 import { Feuille } from './Feuille.js';
+import { Mur } from './Mur.js';
+import { Raccourci } from './Raccourci.js';
 import { Regles } from './Regles.js';
 
 /** Le temps de voir l'étiquette se coller avant de passer à l'autre porte. */
@@ -61,6 +66,20 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
     centrer(enJeu);
   });
   const ouverte = maintien.ouvert && permis;
+
+  // Grand écran. À deux devant : le secret se maintient, comme au téléphone.
+  // Chacun son écran : ma fiche reste ouverte dans mon casier, sauf si je la cache.
+  const grand = useGrand();
+  const clavier = useClavier();
+  const [cachee, setCachee] = useState(lireCachee);
+  const basculer = () => {
+    sons.porte();
+    ecrireCachee(!cachee);
+    setCachee(!cachee);
+  };
+  useToucheMaintenue(maintien, clavier && moi === null && permis);
+  useRaccourcis(clavier && moi !== null, { t: basculer }, `${p.manche}-${p.phase}-${p.actif}`);
+  const gauche: Camp = moi ?? 0;
 
   // Ce qui a changé depuis la dernière vue : ça s'entend, ça se sent, ça se dit.
   const avant = useRef(p);
@@ -156,6 +175,33 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
   const aCorriger = corriger && (p.joueurs[corriger.camp].porte.find((e) => e.id === corriger.id) ?? null);
   const team = ouverte ? texteTeam(p.joueurs[enJeu].team) : null;
 
+  const coffre = (c: Camp): ReactNode => {
+    if (moi === null) {
+      return (
+        <Coffre camp={c} texte={c === enJeu ? team : null}>
+          {permis && c === enJeu && (
+            <button type="button" className="coffre-prise" aria-label={`Maintenir pour revoir la team ${de(p.joueurs[c].nom)}`} {...maintien.prise}>
+              {!ouverte && (
+                <span className="coffre-mot">
+                  Maintiens pour voir <Raccourci touche="T" />
+                </span>
+              )}
+            </button>
+          )}
+        </Coffre>
+      );
+    }
+    if (c !== moi) return <Coffre camp={c} texte={null} />;
+    return (
+      <Coffre camp={c} texte={cachee ? null : texteTeam(p.joueurs[moi].team)}>
+        <button type="button" className="coffre-bouton" onClick={basculer}>
+          {cachee ? 'Voir ma team' : 'Cacher'} <Raccourci touche="T" />
+        </button>
+      </Coffre>
+    );
+  };
+  const plaque = (c: Camp): string => (moi === c ? 'Ta team' : `La team ${de(p.joueurs[c].nom)}`);
+
   return (
     <div className="ecran table">
       <header className="barre">
@@ -164,6 +210,7 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
           <strong>Tour {p.tour}</strong>
           {p.tour < TOUR_DES_REGLES && <span> règle au 3e</span>}
         </p>
+        {grand && <Marque partie={p} gauche={gauche} />}
         <BoutonSon />
         <button type="button" className="bouton-menu" aria-label="Menu" aria-haspopup="dialog" onClick={() => setMenu('menu')}>
           <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -191,17 +238,28 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
               }}
               camp={c}
               nom={j.nom}
-              ouvert={ouverte && c === enJeu}
+              plaque={grand ? plaque(c) : j.nom}
+              coffre={grand ? coffre(c) : null}
+              ouvert={!grand && ouverte && c === enJeu}
               dedans={team && <PapierTeam texte={team} />}
-              className={`${c === enJeu ? 'en-jeu' : ''} ${c === devant ? 'devant' : ''}`}
+              className={`${c === enJeu ? 'en-jeu' : ''} ${c === devant ? 'devant' : ''} ${c === gauche ? 'a-gauche' : 'a-droite'} ${j.porte.length > 4 || j.essais.length > 0 ? 'chargee' : ''}`}
             >
-              <div
-                className="mur"
-                ref={(el) => {
+              <Mur
+                cle={`${j.porte.length}-${j.essais.length}-${j.porte.filter((e) => e.corrigee).length}`}
+                ajuste={grand}
+                surMur={(el) => {
                   murs.current[c] = el;
                 }}
               >
-                {j.porte.length === 0 && <p className="porte-vide">{typo(`Qui est dans la team ${de(j.nom)} ? Rien de collé pour l’instant.`)}</p>}
+                {j.porte.length === 0 && (
+                  <p className="porte-vide">
+                    {typo(
+                      grand && c === moi
+                        ? `Ici se collent les personnages que propose ${p.joueurs[autre(c)].nom}.`
+                        : `Qui est dans la team ${de(j.nom)} ? Rien de collé pour l’instant.`,
+                    )}
+                  </p>
+                )}
                 <ul className="etiquettes" aria-label={`Étiquettes sur la porte de ${j.nom}`}>
                   {j.porte.map((e: Donnee) => (
                     <li key={e.id}>
@@ -218,8 +276,8 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
                     ))}
                   </ul>
                 )}
-              </div>
-              {c !== devant && (
+              </Mur>
+              {c !== devant && !grand && (
                 <button type="button" className="vers-porte" aria-label={`Voir la porte de ${j.nom}`} onClick={() => centrer(c)} />
               )}
             </Casier>
@@ -227,7 +285,16 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
         })}
       </main>
 
-      <Etiqueteuse partie={p} moi={moi} agir={agir} erreur={erreur} bloque={bloque} revoir={permis && !(moi !== null && aRegarder) ? maintien : null} />
+      <Etiqueteuse
+        partie={p}
+        moi={moi}
+        agir={agir}
+        erreur={erreur}
+        bloque={bloque}
+        revoir={permis && !(moi !== null && (aRegarder || grand)) ? maintien : null}
+        cachee={grand && cachee}
+        feuille={menu !== null || corriger !== null}
+      />
 
       {corriger && aCorriger && (
         <Feuille titre={typo('Une erreur ?')} surFermer={() => setCorriger(null)}>
@@ -303,5 +370,20 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
         </Feuille>
       )}
     </div>
+  );
+}
+
+/** Grand écran : la manche et le score, dans la barre. */
+function Marque({ partie: p, gauche }: { partie: Partie; gauche: Camp }) {
+  const [g, d] = [p.joueurs[gauche], p.joueurs[autre(gauche)]];
+  return (
+    <p className="marque">
+      Manche {p.manche}
+      <span className={`camp-${gauche}`}>{g.nom}</span>
+      <b>
+        {g.victoires} – {d.victoires}
+      </b>
+      <span className={`camp-${autre(gauche)}`}>{d.nom}</span>
+    </p>
   );
 }

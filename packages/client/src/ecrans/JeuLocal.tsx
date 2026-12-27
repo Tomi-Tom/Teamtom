@@ -1,17 +1,16 @@
-/** Un seul téléphone : la partie tourne ici, et se range dans le navigateur à chaque action. */
+/** Le même écran pour deux : la partie tourne ici, et se range dans le navigateur à chaque action. */
 import { useState } from 'react';
 
-import { ErreurTeamtom, jouer, nouvellePartie, type Action, type Camp, type Niveau, type Partie } from '@teamtom/engine';
+import { ErreurTeamtom, jouer, type Action, type Camp, type Niveau, type Partie } from '@teamtom/engine';
 
 import { Fin } from '../composants/Fin.js';
 import { Preparation } from '../composants/Preparation.js';
 import { Table } from '../composants/Table.js';
 import { useEcranAllume } from '../lib/ecran.js';
-import { ecrireNiveau, ecrirePartie, ecrirePrenoms } from '../lib/memoire.js';
+import { ecrireNiveau, ecrirePartie } from '../lib/memoire.js';
+import { ouvrirPartie } from '../lib/partie.js';
 import { useRetour } from '../lib/retour.js';
 import { Prenoms } from './Prenoms.js';
-
-const graine = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1;
 
 export function JeuLocal({ reprise, niveau, surAccueil }: { reprise: Partie | null; niveau: Niveau; surAccueil: () => void }) {
   const [partie, setPartie] = useState(reprise);
@@ -39,10 +38,7 @@ export function JeuLocal({ reprise, niveau, surAccueil }: { reprise: Partie | nu
         erreur={erreur?.message ?? null}
         surRetour={surAccueil}
         surDebut={(noms) => {
-          if (essayer(() => nouvellePartie(noms, graine(), niveau))) {
-            ecrirePrenoms(noms);
-            setErreur(null);
-          }
+          if (essayer(() => ouvrirPartie(noms, niveau))) setErreur(null);
         }}
       />
     );

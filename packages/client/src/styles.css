@@ -1429,69 +1429,6 @@ h2:focus-visible,
   }
 }
 
-/* ---------- Tablette et ordinateur : les deux portes côte à côte ---------- */
-@media (min-width: 700px) and (min-height: 501px) {
-  .couloir {
-    justify-content: center;
-    gap: 10px;
-    overflow: hidden;
-    padding-top: 8px;
-  }
-  .couloir .casier {
-    flex: 0 1 480px;
-  }
-  .couloir .porte {
-    border-radius: 3px;
-    border-bottom: 1px solid var(--encre);
-  }
-  .vers-porte {
-    display: none;
-  }
-  .couloir .casier:not(.en-jeu) .porte {
-    filter: brightness(0.86);
-  }
-  .machine {
-    width: 620px;
-    margin: 14px auto 0;
-    padding: 0 22px 18px;
-    border-radius: 8px 8px 0 0;
-  }
-  .machine .a-qui {
-    margin-left: -22px;
-  }
-  .machine .a-qui span {
-    padding-left: 22px;
-  }
-  .rail {
-    margin: 0 -22px;
-  }
-  .mur .ruban {
-    font-size: 1.3rem;
-  }
-  .titre-colle h1 {
-    font-size: 6.4rem;
-  }
-  .accueil main,
-  .en-ligne main,
-  .prenoms form {
-    justify-content: center;
-  }
-  .en-ligne main,
-  .prenoms form {
-    padding-top: 12vh;
-    justify-content: stretch;
-  }
-  .voile {
-    align-items: center;
-  }
-  .feuille {
-    padding: 18px 26px 26px;
-  }
-  .scene-casier {
-    max-height: 560px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before {
