@@ -1,0 +1,18 @@
+# Une ligne = un script joué sur sa propre machine GitHub.
+teamtom/pc-local.mjs 1440x900 souris
+teamtom/pc-local.mjs 1280x720 clavier
+teamtom/pc-local.mjs 1366x768 souris
+teamtom/pc-local.mjs 1920x1080 clavier
+teamtom/pc-local.mjs 2560x1440 souris
+teamtom/pc-local.mjs 820x1180t doigt
+teamtom/pc-local.mjs 1180x820t doigt
+teamtom/pc-enligne.mjs 1440x900 1366x768 clavier
+teamtom/pc-enligne.mjs 1280x720 390x844t souris
+teamtom/pc-enligne.mjs 820x1180t 1180x820t doigt
+teamtom/pc-etats.mjs 1280x720,1440x900,1920x1080
+teamtom/pc-etats.mjs 1366x768,2560x1440,820x1180t,1180x820t
+teamtom/temoin.mjs
+teamtom/local.mjs a,b,c
+teamtom/local.mjs d,e
+teamtom/enligne.mjs a,b
+teamtom/extremes.mjs
