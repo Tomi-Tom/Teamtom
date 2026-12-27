@@ -45,7 +45,7 @@ def cerceau(px, py, r, couleur, e=0.105):
     tore((c.x, c.y, e), r, e, simple('cerceau', couleur, 0.22, vernis=0.6))
 
 
-def soleil(cx, cy, force=2.5, larg=10, haut=7.5, d=(0.62, -0.50, -0.78)):
+def soleil(cx, cy, force=2.1, larg=10, haut=7.5, d=(0.62, -0.50, -0.78)):
     """Le soleil passe par une grande fenêtre à petits bois. Un projecteur très loin,
     dont l'image est la fenêtre : rien ne masque la lumière du ciel."""
     d, loin = Vector(d).normalized(), 45
@@ -84,8 +84,8 @@ def soleil(cx, cy, force=2.5, larg=10, haut=7.5, d=(0.62, -0.50, -0.78)):
     t.links.new(masque, em.inputs['Strength'])
 
 
-def ciel(force=0.9):
-    monde('#dfeaf2', force)
+def ciel(force=1.15):
+    monde('#f1eee6', force)
     lampe('AREA', (-9, 9, 14), (0, 0, 0), '#eef5fa', 700, 8, 5)
 
 

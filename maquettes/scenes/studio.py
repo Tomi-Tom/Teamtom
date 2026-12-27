@@ -28,7 +28,7 @@ def feuille(px0, px1, couleur, z=0.07, bord=1.0):
     ruban(pts, papier('feuille', couleur), 0.02)
 
 
-def rouleau(cx, cy, r0, r1, tours, larg, m, suite, sens=-1):
+def rouleau(cx, cy, r0, r1, tours, larg, m, suite, sens=-1, haut=0.0):
     """Un rouleau posé sur la tranche, dont le bout se couche en vrillant. sens -1 : sort par le haut."""
     c = P(cx, cy)
     pts, n = [], int(tours * 90)
@@ -43,8 +43,11 @@ def rouleau(cx, cy, r0, r1, tours, larg, m, suite, sens=-1):
         t = i / 70
         s = t * t * (3 - 2 * t)
         a = s * math.pi / 2
-        pts.append(((x0 + (x1 - x0) * t, bout[1], (larg / 2) * math.cos(a) + .02 + .02 * s), (0, math.sin(a), math.cos(a)), larg))
-    pts.append(((xf, bout[1], .04), (0, 1, 0), larg))
+        pts.append(((x0 + (x1 - x0) * t, bout[1], (larg / 2) * math.cos(a) + .02 + .02 * s + haut * s), (0, math.sin(a), math.cos(a)), larg))
+    for i in range(1, 41):
+        t = i / 40
+        leve = 0.30 * max(0, (t - 0.88) / 0.12) ** 2
+        pts.append(((x1 + (xf - x1) * t, bout[1], .04 + haut + leve), (0, 1, 0), larg))
     return ruban(pts, m, 0.022, simple('tranche', '#e6e0d0', 0.5))
 
 

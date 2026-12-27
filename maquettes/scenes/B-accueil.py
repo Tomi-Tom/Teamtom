@@ -11,10 +11,10 @@ bande(-50, 712, 1500, 722, blanc)
 bande(715, -50, 725, 712, blanc, 0.0025)
 # Le logo peint au sol, et le ballon à la place du O.
 F = 'polices/varsity.ttf'
-for ch, x in zip('TEAM', (154, 296, 446, 612)):
+for ch, x in zip('TEAM', (128, 272, 419, 609)):
     texte(ch, F, 4.6, P(x, 250) + Vector((0, 0, .004)), blanc)
-for ch, x in zip('TM', (824, 1210)):
+for ch, x in zip('TM', (826, 1232)):
     texte(ch, F, 4.6, P(x, 250) + Vector((0, 0, .004)), encre)
-ballon(P(1003, 250, 0) + Vector((0, 0, 1.14)), 1.14, (0.35, 0.25, 0.1))
+ballon(P(1010, 250, 0) + Vector((0, 0, 1.14)), 1.14, (0.35, 0.25, 0.1))
 soleil(-0.5, 0.9, larg=12)
 fin()

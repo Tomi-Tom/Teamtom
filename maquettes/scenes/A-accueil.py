@@ -1,6 +1,6 @@
 from casiers import *
 debut(14, 0.15)
-monde('#7fb0c6', 0.34)
+monde('#7fb0c6', 0.26)
 m = matieres()
 couloir(m, 646)
 for x0, x1 in ((392, 706), (734, 1048)):

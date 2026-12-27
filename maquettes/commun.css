@@ -57,6 +57,7 @@ kbd { display: inline-block; padding: .22em .5em .12em; border: 1.5px solid curr
 .barre { display: flex; align-items: center; gap: 28px; font-weight: 600; font-size: 18px; }
 .barre b { font-weight: 800; }
 .barre button { white-space: nowrap; }
+.logo-ruban { clip-path: polygon(97.8% 0.0%,100% 5.6%,97.8% 11.1%,100% 16.7%,97.8% 22.2%,100% 27.8%,97.8% 33.3%,100% 38.9%,97.8% 44.4%,100% 50.0%,97.8% 55.6%,100% 61.1%,97.8% 66.7%,100% 72.2%,97.8% 77.8%,100% 83.3%,97.8% 88.9%,100% 94.4%,97.8% 100.0%,2.2% 100.0%,0% 94.4%,2.2% 88.9%,0% 83.3%,2.2% 77.8%,0% 72.2%,2.2% 66.7%,0% 61.1%,2.2% 55.6%,0% 50.0%,2.2% 44.4%,0% 38.9%,2.2% 33.3%,0% 27.8%,2.2% 22.2%,0% 16.7%,2.2% 11.1%,0% 5.6%,2.2% 0.0%); box-shadow: none; }
 .rate { display: inline-block; font-weight: 800; color: #b3241d; }
 .essai { display: inline-block; padding: 7px 14px 4px; background: var(--papier); color: var(--encre); font: 600 18px/1.25 Overpass, sans-serif; box-shadow: var(--ox) var(--oy) var(--of) var(--oc); transform: rotate(var(--r, 0deg)); white-space: nowrap; }
 .essai s { text-decoration-thickness: 2px; text-decoration-color: #b3241d; }

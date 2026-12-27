@@ -1,6 +1,6 @@
 from casiers import *
 debut(14, 0.15)
-monde('#7fb0c6', 0.34)
+monde('#7fb0c6', 0.24)
 m = matieres()
 couloir(m, 656)
 cavite(470, 62, 930, 650, m, 2.0, 566)
@@ -16,7 +16,7 @@ for i, (c, l) in enumerate((('#b23a2c', 1.75), ('#e8dcc0', 1.6), ('#2f6f86', 1.7
     bloc((P(500, 0, -1).x + i * .05, y, -1.7), (P(500, 0, -1).x + l + i * .03, y + 0.16, -0.55), simple('livre', c, 0.6), 0.02)
 machine(m, 306, 772, 1092, 886, 3.0, (336, 796, 846, 868), (876, 794, 1066, 862))
 # Lumières : la cavité d'abord, puis juste de quoi lire le reste.
-lampe('AREA', (-2.0, 0.6, 2.6), (-6, 0.2, 1.6), '#ffe0b4', 75, 1.2, 4)
-lampe('AREA', (5.5, 5.5, 6), (4.4, 0.5, 0), '#e6f1f5', 430, 3, 2)
+lampe('AREA', (-2.0, 0.6, 2.6), (-6, 0.2, 1.6), '#ffe0b4', 95, 1.2, 4)
+lampe('AREA', (5.5, 5.5, 6), (4.4, 0.5, 0), '#e6f1f5', 210, 3, 2)
 lampe('AREA', (0, 1.5, 9.5), (0, -3.6, 2.5), '#fff3e0', 480, 5, 1.2)
 fin()

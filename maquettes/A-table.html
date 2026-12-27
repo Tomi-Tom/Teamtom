@@ -16,17 +16,20 @@
   .fond h3 { left: 26px; top: 180px; color: #3a1c04; }
   .fond .tas { left: 24px; top: 216px; width: 416px; height: 276px; }
   .fiche { left: 498px; top: 76px; width: 404px; background: linear-gradient(170deg, #fffdf4, #f3e8cd); color: var(--encre); transform: rotate(-1deg); box-shadow: 0 14px 18px rgb(40 15 0 / .5), 0 1px 2px rgb(0 0 0 / .4); }
+  .fiche::before, .fiche::after { content: ''; position: absolute; top: -13px; width: 74px; height: 27px; background: rgb(247 233 190 / .78); box-shadow: 0 1px 2px rgb(60 25 0 / .35); transform: rotate(-38deg); }
+  .fiche::before { left: -26px; } .fiche::after { right: -26px; transform: rotate(38deg); }
   .fiche h2 { padding: 7px 18px 3px; background: linear-gradient(#cf372f, #b92a23); color: #fff; font-size: 22px; font-weight: 800; }
   .fiche p { padding: 12px 18px 12px; font-size: 32px; font-weight: 800; line-height: 1.22; letter-spacing: -.01em; }
   .fiche u { display: inline-block; height: .78em; margin-left: .12em; vertical-align: -.08em; background: #15191c; text-decoration: none; border-radius: 3px 6px 2px 5px; transform: rotate(-.6deg); }
   .jaune-porte { left: 968px; top: 62px; width: 432px; height: 588px; color: #2b2003; --oy: 3px; }
-  .jaune-porte h2 { left: 30px; top: 84px; font-size: 26px; font-weight: 800; }
+  .jaune-porte h2 { left: 60px; top: 84px; font-size: 26px; font-weight: 800; }
   .jaune-porte h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
-  .jaune-porte .g { left: 30px; width: 372px; }
+  .jaune-porte .g { left: 60px; width: 346px; }
+  .jaune-porte .ruban { filter: brightness(.9); }
   .jaune-porte .tas { height: 158px; }
-  .revoir { left: 30px; bottom: 26px; font-size: 18px; font-weight: 700; }
+  .revoir { left: 60px; bottom: 26px; font-size: 18px; font-weight: 700; }
   .consigne { left: 306px; top: 700px; width: 786px; display: flex; align-items: baseline; justify-content: center; gap: 18px; white-space: nowrap; text-shadow: 0 2px 6px rgb(0 0 0 / .6); }
-  .consigne h1 { font-size: 36px; font-weight: 800; letter-spacing: -.01em; }
+  .consigne h1 { font-size: 38px; font-weight: 800; letter-spacing: -.01em; }
   .consigne p { font-size: 20px; color: #cfdfe3; }
   .fente { left: 336px; top: 796px; width: 510px; height: 72px; padding: 6px 24px 0; font-size: 44px; background: linear-gradient(rgb(255 255 255 / .22), transparent 14% 80%, rgb(0 0 0 / .4)), #1a1e21; border-radius: 3px; }
   .touche { left: 876px; top: 794px; width: 190px; height: 68px; padding-top: 4px; font-size: 25px; font-weight: 800; color: #2b2003; }

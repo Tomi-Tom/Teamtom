@@ -7,8 +7,8 @@
 <style>
   .scene { background-image: url(decors/A-accueil.png); perspective: 1400px; color: #f3efe2; }
   .barre { right: 40px; top: 12px; height: 40px; } .retour { left: 40px; }
-  .logo { left: 0; width: 1440px; top: 58px; display: flex; justify-content: center; font-size: 96px; --oy: 10px; --of: 14px; }
-  .logo .ruban { padding: .18em .28em .06em; letter-spacing: .02em; }
+  .logo { left: 0; width: 1440px; top: 58px; display: flex; justify-content: center; font-size: 96px; filter: drop-shadow(0 9px 8px rgb(0 0 0 / .5)); }
+  .logo .ruban { padding: .18em .34em .06em; letter-spacing: .02em; }
   .logo .bleu { transform: rotate(-1.5deg); } .logo .jaune { transform: translate(-6px, 8px) rotate(1.4deg); }
   .aile { top: 190px; width: 314px; height: 450px; color: #0d2029; }
   .g { left: 78px; transform-origin: 100% 260px; transform: rotateY(38deg) translateZ(7px); }
@@ -34,7 +34,7 @@
 <main class="scene">
   <header class="barre retour"><button>Arcade</button></header>
   <header class="barre"><button>Toutes les teams</button><button>Règles</button><button>Son</button></header>
-  <h1 class="logo" aria-label="Teamtom"><span class="ruban bleu"><span>Team</span></span><span class="ruban jaune"><span>Tom</span></span></h1>
+  <h1 class="logo" aria-label="Teamtom"><span class="ruban logo-ruban bleu"><span>Team</span></span><span class="ruban logo-ruban jaune"><span>Tom</span></span></h1>
   <section class="aile g"><h2 class="abs">Le jeu</h2><ol class="abs"><li>Chacun reçoit une team secrète.</li><li>Propose un personnage : dedans ou dehors ?</li><li>Trouve la règle d’en face.</li></ol></section>
   <section class="cav" style="left:392px"><div class="abs fiche"><b>TEAM</b><strong>?</strong></div><label class="abs" style="top:224px">Casier bleu</label><div class="abs saisie champ" style="top:254px">Léa</div></section>
   <section class="cav" style="left:734px"><div class="abs fiche" style="transform:rotate(1.5deg)"><b>TEAM</b><strong>?</strong></div><label class="abs" style="top:224px">Casier jaune</label><div class="abs saisie champ" style="top:254px">Tom<i></i></div></section>

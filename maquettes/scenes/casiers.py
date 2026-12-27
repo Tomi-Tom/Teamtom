@@ -69,7 +69,7 @@ def porte(px, sens, larg, y0, y1, angle, corps, m, poignee=True, py=0.52):
         bloc((c - .09, h - py - .43, .0), (c + .09, h - py - .07, .042), m['noir'], 0.02, parent=p)
         bloc((c - .07, h - py - .28, .02), (c + .07, h - py - .10, .11), m['chrome'], 0.03, parent=p)
     for v in (h - 0.75, b + 0.75):
-        o = cylindre((0, v, 0.0), 0.055, 0.42, m['chrome'], 'y')
+        o = cylindre((0, v, 0.0), 0.055, 0.42, corps, 'y')
         o.parent = p
     return p
 

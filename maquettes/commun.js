@@ -48,8 +48,21 @@ function coller(el) {
     const cote = Math.min(...z.map((e) => e.offsetLeft));
     return bas <= el.clientHeight && large <= el.clientWidth && cote >= 0;
   };
-  do el.style.setProperty('--t', `${t}px`);
-  while (!tient() && (t -= 0.5) >= min);
+  const taille = () => {
+    let t = Number(el.dataset.max ?? 34);
+    do el.style.setProperty('--t', `${t}px`);
+    while (!tient() && (t -= 0.5) >= min);
+    return t;
+  };
+  const seul = taille();
+  // Une par ligne tant que c'est lisible ; sinon on les range côte à côte, en plus grand.
+  if (el.classList.contains('pile')) {
+    el.classList.replace('pile', 'rangs');
+    if (taille() < seul + 3) {
+      el.classList.replace('rangs', 'pile');
+      el.style.setProperty('--t', `${seul}px`);
+    }
+  }
 }
 window.pret = document.fonts.ready.then(async () => {
   await Promise.all([...document.fonts].map((f) => f.load()));

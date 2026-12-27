@@ -12,17 +12,17 @@
   h3 { font: 800 25px/1 Affiche; font-stretch: 100%; }
   .ded { left: 48px; top: 268px; width: 400px; height: 400px; } .deh { left: 486px; top: 268px; width: 410px; height: 400px; }
   .droite { left: 984px; top: 14px; width: 420px; --oc: rgb(90 50 0 / .45); } .droite h2 { font: 900 38px/1 Affiche; font-stretch: 88%; letter-spacing: -.02em; }
-  .droite .tas { width: 420px; height: 190px; margin-top: 12px; }
-  .consigne { left: 270px; top: 688px; width: 670px; display: flex; gap: 16px; align-items: baseline; white-space: nowrap; } .consigne h1 { font: 900 27px/1 Affiche; font-stretch: 88%; letter-spacing: -.015em; } .consigne p { font-size: 19px; font-weight: 600; }
-  .fente { left: 352px; top: 742px; width: 680px; height: 94px; padding-top: 6px; font-size: 62px; }
+  .droite .tas { width: 420px; height: 196px; margin-top: 12px; }
+  .consigne { left: 270px; top: 688px; width: 670px; display: flex; gap: 16px; align-items: baseline; white-space: nowrap; } .consigne * { text-wrap: nowrap; } .consigne h1 { font: 900 27px/1 Affiche; font-stretch: 88%; letter-spacing: -.015em; } .consigne p { font-size: 19px; font-weight: 600; }
+  .fente { left: 352px; top: 740px; width: 680px; height: 94px; padding-top: 6px; font-size: 62px; }
   .touche { left: 1088px; top: 750px; width: 296px; height: 72px; padding-top: 4px; font: 800 27px/1 Affiche; }
 </style>
 <main class="scene">
   <header class="barre"><button>Arcade</button><span>Manche 2, tour <b data-tour>8</b></span><span>Léa <b>1</b></span><span>Tom <b>0</b></span><button class="fin">Menu</button></header>
   <h2 class="phrase">La team de Léa :<br>ceux qui <u style="width:150px"></u> <u style="width:78px"></u> <u style="width:230px"></u></h2>
-  <h3 style="left:48px;top:226px">Dedans</h3><div class="tas pile ded" data-tas="lea +" data-max="46" data-fou="0"></div>
-  <h3 style="left:486px;top:226px">Dehors</h3><div class="tas pile deh" data-tas="lea -" data-max="46" data-fou="3.4"></div>
-  <p class="essai" data-des="7" style="left:486px;top:628px;--r:1deg"><s>qui portent une cape</s> <span class="rate">raté</span></p>
+  <h3 style="left:48px;top:226px">Dedans</h3><div class="tas pile ded" data-tas="lea +" data-max="50" data-fou="0"></div>
+  <h3 style="left:486px;top:226px">Dehors</h3><div class="tas pile deh" data-tas="lea -" data-max="50" data-fou="3.4"></div>
+  <p class="essai" data-des="7" style="left:640px;top:210px;--r:1deg"><s>qui portent une cape</s> <span class="rate">raté</span></p>
   <section class="droite"><h2 style="padding-top:58px">La team de Tom</h2><h3 style="margin-top:26px">Dedans</h3><div class="tas rangs" data-tas="tom +" data-max="28" data-fou="0"></div><h3 style="margin-top:22px">Dehors</h3><div class="tas rangs" data-tas="tom -" data-max="28" data-fou="2.4"></div><button style="font-weight:700;font-size:18px;margin-top:10px">Revoir ma team <kbd>T</kbd></button></section>
   <div class="consigne"><h1>Tom, propose un personnage</h1><p>Léa dira s’il est dans sa team.</p></div>
   <div class="saisie fente">Spirou<i></i></div>
