@@ -2,7 +2,7 @@
 import { ouvrir, planche } from './outils.mjs';
 import { texteTeam } from '../../packages/engine/dist/index.js';
 export { ouvrir, planche, texteTeam };
-export const D = 'teamtom/apres-pc/', URL = 'http://localhost:5195/';
+export const D = 'teamtom/apres-pc/', URL = process.env.URL_JEU ?? 'http://localhost:5195/';
 export const taille = (t) => t.replace('t', '').split('x').map(Number);
 // Le mode strict de développement ouvre puis ferme une première ligne : ce n'est pas une panne.
 const normal = /closed before the connection/;

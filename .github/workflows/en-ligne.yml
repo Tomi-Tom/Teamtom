@@ -1,0 +1,52 @@
+# Après une publication : attend que Vercel ait fini, puis ouvre la vraie
+# adresse sur un téléphone et un ordinateur, depuis les machines de GitHub.
+name: En ligne
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  statuses: read
+  deployments: read
+
+jobs:
+  ouvrir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Attendre Vercel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Tant que Vercel n'est pas relié au dépôt, la page est publiée à la main avant l'envoi sur main.
+          grep -q '^VERCEL_LIE=non' verifs/ports.env && exit 0
+          for i in $(seq 1 50); do
+            ETAT=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" -q '[.statuses[]|select(.context|test("Vercel"))][0].state // "attente"')
+            echo "$ETAT"; [ "$ETAT" = success ] && exit 0
+            case "$ETAT" in failure|error) exit 1;; esac
+            sleep 10
+          done; echo "Vercel n'a rien dit"; exit 1
+      - run: npm install --no-audit --no-fund
+        working-directory: verifs
+      - run: sleep 15 && source ports.env && node en-ligne.mjs "https://$ADRESSE/"
+        shell: bash
+        working-directory: verifs
+      - name: Une partie entière, ordinateur contre téléphone, sur le vrai salon
+        if: ${{ !cancelled() }}
+        run: |
+          npm ci && npm run build -w @teamtom/engine && source verifs/ports.env && cd verifs
+          URL_JEU="https://$ADRESSE/" timeout 400 node teamtom/pc-enligne.mjs 1440x900 390x844t souris
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: en-ligne
+          path: |
+            verifs/captures
+            verifs/teamtom/apres-pc
+          retention-days: 7
