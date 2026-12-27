@@ -8,6 +8,7 @@ import { CanalSalon, type EtatCanal } from '../en-ligne/canal.js';
 import { EnLigne } from '../en-ligne/EnLigne.js';
 import { lirePlace } from '../en-ligne/memoire.js';
 import { FauxWS, brancher, dernier } from './faux-salon.js';
+import { REGLAGES_DEFAUT } from '../lib/reglages.js';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -72,7 +73,7 @@ describe('le fil', () => {
 });
 
 describe('deux téléphones', () => {
-  const props = { niveau: 'facile' as const, surAccueil: vi.fn(), surLocal: vi.fn(), adresse: 'ws://salon/ws' };
+  const props = { reglages: REGLAGES_DEFAUT, surAccueil: vi.fn(), surLocal: vi.fn(), adresse: 'ws://salon/ws' };
   const entrer = async (nom: string, bouton: string, code?: string) => {
     const r = render(<EnLigne {...props} />);
     const vue = within(r.container);
@@ -138,7 +139,7 @@ describe('deux téléphones', () => {
 });
 
 describe('la porte d’entrée', () => {
-  const props = { niveau: 'facile' as const, surAccueil: vi.fn(), adresse: 'ws://salon/ws' };
+  const props = { reglages: REGLAGES_DEFAUT, surAccueil: vi.fn(), adresse: 'ws://salon/ws' };
 
   it('sans serveur, annonce que ça arrive et propose un seul téléphone', () => {
     const local = vi.fn();

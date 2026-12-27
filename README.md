@@ -27,15 +27,16 @@ npm run typecheck      # les quatre paquets
 npm test               # moteur, serveur, worker, page
 ```
 
-Un envoi sur la branche `pc` ou `mobile` lance tout cela chez GitHub, plus des parties entières dans un vrai
+Un envoi sur la branche `contenu`, `pc` ou `mobile` lance tout cela chez GitHub, plus des parties entières dans un vrai
 navigateur : une ligne de `verifs/plan.txt` par machine, scripts dans `verifs/teamtom/`. `temoin.mjs` compare
-le téléphone à la version de `main`, point par point : c'est lui qui dit si on l'a changé sans le vouloir.
+le téléphone à la version de `main`, point par point : c'est lui qui dit si on l'a changé sans le vouloir. `passage.mjs` joue une vieille page avec le
+salon neuf, puis l'inverse.
 
 ## Où est quoi
 
 ```
 packages/
-  engine/   les règles et les 172 teams, en TypeScript pur, hasard rejouable
+  engine/   les règles, les réglages et les 479 teams, en TypeScript pur, hasard rejouable
   server/   le salon en ligne : deux places, qui voit quoi. Partagé avec le worker
   worker/   le salon en production (Cloudflare Worker + Durable Object)
   client/   la page (React, Vite)
@@ -45,7 +46,9 @@ vendor/     copie figée du paquet commun @tombp/arcade
 
 À ouvrir en premier :
 
-- **Règles** : `packages/engine/src/partie.ts` ; **teams** : `teams.ts`
+- **Règles** : `packages/engine/src/partie.ts` ; **teams** : `reserve.ts` ; **réglages** : `options.ts`
+- **Réglages et catalogue, côté page** : `lib/reglages.ts` et `lib/catalogue.ts` (sans dessin),
+  `composants/Reglages.tsx`, `Catalogue.tsx`, `ChoisirTeam.tsx`
 - **Page** : `packages/client/src/App.tsx`, qui choisit entre l'accueil et les deux modes
 - **La table**, la même dans les deux modes : `packages/client/src/composants/Table.tsx`,
   `Etiqueteuse.tsx` (ce qu'on fait), `AJuger.tsx` (l'étiquette qu'on glisse)
@@ -74,6 +77,11 @@ porte (`lib/maintien.ts`) : doigt levé, téléphone tourné ou application quit
 3. Chacun reçoit sa propre vue : jamais la team d'en face avant la fin de la manche.
 
 Un jeton (`teamtom.salon`) rend la place au retour. Après 30 s d'absence, l'autre peut libérer la place.
+
+**Mise à jour sans casse.** Page et salon ne sont pas publiés à la même seconde, et des pages restent
+ouvertes. En entrant, une page annonce l'`edition` de la réserve qu'elle connaît (rien : la 1). Si l'une des
+deux date d'avant les réglages, le salon joue avec ceux d'origine et des teams de la 1. Dans l'autre sens, un
+salon ancien n'envoie pas d'`options` : la page cache alors ses réglages.
 
 ## L'univers et le téléphone
 
@@ -108,6 +116,7 @@ Variables (noms seulement) : `VITE_CHANNEL_URL` (adresse du serveur), `ORIGINES`
 
 ## Pièges connus
 
+- Un changement du moteur ou de `packages/server` demande de republier **aussi** le worker.
 - Si l'adresse du site change, mettre à jour `ORIGINES` et redéployer le worker, sinon il refuse la page.
 - **Tout ce qui part vers un joueur passe par `vuePour`** (`packages/engine/src/partie.ts`) : c'est le seul
   filtre. La graine du hasard et la liste des teams sorties sont cachées aussi, elles trahiraient la team.

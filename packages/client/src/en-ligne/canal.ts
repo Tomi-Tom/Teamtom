@@ -7,6 +7,7 @@
  * demandes en attente : l'écran grise ses boutons jusqu'au retour.
  */
 
+import { EDITION } from '@teamtom/engine';
 import { VERSION_PROTOCOLE, type CodeErreurSalon, type MessageClient, type MessageServeur, type VueSalon } from '@teamtom/server/protocole';
 
 import { ecrirePlace } from './memoire.js';
@@ -82,8 +83,8 @@ export class CanalSalon {
     ws.onopen = () => {
       const d = this.demande;
       const m: MessageClient = d.creer
-        ? { t: 'entrer', nom: d.nom, v: VERSION_PROTOCOLE }
-        : { t: 'entrer', v: VERSION_PROTOCOLE, ...(d.jeton ? { jeton: d.jeton } : {}), ...(d.nom ? { nom: d.nom } : {}) };
+        ? { t: 'entrer', nom: d.nom, v: VERSION_PROTOCOLE, edition: EDITION }
+        : { t: 'entrer', v: VERSION_PROTOCOLE, edition: EDITION, ...(d.jeton ? { jeton: d.jeton } : {}), ...(d.nom ? { nom: d.nom } : {}) };
       ws.send(JSON.stringify(m));
       this.ping = window.setInterval(() => this.sonder(), PING_MS);
     };

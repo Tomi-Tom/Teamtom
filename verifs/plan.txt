@@ -17,3 +17,11 @@ teamtom/local.mjs a,b,c
 teamtom/local.mjs d,e
 teamtom/enligne.mjs a,b
 teamtom/extremes.mjs
+teamtom/contenu.mjs 390x844t
+teamtom/contenu.mjs 360x640t
+teamtom/contenu.mjs 844x390t
+teamtom/contenu.mjs 1440x900
+teamtom/contenu.mjs 1280x720
+teamtom/contenu.mjs 820x1180t
+teamtom/contenu.mjs 1180x820t
+teamtom/passage.mjs

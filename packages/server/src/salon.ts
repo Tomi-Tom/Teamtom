@@ -4,19 +4,26 @@
  */
 
 import {
+  EDITION,
   ErreurTeamtom,
   NOM_MAX,
+  OPTIONS_DEFAUT,
+  OPTIONS_ORIGINE,
   PERSONNAGE_MAX,
   REGLE_MAX,
   autre,
   cle,
+  completer,
+  estNiveau,
   jouer,
+  lireOptions,
   nettoyer,
   nouvellePartie,
   vuePour,
   type Action,
   type Camp,
   type Niveau,
+  type Options,
   type Partie,
 } from '@teamtom/engine';
 
@@ -32,6 +39,8 @@ export interface Siege {
   cx: string | null;
   /** Depuis quand il est déconnecté. */
   depuis: number | null;
+  /** L'édition de la réserve que sa page connaît. */
+  edition: number;
 }
 
 export interface EtatSalon {
@@ -39,6 +48,7 @@ export interface EtatSalon {
   code: string;
   places: [Siege | null, Siege | null];
   niveau: Niveau;
+  options: Options;
   partie: Partie | null;
   vuVivant: number;
 }
@@ -65,7 +75,8 @@ const jetonAleatoire = (): string =>
 const graineAleatoire = (): number => crypto.getRandomValues(new Uint32Array(1))[0]!;
 
 const estObjet = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
-const estNiveau = (x: unknown): x is Niveau => x === 'facile' || x === 'tout';
+/** L'édition qu'annonce une page ; celles d'avant ne disaient rien. */
+const lireEdition = (x: unknown): number => (typeof x === 'number' && Number.isInteger(x) && x >= 1 ? Math.min(x, EDITION) : 1);
 
 /** Relit une action venue du réseau champ par champ : rien d'autre ne passe. */
 function lireAction(x: unknown): Action | null {
@@ -93,8 +104,18 @@ function lireAction(x: unknown): Action | null {
       return typeof x.id === 'number' && (x.verdict === 'dedans' || x.verdict === 'dehors')
         ? { t: 'corriger', id: x.id, verdict: x.verdict }
         : null;
+    case 'choisir':
+      return typeof x.id === 'string' && x.id.length <= 80 ? { t: 'choisir', id: x.id } : null;
+    case 'ecrire': {
+      const t = texte(x.texte, REGLE_MAX);
+      return t === null ? null : { t: 'ecrire', texte: t };
+    }
     case 'rejouer':
-      return estNiveau(x.niveau) ? { t: 'rejouer', niveau: x.niveau } : { t: 'rejouer' };
+      return {
+        t: 'rejouer',
+        ...(estNiveau(x.niveau) ? { niveau: x.niveau } : {}),
+        ...(estObjet(x.options) ? { options: lireOptions(x.options) } : {}),
+      };
     default:
       return null;
   }
@@ -116,10 +137,14 @@ export class Salon {
     const t = this.maintenant();
     if (reprise) {
       this.etat = structuredClone(reprise);
+      // Un salon rangé avant les réglages : il reprend là où il en était.
+      this.etat.options = lireOptions(this.etat.options);
+      for (const s of this.etat.places) if (s) s.edition = lireEdition(s.edition);
+      if (this.etat.partie) completer(this.etat.partie, 1);
       // Au réveil, plus aucune connexion ne tient.
       for (const s of this.etat.places) if (s) Object.assign(s, { cx: null, depuis: s.depuis ?? t });
     } else {
-      this.etat = { version: 1, code, places: [null, null], niveau: 'facile', partie: null, vuVivant: t };
+      this.etat = { version: 1, code, places: [null, null], niveau: 'facile', options: OPTIONS_DEFAUT, partie: null, vuVivant: t };
     }
   }
 
@@ -158,6 +183,15 @@ export class Salon {
     this.diffuser();
   }
 
+  /** Ce que les deux pages connaissent : la plus ancienne décide. */
+  private get edition(): number {
+    return Math.min(EDITION, ...this.sieges.map((s) => s.edition));
+  }
+  /** Une page d'avant les réglages ne saurait ni les montrer ni les jouer. */
+  private get optionsJouables(): Options {
+    return this.edition < 2 ? OPTIONS_ORIGINE : this.etat.options;
+  }
+
   private campDe(cx: string): Camp | null {
     const i = this.etat.places.findIndex((s) => s?.cx === cx);
     return i < 0 ? null : (i as Camp);
@@ -192,10 +226,14 @@ export class Salon {
   private entrer(cx: string, envoyer: Envoi, m: Record<string, unknown>): void {
     if (typeof m.v === 'number' && m.v !== VERSION_PROTOCOLE) throw new Refus('version', 'Le jeu a été mis à jour : recharge la page.');
     if (this.campDe(cx) !== null) return;
+    const edition = lireEdition(m.edition);
 
     if (typeof m.jeton === 'string' && m.jeton !== '') {
       const s = this.sieges.find((x) => x.jeton === m.jeton);
       if (s) {
+        // Rouverte sur une vieille page, une partie récente aurait des fiches vides.
+        if (this.etat.partie && edition < this.etat.partie.edition) throw new Refus('version', 'Le jeu a été mis à jour : recharge la page.');
+        s.edition = edition;
         if (s.cx) this.connexions.get(s.cx)?.({ t: 'adieu', raison: 'remplace' });
         s.cx = cx;
         s.depuis = null;
@@ -210,11 +248,11 @@ export class Salon {
     const libre = this.etat.places.findIndex((s) => s === null);
     if (libre < 0) throw new Refus('salon-plein', 'Vous êtes déjà deux dans cette partie.');
     if (this.sieges.some((s) => cle(s.nom) === cle(nom))) throw new Refus('nom', `Il y a déjà « ${nom} » ici. Un autre prénom ?`);
-    const siege: Siege = { nom, jeton: (this.options.jeton ?? jetonAleatoire)(), cx, depuis: null };
+    const siege: Siege = { nom, jeton: (this.options.jeton ?? jetonAleatoire)(), cx, depuis: null, edition };
     this.etat.places[libre as Camp] = siege;
     envoyer({ t: 'bienvenue', code: this.etat.code, jeton: siege.jeton });
     const [a, b] = this.etat.places;
-    if (a && b) this.etat.partie = nouvellePartie([a.nom, b.nom], (this.options.graine ?? graineAleatoire)(), this.etat.niveau);
+    if (a && b) this.etat.partie = nouvellePartie([a.nom, b.nom], (this.options.graine ?? graineAleatoire)(), this.etat.niveau, this.optionsJouables, this.edition);
   }
 
   private agir(camp: Camp, m: Record<string, unknown>): void {
@@ -223,9 +261,22 @@ export class Salon {
         const action = lireAction(m.action);
         if (!action) throw new Refus('message', 'Message illisible.');
         if (!this.etat.partie) throw new Refus('message', 'Il manque encore quelqu’un.');
+        if (action.t === 'rejouer') {
+          if (this.etat.partie.phase === 'fini') {
+            this.etat.niveau = action.niveau ?? this.etat.niveau;
+            this.etat.options = action.options ?? this.etat.options;
+          }
+          this.etat.partie = jouer({ ...this.etat.partie, edition: this.edition }, camp, { ...action, options: this.optionsJouables });
+          return;
+        }
         this.etat.partie = jouer(this.etat.partie, camp, action);
         return;
       }
+      case 'reglages':
+        if (!estNiveau(m.niveau) || !estObjet(m.options) || this.etat.partie) throw new Refus('message', 'Les réglages se choisissent avant la partie.');
+        this.etat.niveau = m.niveau;
+        this.etat.options = lireOptions(m.options);
+        return;
       case 'niveau':
         if (!estNiveau(m.niveau) || this.etat.partie) throw new Refus('message', 'Le niveau se choisit avant la partie.');
         this.etat.niveau = m.niveau;
@@ -264,6 +315,8 @@ export class Salon {
       moi: camp,
       membres: [membre(a), membre(b)],
       niveau: this.etat.niveau,
+      options: this.etat.options,
+      ancienne: this.etat.places[autre(camp)] !== null && this.edition < 2,
       partie: this.etat.partie && vuePour(this.etat.partie, camp),
       peutLiberer: this.peutLiberer(camp),
     };

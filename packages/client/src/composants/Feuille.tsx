@@ -5,7 +5,7 @@ import { useRetour } from '../lib/retour.js';
 
 const FOCALISABLES = 'button:not([disabled]), [href], input:not([disabled])';
 
-export function Feuille({ titre, surFermer, children }: { titre: string; surFermer: () => void; children: ReactNode }) {
+export function Feuille({ titre, className = '', surFermer, children }: { titre: string; className?: string; surFermer: () => void; children: ReactNode }) {
   const boite = useRef<HTMLDivElement>(null);
   useRetour(surFermer);
 
@@ -34,7 +34,7 @@ export function Feuille({ titre, surFermer, children }: { titre: string; surFerm
     <div className="voile" onClick={(e) => e.target === e.currentTarget && surFermer()}>
       <div
         ref={boite}
-        className="feuille"
+        className={`feuille ${className}`}
         role="dialog"
         aria-modal="true"
         aria-label={titre}

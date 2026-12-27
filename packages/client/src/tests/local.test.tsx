@@ -14,9 +14,11 @@ const partie = () => {
   if (!p) throw new Error('pas de partie');
   return p;
 };
+/** Le texte affiché, sans les espaces insécables que la page ajoute. */
+const page = () => (document.body.textContent ?? '').replace(/\u00a0/g, ' ');
 const secrets = () => partie().joueurs.map((j) => texteTeam(j.team) as string);
 const rienNeFuit = () => {
-  for (const s of secrets()) expect(document.body.textContent).not.toContain(s);
+  for (const s of secrets()) expect(page()).not.toContain(s);
 };
 
 function commencer() {
@@ -91,7 +93,7 @@ describe('un seul téléphone', () => {
 
     expect(partie().joueurs[premier].victoires).toBe(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(`${partie().joueurs[premier].nom} gagne`);
-    for (const s of secrets()) await waitFor(() => expect(document.body.textContent).toContain(s), { timeout: 3000 });
+    for (const s of secrets()) await waitFor(() => expect(page()).toContain(s), { timeout: 3000 });
     appuyer('Rejouer');
     expect(partie().manche).toBe(2);
     expect(bouton('Maintenir pour ouvrir le casier de Léa')).toBeInTheDocument();
@@ -187,12 +189,12 @@ describe('le secret', () => {
     ];
     for (const [quoi, fermer] of fermetures) {
       fireEvent.pointerDown(porte, { button: 0, isPrimary: true });
-      expect(document.body.textContent, quoi).toContain(secret);
+      expect(page(), quoi).toContain(secret);
       fermer();
-      expect(document.body.textContent, quoi).not.toContain(secret);
+      expect(page(), quoi).not.toContain(secret);
     }
     fireEvent.keyDown(porte, { key: ' ' });
-    expect(document.body.textContent).toContain(secret);
+    expect(page()).toContain(secret);
     fireEvent.keyUp(porte, { key: ' ' });
     rienNeFuit();
   });
@@ -205,8 +207,8 @@ describe('le secret', () => {
     const [a, b] = secrets() as [string, string];
     const [sienne, autre] = partie().actif === 0 ? [b, a] : [a, b];
     fireEvent.pointerDown(bouton(/Revoir ma team/), { button: 0, isPrimary: true });
-    expect(document.body.textContent).toContain(sienne);
-    expect(document.body.textContent).not.toContain(autre);
+    expect(page()).toContain(sienne);
+    expect(page()).not.toContain(autre);
     // La réponse part pendant que la porte est tenue : rien ne reste ouvert.
     appuyer('Dedans');
     rienNeFuit();
@@ -245,7 +247,7 @@ describe('le secret', () => {
 
 it('le bouton retour du téléphone ferme la feuille ouverte', async () => {
   render(<App />);
-  appuyer('Les règles, en vitesse');
+  appuyer('Les règles');
   expect(screen.getByRole('dialog')).toBeInTheDocument();
   act(() => window.history.back());
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

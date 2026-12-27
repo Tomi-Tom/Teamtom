@@ -2,17 +2,18 @@
 import { BoutonSon, bruitages, contexte } from '@tombp/arcade';
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { autre, gagnants, texteTeam, type Action, type Camp, type Niveau, type Partie } from '@teamtom/engine';
+import { OPTIONS_DEFAUT, autre, gagnants, texteDe, vainqueur, type Action, type Camp, type Partie } from '@teamtom/engine';
 
 import { mouvementReduit, useClavier, useGrand, vibrer } from '../lib/ecran.js';
 import { useRaccourcis } from '../lib/raccourcis.js';
+import type { Reglages } from '../lib/reglages.js';
 import { sons } from '../lib/sons.js';
 import { partager, textePartage, titreFin, typo } from '../lib/textes.js';
 import { Casier, PapierTeam } from './Casier.js';
-import { ChoixNiveau } from './ChoixNiveau.js';
 import { Etiquette } from './Etiquette.js';
 import { Mur } from './Mur.js';
 import { Raccourci } from './Raccourci.js';
+import { ChoixReglages } from './Reglages.js';
 
 export interface FinProps {
   partie: Partie;
@@ -21,20 +22,22 @@ export interface FinProps {
   bloque?: boolean;
   bandeau?: ReactNode;
   sortie: ReactNode;
+  /** Le salon ne connaît pas les réglages. */
+  limite?: boolean;
 }
 
-export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: FinProps) {
+export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie, limite = false }: FinProps) {
   const [ouvert, setOuvert] = useState(false);
   /** Les fiches montrent d'abord leur « ? », puis se retournent. */
   const [revele, setRevele] = useState(false);
-  const [niveau, setNiveau] = useState<Niveau>(p.niveau);
+  const [reglages, setReglages] = useState<Reglages>({ niveau: p.niveau, options: p.edition < 2 ? OPTIONS_DEFAUT : p.options });
   const [note, setNote] = useState<string | null>(null);
   const { titre, detail } = titreFin(p, moi);
   const g = gagnants(p);
   const grand = useGrand();
   const gauche: Camp = moi ?? 0;
   const droite = autre(gauche);
-  const rejouer = () => agir(moi ?? 0, { t: 'rejouer', niveau });
+  const rejouer = () => agir(moi ?? 0, { t: 'rejouer', ...reglages });
   useRaccourcis(useClavier(), { Enter: revele && !bloque && rejouer }, `${p.manche}-${String(revele)}`);
 
   useEffect(() => {
@@ -79,7 +82,7 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: F
               dedans={
                 <>
                   <p className="fond-nom">{p.joueurs[c].nom}</p>
-                  <PapierTeam key={String(revele)} cachee={!revele} texte={texteTeam(p.joueurs[c].team) ?? ''} />
+                  <PapierTeam key={String(revele)} cachee={!revele} texte={texteDe(p.joueurs[c]) ?? ''} />
                   {grand && (
                     <Mur cle={String(p.joueurs[c].porte.length)} ajuste className="bilan">
                       <Collees partie={p} camp={c} />
@@ -99,7 +102,7 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: F
         </p>
         <div className="actions-fin">
           <button type="button" className="touche" disabled={bloque} onClick={rejouer}>
-            Rejouer <Raccourci touche="Entrée" />
+            {vainqueur(p) === null ? 'Rejouer' : 'Nouvelle partie'} <Raccourci touche="Entrée" />
           </button>
           <a className="touche discrete" href="https://arcade.tombp.fr/#TBP-014">
             L’arcade
@@ -118,7 +121,7 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie }: F
         <p className="note" role="status">
           {note && typo(note)}
         </p>
-        <ChoixNiveau niveau={niveau} surChoix={setNiveau} />
+        <ChoixReglages reglages={reglages} surChoix={setReglages} limite={limite} />
         {!grand && (
           <details className="recap">
             <summary>Revoir les étiquettes</summary>

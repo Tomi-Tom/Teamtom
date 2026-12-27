@@ -5,7 +5,7 @@ name: Vérifier
 
 on:
   push:
-    branches: [mobile, pc]
+    branches: [mobile, pc, contenu]
   workflow_dispatch:
 
 permissions:

@@ -1,5 +1,5 @@
 /** Les phrases du jeu qui dépendent de la partie. */
-import { aQui, autre, gagnants, texteTeam, type Camp, type Partie } from '@teamtom/engine';
+import { FAMILLES, aQui, autre, essaisRestants, gagnants, texteDe, vainqueur, type Camp, type Famille, type Partie } from '@teamtom/engine';
 
 /** Les espaces insécables du français : jamais un « ? » seul en début de ligne. */
 export const typo = (t: string): string => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
@@ -8,8 +8,7 @@ export const typo = (t: string): string => t.replace(/ ([?!:;»])/g, '\u00a0$1')
 export const de = (nom: string): string =>
   /^[aeiouh]/i.test(nom.normalize('NFD')) ? `d’${nom}` : `de ${nom}`;
 
-/** « ceux qui ont une cape » et « ont une cape » finissent pareil après « qui… ». */
-export const sansQui = (t: string): string => t.trim().replace(/^(les personnages |ceux |celles )?qui\s+/i, '');
+export const motIndice = (f: Famille): string => `Indice : ${FAMILLES[f].toLowerCase()}`;
 
 export interface Consigne {
   /** Celui qui doit agir. */
@@ -29,7 +28,7 @@ export function consigne(p: Partie, moi: Camp | null, clavier = false): Consigne
       case 'juger':
         return c('Dans ta team, ou pas ?', clavier ? 'Glisse, clique, ou prends les flèches.' : 'Glisse l’étiquette, ou appuie.');
       case 'deviner':
-        return c(`La règle ${de(face)}, tu l’as ?`, 'Un essai par tour. Se taire est permis.');
+        return c(`La règle ${de(face)}, tu l’as ?`, essaisDits(essaisRestants(p, camp)));
       case 'valider':
         return c('C’est bien ta règle ?', 'Si l’idée y est, ça compte.');
       default:
@@ -48,10 +47,21 @@ export function consigne(p: Partie, moi: Camp | null, clavier = false): Consigne
   }
 }
 
+function essaisDits(n: number): string {
+  if (n === Infinity) return 'Un essai par tour. Se taire est permis.';
+  return n === 1 ? 'C’est ton dernier essai. Se taire est permis.' : `Il te reste ${n} essais. Se taire est permis.`;
+}
+
 export function titreFin(p: Partie, moi: Camp | null): { titre: string; detail: string } {
   const g = gagnants(p);
   const [a, b] = p.joueurs;
   const t = (titre: string, detail: string) => ({ titre: typo(titre), detail: typo(detail) });
+  if (g.length === 0) return t('Personne n’a trouvé', 'Plus un seul essai, et les deux secrets ont tenu.');
+  const roi = vainqueur(p);
+  if (roi !== null) {
+    const score = `${p.joueurs[roi].victoires} manches à ${p.joueurs[autre(roi)].victoires}.`;
+    return t(moi === roi ? 'La partie est à toi !' : `${p.joueurs[roi].nom} gagne la partie !`, score);
+  }
   if (g.length === 2) return t('Égalité !', `${a.nom} et ${b.nom} se sont percés à jour au même tour.`);
   const camp = g[0] ?? 0;
   const lui = p.joueurs[camp].nom;
@@ -64,7 +74,7 @@ export function titreFin(p: Partie, moi: Camp | null): { titre: string; detail: 
 }
 
 export function textePartage(p: Partie): string {
-  const ligne = (c: Camp) => `${p.joueurs[c].nom} : les personnages ${texteTeam(p.joueurs[c].team) ?? ''}`;
+  const ligne = (c: Camp) => `${p.joueurs[c].nom} : les personnages ${texteDe(p.joueurs[c]) ?? ''}`;
   return `Teamtom. Nos teams secrètes :\n${ligne(0)}\n${ligne(1)}\nTu les aurais trouvées ?`;
 }
 

@@ -3,6 +3,8 @@
 export const NOM_MAX = 16;
 export const PERSONNAGE_MAX = 36;
 export const REGLE_MAX = 90;
+/** Une team écrite à la main : elle doit tenir sur la fiche du casier. */
+export const TEAM_MAX = 60;
 
 const INVISIBLES = /[\p{Cc}\p{Cf}\u2028\u2029]/gu;
 
@@ -23,3 +25,6 @@ export function cle(texte: string): string {
     .replace(/[^\p{L}\p{N}]+/gu, '');
   return plat || texte.trim().toLowerCase();
 }
+
+/** « ceux qui ont une cape » et « ont une cape » finissent pareil après « qui… ». */
+export const sansQui = (t: string): string => t.trim().replace(/^((tous |toutes )?(les |des )?(personnages |ceux |celles )?)qui(\s+|$)/i, '');

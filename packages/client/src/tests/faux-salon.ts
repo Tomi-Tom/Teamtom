@@ -43,16 +43,29 @@ export class FauxWS {
 }
 export const dernier = () => FauxWS.tous.at(-1) as FauxWS;
 
-/** Branche les faux fils sur le vrai salon du serveur. */
-export const brancher = () => {
+/** Ce qu'un salon d'avant les réglages aurait envoyé : ni options, ni textes de team. */
+const vieillir = (m: MessageServeur): MessageServeur => {
+  if (m.t !== 'etat') return m;
+  const vue = JSON.parse(JSON.stringify(m.vue)) as Record<string, unknown> & { partie: (Record<string, unknown> & { joueurs: Record<string, unknown>[] }) | null };
+  for (const k of ['options', 'ancienne']) delete vue[k];
+  for (const k of ['options', 'edition']) delete vue.partie?.[k];
+  for (const j of vue.partie?.joueurs ?? []) for (const k of ['texte', 'choix', 'indice']) delete j[k];
+  return { t: 'etat', vue: vue as unknown as typeof m.vue };
+};
+
+/** Branche les faux fils sur le vrai salon du serveur, ou sur un salon pas encore mis à jour. */
+export const brancher = ({ ancien = false } = {}) => {
   const salon = new Salon('KZQB', { graine: () => 5 });
   let cx = 0;
   FauxWS.surOuverture = (ws) => {
     const id = `c${++cx}`;
     // Comme sur le réseau : la réponse n'arrive jamais pendant l'envoi.
-    ws.surEnvoi = (m) => void window.setTimeout(() => salon.recevoir(id, m), 5);
+    ws.surEnvoi = (m) => {
+      const { edition, ...reste } = m;
+      window.setTimeout(() => salon.recevoir(id, ancien ? reste : { ...reste, edition }), 5);
+    };
     queueMicrotask(() => {
-      salon.connecter(id, (m) => act(() => ws.recevoir(m)));
+      salon.connecter(id, (m) => act(() => ws.recevoir(ancien ? vieillir(m) : m)));
       act(() => ws.ouvrir());
     });
   };

@@ -1,203 +1,65 @@
 /**
- * La réserve de teams. Chaque texte complète « La team des personnages qui… ».
+ * Les teams. Chaque texte complète « La team des personnages qui… ».
  *
- * Trois exigences pour en ajouter une : on peut répondre oui ou non sur presque
- * n'importe quel personnage, on en trouve sans peine dix qui y sont, et on peut
- * la deviner. `facile` : ça se voit ou s'entend du premier coup.
- *
- * L'identifiant est gardé dans les parties en cours : on ne le change pas.
+ * Trois exigences pour en ajouter une dans `reserve.ts` : on peut répondre oui
+ * ou non sur presque n'importe quel personnage, on en trouve sans peine dix qui
+ * y sont, et on peut la deviner.
  */
 
-export type Niveau = 'facile' | 'tout';
-export type Famille = 'prenom' | 'physique' | 'tenue' | 'nature' | 'caractere' | 'pouvoir' | 'metier' | 'histoire';
+import { RESERVE } from './reserve.js';
+
+/** Facile : ça se voit ou s'entend du premier coup. Corsée : il faut ruser. */
+export type Difficulte = 'facile' | 'moyen' | 'corse';
+/** Les teams qu'on veut voir sortir. `facile` et `tout` existaient avant les autres. */
+export type Niveau = Difficulte | 'tout';
+export const NIVEAUX: readonly Niveau[] = ['facile', 'moyen', 'corse', 'tout'];
+
+/** Dans l'ordre du catalogue. */
+export const FAMILLES = {
+  apparence: 'Apparence',
+  tenue: 'Tenue',
+  objet: 'Objets',
+  metier: 'Métier et rang',
+  pouvoir: 'Pouvoirs et talents',
+  caractere: 'Caractère',
+  relations: 'Famille et amis',
+  lieu: 'Lieux et époques',
+  creature: 'Animaux et créatures',
+  origine: 'D’où ils viennent',
+  nom: 'Nom et lettres',
+  destin: 'Ce qui leur arrive',
+  drole: 'Pour rire',
+} as const;
+export type Famille = keyof typeof FAMILLES;
+export const CLES_FAMILLES = Object.keys(FAMILLES) as readonly Famille[];
+
+/**
+ * L'édition de la réserve que ce code connaît. Page et salon ne sont pas
+ * publiés à la même seconde : le salon ne distribue que des teams connues des
+ * deux pages.
+ */
+export const EDITION = 2;
 
 export interface Team {
   id: string;
   famille: Famille;
-  facile: boolean;
+  difficulte: Difficulte;
+  edition: number;
   /** La suite de « des personnages qui ». */
   texte: string;
+  exemples: readonly [string, string, string];
 }
 
-export const TEAMS: readonly Team[] = [
-  { id: 'ont-un-v-dans-leur-nom', famille: 'prenom', facile: true, texte: 'ont un V dans leur nom' },
-  { id: 'ont-un-k-dans-leur-nom', famille: 'prenom', facile: true, texte: 'ont un K dans leur nom' },
-  { id: 'ont-un-z-dans-leur-nom', famille: 'prenom', facile: true, texte: 'ont un Z dans leur nom' },
-  { id: 'ont-un-m-dans-leur-nom', famille: 'prenom', facile: true, texte: 'ont un M dans leur nom' },
-  { id: 'ont-une-lettre-double-dans-leur-nom', famille: 'prenom', facile: true, texte: 'ont une lettre double dans leur nom' },
-  { id: 'ont-un-nom-qui-commence-par-une-voyelle', famille: 'prenom', facile: true, texte: 'ont un nom qui commence par une voyelle' },
-  { id: 'ont-un-nom-qui-finit-par-un-o', famille: 'prenom', facile: true, texte: 'ont un nom qui finit par un O' },
-  { id: 'ont-un-nom-qui-finit-par-un-a', famille: 'prenom', facile: true, texte: 'ont un nom qui finit par un A' },
-  { id: 'ont-un-nom-qui-commence-par-un-s', famille: 'prenom', facile: true, texte: 'ont un nom qui commence par un S' },
-  { id: 'ont-un-nom-qui-commence-par-un-b', famille: 'prenom', facile: true, texte: 'ont un nom qui commence par un B' },
-  { id: 'ont-un-nom-en-deux-mots-ou-plus', famille: 'prenom', facile: true, texte: 'ont un nom en deux mots ou plus' },
-  { id: 'ont-un-nom-tres-court-quatre-lettres-au-plus', famille: 'prenom', facile: true, texte: 'ont un nom très court, quatre lettres au plus' },
-  { id: 'ont-un-nom-d-au-moins-huit-lettres', famille: 'prenom', facile: false, texte: 'ont un nom d’au moins huit lettres' },
-  { id: 'ont-un-nom-qui-finit-par-une-consonne', famille: 'prenom', facile: false, texte: 'ont un nom qui finit par une consonne' },
-  { id: 'ont-un-nom-sans-la-lettre-a', famille: 'prenom', facile: false, texte: 'ont un nom sans la lettre A' },
-  { id: 'ont-un-nom-sans-la-lettre-e', famille: 'prenom', facile: false, texte: 'ont un nom sans la lettre E' },
-  { id: 'ont-la-meme-initiale-a-leur-prenom-et-a-leur-nom', famille: 'prenom', facile: false, texte: 'ont la même initiale à leur prénom et à leur nom' },
-  { id: 'ont-un-titre-dans-leur-nom-roi-docteur-capitaine', famille: 'prenom', facile: false, texte: 'ont un titre dans leur nom : roi, docteur, capitaine…' },
-  { id: 'ont-une-couleur-dans-leur-nom', famille: 'prenom', facile: false, texte: 'ont une couleur dans leur nom' },
-  { id: 'ont-un-nom-d-animal-dans-leur-nom', famille: 'prenom', facile: false, texte: 'ont un nom d’animal dans leur nom' },
-  { id: 'ont-un-nom-qui-est-aussi-un-mot-du-dictionnaire', famille: 'prenom', facile: false, texte: 'ont un nom qui est aussi un mot du dictionnaire' },
-  { id: 'ont-exactement-deux-syllabes-dans-leur-nom', famille: 'prenom', facile: false, texte: 'ont exactement deux syllabes dans leur nom' },
-  { id: 'sont-gros', famille: 'physique', facile: true, texte: 'sont gros' },
-  { id: 'sont-tres-grands', famille: 'physique', facile: true, texte: 'sont très grands' },
-  { id: 'sont-tout-petits', famille: 'physique', facile: true, texte: 'sont tout petits' },
-  { id: 'sont-tres-muscles', famille: 'physique', facile: true, texte: 'sont très musclés' },
-  { id: 'sont-maigres', famille: 'physique', facile: true, texte: 'sont maigres' },
-  { id: 'sont-chauves', famille: 'physique', facile: true, texte: 'sont chauves' },
-  { id: 'ont-une-barbe', famille: 'physique', facile: true, texte: 'ont une barbe' },
-  { id: 'ont-une-moustache', famille: 'physique', facile: true, texte: 'ont une moustache' },
-  { id: 'sont-blonds', famille: 'physique', facile: true, texte: 'sont blonds' },
-  { id: 'sont-roux', famille: 'physique', facile: true, texte: 'sont roux' },
-  { id: 'ont-les-cheveux-noirs', famille: 'physique', facile: true, texte: 'ont les cheveux noirs' },
-  { id: 'ont-les-cheveux-longs', famille: 'physique', facile: true, texte: 'ont les cheveux longs' },
-  { id: 'ont-les-cheveux-d-une-couleur-impossible', famille: 'physique', facile: true, texte: 'ont les cheveux d’une couleur impossible' },
-  { id: 'ont-la-peau-d-une-couleur-impossible', famille: 'physique', facile: true, texte: 'ont la peau d’une couleur impossible' },
-  { id: 'ont-une-queue', famille: 'physique', facile: true, texte: 'ont une queue' },
-  { id: 'ont-des-oreilles-pointues', famille: 'physique', facile: true, texte: 'ont des oreilles pointues' },
-  { id: 'ont-des-cornes', famille: 'physique', facile: true, texte: 'ont des cornes' },
-  { id: 'ont-des-ailes', famille: 'physique', facile: true, texte: 'ont des ailes' },
-  { id: 'sont-poilus', famille: 'physique', facile: true, texte: 'sont poilus' },
-  { id: 'ont-un-gros-nez', famille: 'physique', facile: true, texte: 'ont un gros nez' },
-  { id: 'ont-de-grandes-dents', famille: 'physique', facile: true, texte: 'ont de grandes dents' },
-  { id: 'ont-une-cicatrice', famille: 'physique', facile: false, texte: 'ont une cicatrice' },
-  { id: 'n-ont-pas-de-nez', famille: 'physique', facile: false, texte: 'n’ont pas de nez' },
-  { id: 'ont-plus-de-deux-yeux-ou-un-seul', famille: 'physique', facile: false, texte: 'ont plus de deux yeux, ou un seul' },
-  { id: 'ont-quatre-doigts', famille: 'physique', facile: false, texte: 'ont quatre doigts' },
-  { id: 'n-ont-pas-toutes-leurs-jambes-ou-tous-leurs-bras', famille: 'physique', facile: false, texte: 'n’ont pas toutes leurs jambes ou tous leurs bras' },
-  { id: 'ont-les-yeux-rouges', famille: 'physique', facile: false, texte: 'ont les yeux rouges' },
-  { id: 'ont-une-coiffure-reconnaissable-a-son-ombre', famille: 'physique', facile: false, texte: 'ont une coiffure reconnaissable à son ombre' },
-  { id: 'portent-un-chapeau', famille: 'tenue', facile: true, texte: 'portent un chapeau' },
-  { id: 'portent-des-lunettes', famille: 'tenue', facile: true, texte: 'portent des lunettes' },
-  { id: 'portent-une-cape', famille: 'tenue', facile: true, texte: 'portent une cape' },
-  { id: 'portent-un-masque', famille: 'tenue', facile: true, texte: 'portent un masque' },
-  { id: 'portent-une-couronne', famille: 'tenue', facile: true, texte: 'portent une couronne' },
-  { id: 'portent-une-armure', famille: 'tenue', facile: true, texte: 'portent une armure' },
-  { id: 'portent-des-gants', famille: 'tenue', facile: true, texte: 'portent des gants' },
-  { id: 'portent-du-rouge', famille: 'tenue', facile: true, texte: 'portent du rouge' },
-  { id: 'portent-du-bleu', famille: 'tenue', facile: true, texte: 'portent du bleu' },
-  { id: 'portent-du-jaune', famille: 'tenue', facile: true, texte: 'portent du jaune' },
-  { id: 'portent-du-vert', famille: 'tenue', facile: true, texte: 'portent du vert' },
-  { id: 'ne-portent-pas-de-pantalon', famille: 'tenue', facile: true, texte: 'ne portent pas de pantalon' },
-  { id: 'sont-toujours-habilles-pareil', famille: 'tenue', facile: true, texte: 'sont toujours habillés pareil' },
-  { id: 'portent-un-uniforme', famille: 'tenue', facile: true, texte: 'portent un uniforme' },
-  { id: 'ont-les-pieds-nus', famille: 'tenue', facile: false, texte: 'ont les pieds nus' },
-  { id: 'portent-un-bijou-important-dans-leur-histoire', famille: 'tenue', facile: false, texte: 'portent un bijou important dans leur histoire' },
-  { id: 'portent-un-costume-ou-une-robe-de-soiree', famille: 'tenue', facile: false, texte: 'portent un costume ou une robe de soirée' },
-  { id: 'ont-un-logo-ou-un-symbole-sur-eux', famille: 'tenue', facile: false, texte: 'ont un logo ou un symbole sur eux' },
-  { id: 'portent-des-rayures-ou-des-motifs', famille: 'tenue', facile: false, texte: 'portent des rayures ou des motifs' },
-  { id: 'sont-des-animaux', famille: 'nature', facile: true, texte: 'sont des animaux' },
-  { id: 'sont-des-robots', famille: 'nature', facile: true, texte: 'sont des robots' },
-  { id: 'sont-des-mechants', famille: 'nature', facile: true, texte: 'sont des méchants' },
-  { id: 'sont-des-femmes-ou-des-filles', famille: 'nature', facile: true, texte: 'sont des femmes ou des filles' },
-  { id: 'sont-des-enfants', famille: 'nature', facile: true, texte: 'sont des enfants' },
-  { id: 'sont-vieux', famille: 'nature', facile: true, texte: 'sont vieux' },
-  { id: 'sont-des-rois-des-reines-des-princes-ou-des-prin', famille: 'nature', facile: true, texte: 'sont des rois, des reines, des princes ou des princesses' },
-  { id: 'sont-des-super-heros', famille: 'nature', facile: true, texte: 'sont des super-héros' },
-  { id: 'ne-sont-pas-humains', famille: 'nature', facile: true, texte: 'ne sont pas humains' },
-  { id: 'sont-des-fantomes-des-zombies-ou-des-vampires', famille: 'nature', facile: true, texte: 'sont des fantômes, des zombies ou des vampires' },
-  { id: 'sont-des-sorciers-ou-des-sorcieres', famille: 'nature', facile: true, texte: 'sont des sorciers ou des sorcières' },
-  { id: 'viennent-d-une-autre-planete', famille: 'nature', facile: true, texte: 'viennent d’une autre planète' },
-  { id: 'sont-des-chats-ou-des-chiens', famille: 'nature', facile: true, texte: 'sont des chats ou des chiens' },
-  { id: 'ont-vraiment-existe', famille: 'nature', facile: true, texte: 'ont vraiment existé' },
-  { id: 'sont-des-dieux-ou-des-demi-dieux', famille: 'nature', facile: false, texte: 'sont des dieux ou des demi-dieux' },
-  { id: 'ne-parlent-pas', famille: 'nature', facile: false, texte: 'ne parlent pas' },
-  { id: 'sont-des-oiseaux', famille: 'nature', facile: false, texte: 'sont des oiseaux' },
-  { id: 'vivent-dans-l-eau', famille: 'nature', facile: false, texte: 'vivent dans l’eau' },
-  { id: 'sont-des-objets-qui-parlent', famille: 'nature', facile: false, texte: 'sont des objets qui parlent' },
-  { id: 'sont-immortels', famille: 'nature', facile: false, texte: 'sont immortels' },
-  { id: 'changent-de-forme', famille: 'nature', facile: false, texte: 'changent de forme' },
-  { id: 'sont-betes', famille: 'caractere', facile: true, texte: 'sont bêtes' },
-  { id: 'sont-tres-intelligents', famille: 'caractere', facile: true, texte: 'sont très intelligents' },
-  { id: 'sont-toujours-en-colere', famille: 'caractere', facile: true, texte: 'sont toujours en colère' },
-  { id: 'sont-droles', famille: 'caractere', facile: true, texte: 'sont drôles' },
-  { id: 'sont-gourmands', famille: 'caractere', facile: true, texte: 'sont gourmands' },
-  { id: 'sont-peureux', famille: 'caractere', facile: true, texte: 'sont peureux' },
-  { id: 'sont-paresseux', famille: 'caractere', facile: true, texte: 'sont paresseux' },
-  { id: 'sont-arrogants', famille: 'caractere', facile: true, texte: 'sont arrogants' },
-  { id: 'font-peur', famille: 'caractere', facile: true, texte: 'font peur' },
-  { id: 'sont-mignons', famille: 'caractere', facile: true, texte: 'sont mignons' },
-  { id: 'sont-courageux', famille: 'caractere', facile: true, texte: 'sont courageux' },
-  { id: 'sont-maladroits', famille: 'caractere', facile: true, texte: 'sont maladroits' },
-  { id: 'sont-solitaires', famille: 'caractere', facile: false, texte: 'sont solitaires' },
-  { id: 'parlent-bizarrement', famille: 'caractere', facile: false, texte: 'parlent bizarrement' },
-  { id: 'ont-une-replique-culte', famille: 'caractere', facile: false, texte: 'ont une réplique culte' },
-  { id: 'mentent-tout-le-temps', famille: 'caractere', facile: false, texte: 'mentent tout le temps' },
-  { id: 'sont-amoureux-d-un-autre-personnage', famille: 'caractere', facile: false, texte: 'sont amoureux d’un autre personnage' },
-  { id: 'ont-un-rire-reconnaissable', famille: 'caractere', facile: false, texte: 'ont un rire reconnaissable' },
-  { id: 'detestent-quelqu-un-en-particulier', famille: 'caractere', facile: false, texte: 'détestent quelqu’un en particulier' },
-  { id: 'feraient-un-tres-mauvais-colocataire', famille: 'caractere', facile: false, texte: 'feraient un très mauvais colocataire' },
-  { id: 'seraient-vires-des-le-premier-jour-de-travail', famille: 'caractere', facile: false, texte: 'seraient virés dès le premier jour de travail' },
-  { id: 'ont-l-air-fatigues', famille: 'caractere', facile: false, texte: 'ont l’air fatigués' },
-  { id: 'savent-voler', famille: 'pouvoir', facile: true, texte: 'savent voler' },
-  { id: 'ont-de-la-magie', famille: 'pouvoir', facile: true, texte: 'ont de la magie' },
-  { id: 'se-battent-avec-une-epee', famille: 'pouvoir', facile: true, texte: 'se battent avec une épée' },
-  { id: 'se-battent-avec-une-arme-a-feu', famille: 'pouvoir', facile: true, texte: 'se battent avec une arme à feu' },
-  { id: 'se-battent-a-mains-nues', famille: 'pouvoir', facile: true, texte: 'se battent à mains nues' },
-  { id: 'courent-tres-vite', famille: 'pouvoir', facile: true, texte: 'courent très vite' },
-  { id: 'maitrisent-le-feu', famille: 'pouvoir', facile: true, texte: 'maîtrisent le feu' },
-  { id: 'ont-un-vehicule-a-eux', famille: 'pouvoir', facile: true, texte: 'ont un véhicule à eux' },
-  { id: 'chantent', famille: 'pouvoir', facile: true, texte: 'chantent' },
-  { id: 'sont-riches', famille: 'pouvoir', facile: true, texte: 'sont riches' },
-  { id: 'n-ont-aucun-pouvoir', famille: 'pouvoir', facile: true, texte: 'n’ont aucun pouvoir' },
-  { id: 'ont-une-arme-ou-un-objet-a-leur-nom', famille: 'pouvoir', facile: false, texte: 'ont une arme ou un objet à leur nom' },
-  { id: 'peuvent-devenir-invisibles', famille: 'pouvoir', facile: false, texte: 'peuvent devenir invisibles' },
-  { id: 'ont-une-identite-secrete', famille: 'pouvoir', facile: false, texte: 'ont une identité secrète' },
-  { id: 'se-transforment-quand-ils-se-fachent', famille: 'pouvoir', facile: false, texte: 'se transforment quand ils se fâchent' },
-  { id: 'peuvent-tenir-dans-une-valise', famille: 'pouvoir', facile: false, texte: 'peuvent tenir dans une valise' },
-  { id: 'gagneraient-contre-un-ours', famille: 'pouvoir', facile: false, texte: 'gagneraient contre un ours' },
-  { id: 'savent-cuisiner', famille: 'pouvoir', facile: false, texte: 'savent cuisiner' },
-  { id: 'vont-a-l-ecole', famille: 'metier', facile: true, texte: 'vont à l’école' },
-  { id: 'sont-des-pirates', famille: 'metier', facile: true, texte: 'sont des pirates' },
-  { id: 'sont-des-guerriers-ou-des-soldats', famille: 'metier', facile: true, texte: 'sont des guerriers ou des soldats' },
-  { id: 'sont-des-voleurs', famille: 'metier', facile: true, texte: 'sont des voleurs' },
-  { id: 'sont-des-policiers-ou-des-detectives', famille: 'metier', facile: true, texte: 'sont des policiers ou des détectives' },
-  { id: 'sont-des-scientifiques-ou-des-inventeurs', famille: 'metier', facile: true, texte: 'sont des scientifiques ou des inventeurs' },
-  { id: 'commandent-une-equipe', famille: 'metier', facile: true, texte: 'commandent une équipe' },
-  { id: 'sont-sportifs', famille: 'metier', facile: false, texte: 'sont sportifs' },
-  { id: 'travaillent-pour-quelqu-un-de-mechant', famille: 'metier', facile: false, texte: 'travaillent pour quelqu’un de méchant' },
-  { id: 'n-ont-pas-de-travail', famille: 'metier', facile: false, texte: 'n’ont pas de travail' },
-  { id: 'sont-professeurs-maitres-ou-entraineurs', famille: 'metier', facile: false, texte: 'sont professeurs, maîtres ou entraîneurs' },
-  { id: 'sont-recherches', famille: 'metier', facile: false, texte: 'sont recherchés' },
-  { id: 'viennent-d-un-dessin-anime', famille: 'histoire', facile: true, texte: 'viennent d’un dessin animé' },
-  { id: 'viennent-d-un-manga', famille: 'histoire', facile: true, texte: 'viennent d’un manga' },
-  { id: 'viennent-d-un-jeu-video', famille: 'histoire', facile: true, texte: 'viennent d’un jeu vidéo' },
-  { id: 'viennent-d-un-film-disney', famille: 'histoire', facile: true, texte: 'viennent d’un film Disney' },
-  { id: 'viennent-d-une-bande-dessinee', famille: 'histoire', facile: true, texte: 'viennent d’une bande dessinée' },
-  { id: 'viennent-d-un-conte', famille: 'histoire', facile: true, texte: 'viennent d’un conte' },
-  { id: 'sont-les-heros-de-leur-histoire', famille: 'histoire', facile: true, texte: 'sont les héros de leur histoire' },
-  { id: 'sont-orphelins', famille: 'histoire', facile: true, texte: 'sont orphelins' },
-  { id: 'meurent-dans-leur-histoire', famille: 'histoire', facile: true, texte: 'meurent dans leur histoire' },
-  { id: 'ont-un-meilleur-ami-celebre', famille: 'histoire', facile: true, texte: 'ont un meilleur ami célèbre' },
-  { id: 'ont-un-frere-ou-une-sur', famille: 'histoire', facile: true, texte: 'ont un frère ou une sœur' },
-  { id: 'ont-des-enfants', famille: 'histoire', facile: true, texte: 'ont des enfants' },
-  { id: 'existaient-avant-l-an-2000', famille: 'histoire', facile: false, texte: 'existaient avant l’an 2000' },
-  { id: 'sont-nes-apres-l-an-2000', famille: 'histoire', facile: false, texte: 'sont nés après l’an 2000' },
-  { id: 'viennent-d-un-livre', famille: 'histoire', facile: false, texte: 'viennent d’un livre' },
-  { id: 'sont-francais', famille: 'histoire', facile: false, texte: 'sont français' },
-  { id: 'sont-japonais', famille: 'histoire', facile: false, texte: 'sont japonais' },
-  { id: 'sont-americains', famille: 'histoire', facile: false, texte: 'sont américains' },
-  { id: 'vivent-dans-un-chateau', famille: 'histoire', facile: false, texte: 'vivent dans un château' },
-  { id: 'vivent-en-ville', famille: 'histoire', facile: false, texte: 'vivent en ville' },
-  { id: 'vivent-dans-la-foret-ou-la-nature', famille: 'histoire', facile: false, texte: 'vivent dans la forêt ou la nature' },
-  { id: 'vivent-dans-le-passe', famille: 'histoire', facile: false, texte: 'vivent dans le passé' },
-  { id: 'vivent-dans-le-futur-ou-dans-l-espace', famille: 'histoire', facile: false, texte: 'vivent dans le futur ou dans l’espace' },
-  { id: 'sont-des-seconds-roles', famille: 'histoire', facile: false, texte: 'sont des seconds rôles' },
-  { id: 'ont-ete-joues-par-un-vrai-acteur', famille: 'histoire', facile: false, texte: 'ont été joués par un vrai acteur' },
-  { id: 'changent-de-camp-au-cours-de-l-histoire', famille: 'histoire', facile: false, texte: 'changent de camp au cours de l’histoire' },
-  { id: 'ont-leur-prenom-dans-le-titre', famille: 'histoire', facile: false, texte: 'ont leur prénom dans le titre' },
-  { id: 'ont-un-animal-de-compagnie', famille: 'histoire', facile: false, texte: 'ont un animal de compagnie' },
-  { id: 'ont-deja-sauve-le-monde', famille: 'histoire', facile: false, texte: 'ont déjà sauvé le monde' },
-  { id: 'forment-un-duo', famille: 'histoire', facile: false, texte: 'forment un duo' },
-];
+export const TEAMS: readonly Team[] = CLES_FAMILLES.flatMap((famille) =>
+  RESERVE[famille].map(([id, edition, difficulte, texte, exemples]) => ({ id, famille, difficulte, edition, texte, exemples })),
+);
 
 const PAR_ID = new Map(TEAMS.map((t) => [t.id, t]));
 
-/** « qui portent un chapeau », ou `null` si la team est cachée. */
+export const trouverTeam = (id: string | null): Team | null => (id === null ? null : (PAR_ID.get(id) ?? null));
+
+/** « qui portent un chapeau », ou `null` si la team est cachée ou inconnue. */
 export function texteTeam(id: string | null): string | null {
-  const t = id === null ? undefined : PAR_ID.get(id);
+  const t = trouverTeam(id);
   return t ? `qui ${t.texte}` : null;
 }

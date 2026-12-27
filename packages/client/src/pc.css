@@ -918,7 +918,7 @@ html.grand {
     margin-top: auto;
   }
   /* Au pied du mur, à la hauteur du choix des teams. */
-  .cote-titre > .lien-regles {
+  .cote-titre > .liens {
     min-height: 3.1rem;
     margin-top: auto;
   }
@@ -1123,7 +1123,38 @@ html.grand {
   padding-top: 2rem;
   width: min(100%, 36rem);
 }
+.grand .choisir-team {
+  gap: 1.2rem;
+  width: min(100% - 3rem, 38rem);
+}
+.grand .choisir-team p,
+.grand .choisir-team label {
+  font-size: 1.3rem;
+}
+.grand .choisir-team input {
+  min-height: 4rem;
+  font-size: 1.6rem;
+}
+.grand .fiche-choix {
+  padding: 1rem 1.4rem 0.8rem;
+}
+.grand .fiche-choix strong {
+  font-size: 1.8rem;
+}
+.grand .reglages-dits {
+  font-size: 1.12rem;
+}
+@media (hover: hover) {
+  .grand .fiche-choix:hover {
+    background: #fff;
+    transform: translateY(-3px);
+  }
+}
 @media (min-width: 1000px) {
+  .grand .choisir-team {
+    grid-area: scene;
+    overflow-y: auto;
+  }
   .grand .preparation {
     display: grid;
     overflow: hidden;
@@ -1239,7 +1270,7 @@ html.grand {
   .grand .en-ligne main > .note {
     grid-area: note;
   }
-  .grand .en-ligne main > .niveau {
+  .grand .en-ligne main > .choix-reglages {
     grid-area: niveau;
   }
   .grand .en-ligne main > .sortie {
@@ -1388,8 +1419,10 @@ html.grand {
   .grand .fin main > .note {
     grid-area: note;
   }
-  .grand .fin main > .niveau {
+  .grand .fin main > .choix-reglages {
     grid-area: niveau;
+  }
+  .grand .fin .niveau {
     position: relative;
     background: rgb(20 36 44 / 0.86);
   }
@@ -1420,6 +1453,112 @@ html.grand {
 }
 .grand .feuille .exemple .ruban {
   font-size: 1.2rem;
+}
+
+/* Une ligne suffit : les niveaux, et les réglages au bout. */
+.accueil-grand .choix-reglages {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.4rem;
+}
+.accueil-grand .choix-reglages .reglages-dits {
+  grid-column: 1 / -1;
+}
+@media (max-height: 800px) {
+  .accueil-grand .reprises ~ .choix-reglages .reglages-dits {
+    display: none;
+  }
+}
+@media (max-width: 999px) {
+  .grand .fin .choix-reglages {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.4rem;
+  }
+  .grand .fin .reglages-dits {
+    grid-column: 1 / -1;
+  }
+}
+/* Réglages : le nom à gauche, les choix à droite, et l'explication au bout quand il y a la place. */
+.grand .feuille:has(.reglages) {
+  width: min(100% - 3rem, 50rem);
+}
+.grand .reglages {
+  gap: 0.9rem;
+}
+.grand .reglage {
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: 0.2rem 1rem;
+  align-items: center;
+}
+.grand .reglage small {
+  grid-column: 2;
+  font-size: 1.06rem;
+}
+.grand .segments button,
+.grand .puces button {
+  min-height: 2.7rem;
+  font-size: 1.12rem;
+}
+.grand .puces {
+  gap: 0.5rem;
+}
+@media (min-width: 1000px) {
+  .grand .feuille:has(.reglages) {
+    width: min(100% - 3rem, 64rem);
+    gap: 0.8rem;
+    padding-block: 1rem 1.4rem;
+  }
+  .grand .reglages {
+    gap: 0.75rem;
+  }
+  .grand .reglage {
+    grid-template-columns: 9rem 26rem minmax(0, 1fr);
+  }
+  .grand .reglage small {
+    grid-column: 3;
+  }
+  .grand .reglage .puces {
+    grid-column: 2 / -1;
+  }
+}
+@media (hover: hover) {
+  .grand .segments button:not([aria-pressed='true']):hover,
+  .grand .puces button:not([aria-pressed='true']):hover {
+    background: rgb(20 36 44 / 0.12);
+  }
+}
+.grand .feuille.catalogue {
+  width: min(100% - 3rem, 66rem);
+  height: calc(100% - 2rem);
+  padding-top: 0;
+}
+.grand .catalogue .feuille-tete {
+  height: 4.2rem;
+  padding-top: 0.6rem;
+}
+.grand .catalogue input {
+  top: 4.2rem;
+  min-height: 3.2rem;
+  font-size: 1.3rem;
+}
+.grand .catalogue .puces {
+  flex-wrap: wrap;
+  margin: 0.9rem 0 0;
+  padding: 0;
+}
+.grand .catalogue ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+  gap: 0 2rem;
+}
+.grand .catalogue h3 {
+  margin-top: 1.4rem;
+  font-size: 1.3rem;
+}
+.grand .catalogue em {
+  font-size: 1rem;
+}
+.grand .indice {
+  font-size: 1.12rem;
 }
 
 /* Une porte ouverte dépasse un peu de l'écran : ce n'est pas une raison de défiler. */
