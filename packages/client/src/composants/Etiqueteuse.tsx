@@ -244,11 +244,11 @@ export function Etiqueteuse({ partie: p, moi, agir, erreur, bloque, revoir, cach
       )}
       {saisie === 'regle' && (
         <div className="touches deux">
-          <button type="button" className="touche discrete" aria-haspopup="dialog" onClick={surCatalogue}>
-            Toutes les teams
-          </button>
           <button type="button" className="touche discrete" disabled={bloque} onClick={() => jouer({ t: 'passer' })}>
             Je passe
+          </button>
+          <button type="button" className="touche discrete" aria-haspopup="dialog" onClick={surCatalogue}>
+            Toutes les teams
           </button>
         </div>
       )}

@@ -83,7 +83,7 @@ export function particularites(o: Options): string[] {
   const l: string[] = [];
   if (o.donne === 'trois') l.push('une team sur trois');
   if (o.donne === 'libre') l.push('teams écrites');
-  if (o.manches !== OPTIONS_DEFAUT.manches) l.push(`premier à ${o.manches}`);
+  if (o.manches !== OPTIONS_DEFAUT.manches) l.push(`premier à ${o.manches} manches`);
   if (o.indice !== OPTIONS_DEFAUT.indice && o.donne !== 'libre') l.push(o.indice === 0 ? 'sans indice' : `indice au tour ${o.indice}`);
   if (o.essais !== OPTIONS_DEFAUT.essais) l.push(`${o.essais} essais`);
   if (o.regle !== OPTIONS_DEFAUT.regle) l.push(o.regle === 1 ? 'règle dès le tour 1' : `règle au tour ${o.regle}`);

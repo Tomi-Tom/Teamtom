@@ -106,7 +106,7 @@ describe('les réglages', () => {
     dans('Les familles de teams', 'Nom et lettres');
     appuyer('C’est réglé');
     expect(lireReglages()).toEqual({ niveau: 'corse', options: { ...OPTIONS_DEFAUT, donne: 'trois', manches: 3, essais: 5, sans: ['nom'] } });
-    expect(page()).toContain('une team sur trois, premier à 3, 5 essais, 12 familles');
+    expect(page()).toContain('une team sur trois, premier à 3 manches, 5 essais, 12 familles');
     appuyer('Réglages');
     appuyer('Tout remettre comme avant');
     expect(lireReglages().options).toEqual(OPTIONS_DEFAUT);
@@ -200,7 +200,7 @@ describe('en ligne', () => {
     const tom = await entrer('Tom', REGLAGES_DEFAUT, 'KZQB');
     const p = salon.serialiser().partie!;
     expect(p).toMatchObject({ niveau: 'moyen', edition: EDITION, options: { donne: 'trois', manches: 3 } });
-    expect(tom.container).toHaveTextContent('Réglages : une team sur trois, premier à 3.');
+    expect(tom.container).toHaveTextContent('Réglages : une team sur trois, premier à 3 manches.');
     const [siennes, autres] = p.joueurs.map((j) => j.choix.map((id) => trouverTeam(id)!.texte)) as [string[], string[]];
     for (const t of siennes) {
       expect(lea.container.textContent!.replace(/\u00a0/g, ' ')).toContain(t);

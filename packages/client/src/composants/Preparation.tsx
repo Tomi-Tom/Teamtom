@@ -74,7 +74,8 @@ export function Preparation({ partie: p, camp, partage, agir, bloque = false, ba
       ? 'Maintiens pour revoir'
       : 'Maintiens la porte pour l’ouvrir';
 
-  const dits = particularites(p.options);
+  // Avec une page ou un salon d'avant les réglages, personne n'a rien choisi.
+  const dits = p.edition < 2 ? [] : particularites(p.options);
 
   return (
     <div className={`ecran preparation camp-${camp} ${partage && camp === 1 ? 'a-droite' : 'a-gauche'}`}>

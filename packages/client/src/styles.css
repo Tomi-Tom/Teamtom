@@ -1140,6 +1140,9 @@ h2:focus-visible,
   font-weight: 600;
   text-wrap: balance;
 }
+.choix-reglages .reglages-dits::first-letter {
+  text-transform: uppercase;
+}
 .niveau {
   display: grid;
   width: 100%;
@@ -1375,6 +1378,7 @@ h2:focus-visible,
   overflow-y: auto;
   background: var(--papier);
   color: var(--encre);
+  text-align: left;
   animation: monter 0.2s ease-out;
 }
 @keyframes monter {
@@ -1457,6 +1461,24 @@ h2:focus-visible,
   font-weight: 650;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* Une famille gardée est cochée, une famille écartée est barrée. */
+.reglages .puces button {
+  border-style: dashed;
+  color: #5a686b;
+  text-decoration: line-through;
+}
+.reglages .puces button[aria-pressed='true'] {
+  border-style: solid;
+  background: #fff;
+  color: var(--encre);
+  text-decoration: none;
+}
+/* « C'est réglé » reste sous le pouce pendant qu'on parcourt. */
+.reglages + .touche {
+  position: sticky;
+  bottom: 6px;
+  box-shadow: 0 4px 0 var(--chant), 0 0 0 12px var(--papier);
 }
 /* Tout défile, sauf le titre et la recherche. */
 .feuille.catalogue {

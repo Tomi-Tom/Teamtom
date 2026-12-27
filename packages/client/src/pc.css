@@ -1455,7 +1455,29 @@ html.grand {
   font-size: 1.2rem;
 }
 
-/* Réglages : le nom à gauche, les choix à droite. */
+/* Une ligne suffit : les niveaux, et les réglages au bout. */
+.accueil-grand .choix-reglages {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1.4rem;
+}
+.accueil-grand .choix-reglages .reglages-dits {
+  grid-column: 1 / -1;
+}
+@media (max-height: 800px) {
+  .accueil-grand .reprises ~ .choix-reglages .reglages-dits {
+    display: none;
+  }
+}
+@media (max-width: 999px) {
+  .grand .fin .choix-reglages {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1.4rem;
+  }
+  .grand .fin .reglages-dits {
+    grid-column: 1 / -1;
+  }
+}
+/* Réglages : le nom à gauche, les choix à droite, et l'explication au bout quand il y a la place. */
 .grand .feuille:has(.reglages) {
   width: min(100% - 3rem, 50rem);
 }
@@ -1478,6 +1500,25 @@ html.grand {
 }
 .grand .puces {
   gap: 0.5rem;
+}
+@media (min-width: 1000px) {
+  .grand .feuille:has(.reglages) {
+    width: min(100% - 3rem, 64rem);
+    gap: 0.8rem;
+    padding-block: 1rem 1.4rem;
+  }
+  .grand .reglages {
+    gap: 0.75rem;
+  }
+  .grand .reglage {
+    grid-template-columns: 9rem 26rem minmax(0, 1fr);
+  }
+  .grand .reglage small {
+    grid-column: 3;
+  }
+  .grand .reglage .puces {
+    grid-column: 2 / -1;
+  }
 }
 @media (hover: hover) {
   .grand .segments button:not([aria-pressed='true']):hover,

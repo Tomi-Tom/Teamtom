@@ -2,7 +2,7 @@
 import { BoutonSon, bruitages, contexte } from '@tombp/arcade';
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { autre, gagnants, texteDe, vainqueur, type Action, type Camp, type Partie } from '@teamtom/engine';
+import { OPTIONS_DEFAUT, autre, gagnants, texteDe, vainqueur, type Action, type Camp, type Partie } from '@teamtom/engine';
 
 import { mouvementReduit, useClavier, useGrand, vibrer } from '../lib/ecran.js';
 import { useRaccourcis } from '../lib/raccourcis.js';
@@ -30,7 +30,7 @@ export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie, lim
   const [ouvert, setOuvert] = useState(false);
   /** Les fiches montrent d'abord leur « ? », puis se retournent. */
   const [revele, setRevele] = useState(false);
-  const [reglages, setReglages] = useState<Reglages>({ niveau: p.niveau, options: p.options });
+  const [reglages, setReglages] = useState<Reglages>({ niveau: p.niveau, options: p.edition < 2 ? OPTIONS_DEFAUT : p.options });
   const [note, setNote] = useState<string | null>(null);
   const { titre, detail } = titreFin(p, moi);
   const g = gagnants(p);

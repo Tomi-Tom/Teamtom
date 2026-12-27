@@ -1,8 +1,8 @@
 // Réglages, catalogue, team choisie ou écrite, indice, essais comptés, partie gagnée : `contenu.mjs 390x844t`.
-import { nouvellePartie, jouer, lireOptions, texteDe, trouverTeam, TEAMS } from '../../packages/engine/dist/index.js';
+import fs from 'node:fs'; import { nouvellePartie, jouer, lireOptions, texteDe, trouverTeam, TEAMS } from '../../packages/engine/dist/index.js';
 import { ouvrir, pc, album, ko, planche, taille, URL } from './pc-outils.mjs'; import { mesure, dire } from './outils.mjs';
 const t = process.argv[2] ?? '390x844t', [w, h] = taille(t), petit = w < 700 || h <= 500, doigt = t.endsWith('t');
-const b = await ouvrir(), p = await pc(b, t, petit ? { deviceScaleFactor: 2 } : {}); const D = 'teamtom/contenu/', f = []; let i = 0;
+const b = await ouvrir(), p = await pc(b, t, petit ? { deviceScaleFactor: 2 } : {}); const D = 'teamtom/contenu/'; fs.mkdirSync(D, { recursive: true }); const f = []; let i = 0;
 const surPc = album(p, `contenu-${t}`);
 const vue = async (n, attente = 450) => {
   if (!petit) { await surPc(n, attente); return; }
