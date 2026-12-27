@@ -3,9 +3,9 @@
 **TBP-014** · Devine la team secrète d'en face, à 2 joueurs, sur un seul téléphone ou chacun le sien.
 On propose des personnages, l'autre dit dedans ou dehors, et on cherche la règle.
 
-- En ligne : pas encore publié (adresse prévue : `teamtom.tombp.fr`)
-- Statut : jouable en local ; le mode « Chacun le sien » attend la mise en ligne de son serveur
-- Dépôt prévu : https://github.com/Tomi-Tom/Teamtom
+- En ligne : https://teamtom.tombp.fr
+- Statut : jouable, sur un seul téléphone ou chacun le sien
+- Dépôt : https://github.com/Tomi-Tom/Teamtom
 
 ## Reprendre en 2 minutes
 

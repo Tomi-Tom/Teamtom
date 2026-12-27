@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run build -w @teamtom/engine && npm run build -w @teamtom/client",
+  "buildCommand": "npm run build -w @teamtom/engine && VITE_CHANNEL_URL=wss://teamtom-salon.yamstom-worker.workers.dev/ws npm run build -w @teamtom/client",
   "outputDirectory": "packages/client/dist"
 }
