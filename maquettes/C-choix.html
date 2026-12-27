@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Teamtom, direction C, choisir sa team</title>
+<link rel="stylesheet" href="commun.css">
+<script src="commun.js" defer></script>
+<style>
+  .scene { background-image: url(decors/C-table.png); --ox: 7px; --oy: 5px; --of: 2px; --oc: rgb(5 30 50 / .42); }
+  .barre { left: 48px; width: 856px; gap: 24px; top: 14px; height: 36px; font-weight: 700; } .barre .fin { margin-left: auto; }
+  .phrase { left: 46px; top: 66px; width: 860px; font: 900 64px/1.02 Affiche; font-stretch: 88%; letter-spacing: -.025em; }
+  .phrase u { display: inline-block; height: .74em; margin-left: .1em; vertical-align: -.02em; background: #111517; text-decoration: none; border-radius: 4px 9px 3px 7px; transform: rotate(-.8deg); }
+  h3 { font: 800 25px/1 Affiche; font-stretch: 100%; }
+  .ded { left: 48px; top: 268px; width: 400px; height: 400px; } .deh { left: 486px; top: 268px; width: 410px; height: 400px; }
+  .droite { left: 984px; top: 14px; width: 420px; --oc: rgb(90 50 0 / .45); } .droite h2 { font: 900 38px/1 Affiche; font-stretch: 88%; letter-spacing: -.02em; }
+  .droite .tas { width: 420px; height: 200px; margin-top: 12px; }
+  .aides { left: 640px; top: 68px; } .aides p { margin: 8px 0 0 6px; font-size: 19px; font-weight: 700; }
+  .consigne { left: 132px; top: 682px; width: 790px; display: flex; gap: 16px; align-items: baseline; white-space: nowrap; } .consigne * { text-wrap: nowrap; } .consigne h1 { font: 900 34px/1 Affiche; font-stretch: 88%; letter-spacing: -.015em; } .consigne p { font-size: 19px; font-weight: 600; }
+  .fente { left: 352px; top: 740px; width: 680px; height: 94px; padding-top: 6px; font-size: 62px; }
+  .touche { left: 1088px; top: 750px; width: 296px; height: 72px; padding-top: 4px; font: 800 27px/1 Affiche; }
+
+  .carte { left: 48px; width: 780px; height: 116px; padding: 8px 84px 0 30px; text-align: left; background: var(--papier); font: 900 40px/1.05 Affiche; font-stretch: 88%; letter-spacing: -.02em; box-shadow: var(--ox) var(--oy) var(--of) var(--oc); } .carte kbd { position: absolute; right: 24px; top: 42px; letter-spacing: 0; }
+  .prise { left: 30px; width: 850px; height: 132px; font-size: 48px; background: #ffcb35; --ox: 16px; --oy: 13px; --of: 5px; } .prise kbd { top: 50px; }
+</style>
+<main class="scene">
+<header class="barre"><button>Arcade</button><span>Manche 2</span><span class="score" aria-label="Premier à 3 manches : Léa 1, Tom 0"><b>Léa</b><i class="b on"></i><i class="b"></i><i class="b"></i></span><span class="score"><i class="j"></i><i class="j"></i><i class="j"></i><b>Tom</b></span><button class="fin">Toutes les teams</button><button>Menu</button></header>
+  <h2 class="phrase">Léa, à toi l’écran.<br>Garde une team :</h2>
+  <button class="carte" style="top:226px;transform:rotate(-.8deg)">ceux qui ont une queue<kbd>1</kbd></button>
+  <button class="carte prise" style="top:362px;transform:rotate(.5deg)">ceux qui portent un chapeau<kbd>2</kbd></button>
+  <button class="carte" style="top:516px;transform:rotate(-.5deg)">ceux qui ont des oreilles pointues<kbd>3</kbd></button>
+  <section class="droite"><h2 style="padding-top:52px">La team de Tom</h2><p style="margin-top:14px;font-size:22px;font-weight:600">Il choisit juste après.</p></section>
+  <div class="consigne"><h1>Tom, regarde ailleurs</h1><p>Promis ?</p></div>
+  <div class="saisie fente">Un chapeau</div>
+  <button class="touche">Je la garde</button>
+</main>
+</html>

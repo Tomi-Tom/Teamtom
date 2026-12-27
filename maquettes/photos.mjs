@@ -9,6 +9,7 @@ const vues = ['A', 'B', 'C'].flatMap((d) => [
   [`${d}-table`, `${d}-table.html?n=7`],
   [`${d}-table-2-etiquettes`, `${d}-table.html?n=2`],
   [`${d}-table-15-etiquettes`, `${d}-table.html?n=15`],
+  [`${d}-choix-de-team`, `${d}-choix.html`],
   [`${d}-accueil`, `${d}-accueil.html`],
 ]);
 const nav = await chromium.launch({ channel: 'chrome', args: ['--mute-audio', '--allow-file-access-from-files'] });
@@ -38,8 +39,12 @@ for (const [nom, adresse] of vues) {
 }
 await nav.close();
 const l = 960, h = 600, g = 24;
-const cases = ['A', 'B', 'C'].flatMap((d, i) => ['table', 'accueil'].map((q, j) => ({ f: `photos/${d}-${q}.png`, left: g + j * (l + g), top: g + i * (h + g) })));
-await sharp({ create: { width: 2 * l + 3 * g, height: 3 * h + 4 * g, channels: 3, background: '#e6e8ea' } })
-  .composite(await Promise.all(cases.map(async (c) => ({ input: await sharp(c.f).resize(l, h).toBuffer(), left: c.left, top: c.top }))))
-  .jpeg({ quality: 90 })
-  .toFile('photos/planche.jpg');
+async function planche(nom, colonnes) {
+  const cases = ['A', 'B', 'C'].flatMap((d, i) => colonnes.map((q, j) => ({ f: `photos/${d}-${q}.png`, left: g + j * (l + g), top: g + i * (h + g) })));
+  await sharp({ create: { width: colonnes.length * (l + g) + g, height: 3 * (h + g) + g, channels: 3, background: '#e6e8ea' } })
+    .composite(await Promise.all(cases.map(async (c) => ({ input: await sharp(c.f).resize(l, h).toBuffer(), left: c.left, top: c.top }))))
+    .jpeg({ quality: 90 })
+    .toFile(`photos/${nom}.jpg`);
+}
+await planche('planche', ['table', 'accueil']);
+await planche('planche-autres-etats', ['table-2-etiquettes', 'table-15-etiquettes', 'choix-de-team']);
