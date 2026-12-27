@@ -16,9 +16,11 @@ const partie = () => {
   if (!p) throw new Error('pas de partie');
   return p;
 };
+/** Le texte affiché, sans les espaces insécables que la page ajoute. */
+const page = () => (document.body.textContent ?? '').replace(/\u00a0/g, ' ');
 const secrets = () => partie().joueurs.map((j) => texteTeam(j.team) as string);
 const rienNeFuit = () => {
-  for (const s of secrets()) expect(document.body.textContent).not.toContain(s);
+  for (const s of secrets()) expect(page()).not.toContain(s);
 };
 const attendre = (ms = REPIT_MS + 50) => act(() => vi.advanceTimersByTimeAsync(ms));
 /** Une touche, là où est le curseur, comme au clavier. */
@@ -61,7 +63,7 @@ async function commencer() {
     bas('Enter');
     expect(partie().phase).toBe('preparation');
     bas('t');
-    expect(document.body.textContent).toContain(secrets()[nom === 'Léa' ? 0 : 1]);
+    expect(page()).toContain(secrets()[nom === 'Léa' ? 0 : 1]);
     haut('t');
     rienNeFuit();
     bas('Enter');
@@ -106,8 +108,8 @@ describe('à deux devant le même ordinateur', () => {
     const [a, b] = secrets() as [string, string];
     const [sienne, autre] = partie().actif === 0 ? [b, a] : [a, b];
     bas('T');
-    expect(document.body.textContent).toContain(sienne);
-    expect(document.body.textContent).not.toContain(autre);
+    expect(page()).toContain(sienne);
+    expect(page()).not.toContain(autre);
     haut('T');
     rienNeFuit();
     bas('ArrowRight');

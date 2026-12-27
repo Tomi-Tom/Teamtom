@@ -1478,7 +1478,7 @@ h2:focus-visible,
 .reglages + .touche {
   position: sticky;
   bottom: 6px;
-  box-shadow: 0 4px 0 var(--chant), 0 0 0 12px var(--papier);
+  box-shadow: 0 4px 0 var(--chant), 0 0 0 7px var(--papier), 0 16px 0 7px var(--papier);
 }
 /* Tout défile, sauf le titre et la recherche. */
 .feuille.catalogue {

@@ -18,7 +18,7 @@ const partie = () => {
   if (!p) throw new Error('pas de partie');
   return p;
 };
-const page = () => document.body.textContent ?? '';
+const page = () => (document.body.textContent ?? '').replace(/\u00a0/g, ' ');
 
 beforeEach(() => {
   localStorage.clear();
