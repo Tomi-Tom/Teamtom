@@ -184,6 +184,18 @@ html.bureau {
 .b-tas.en-pile .b-etiquettes {
   flex-direction: column;
 }
+.b-tas.serre .b-etiquettes {
+  gap: calc(var(--t) * 0.24) calc(var(--t) * 0.32);
+}
+.b-tas.serre .b-ruban {
+  padding: 0.2em 0.42em 0.12em;
+}
+.b-tas.serre .b-groupe + .b-groupe {
+  margin-top: 0.08rem;
+}
+.b-tas.serre .b-groupe h3 {
+  margin-bottom: 0.03rem;
+}
 .b-etiquettes li {
   max-width: 100%;
 }
@@ -429,7 +441,7 @@ button.b-etiquette:hover {
   left: auto;
   width: 0.8rem;
 }
-:is(.b-accueil, .b-seuil, .b-attente) .b-aile > .b-autocollant {
+:is(.b-accueil, .b-seuil, .b-attente, .b-fin) .b-aile > .b-autocollant {
   position: absolute;
   top: auto;
   right: 0.26rem;
@@ -886,9 +898,13 @@ button.b-etiquette:hover {
   outline: none;
   box-shadow: none;
 }
-.bureau .b-fente input.longue,
-.b-affiche.longue {
+.bureau .b-fente input.longue {
   font-size: 0.29rem;
+}
+.b-affiche.longue {
+  font-size: 0.26rem;
+  letter-spacing: 0.02em;
+  line-height: 1.12;
 }
 .b-fente input::placeholder,
 .b-champ::placeholder {
@@ -1009,6 +1025,7 @@ button.b-etiquette:hover {
   font: 650 max(16px, 0.165rem) / 1.1 'Overpass Variable', sans-serif;
   letter-spacing: 0;
   text-shadow: none;
+  vertical-align: 0.1em;
 }
 
 /* Une nouvelle, sur un bout de papier : raté, trouvé, corrigé. */

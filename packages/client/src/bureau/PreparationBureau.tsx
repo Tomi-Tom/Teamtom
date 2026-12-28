@@ -92,7 +92,7 @@ export function PreparationBureau({ partie: p, camp, partage, agir, bloque = fal
       }
     >
       <section className={`b-accroche ${casier ? 'b-porte' : 'b-mur'} camp-${couleur(camp)}`}>
-        <h1>{typo(partage ? `${j.nom}, à\u00a0toi l’écran` : `${j.nom}, voici ton casier`)}</h1>
+        <h1>{typo(partage ? `${j.nom}, à\u00a0toi\u00a0l’écran` : `${j.nom}, voici ton casier`)}</h1>
         <p>{typo(partage ? `${face.nom} regarde ailleurs. Promis ?` : 'Ce qu’il y a dedans, garde-le pour toi.')}</p>
         {dits.length > 0 && <p className="b-dits">{typo(`Réglages : ${dits.join(', ')}.`)}</p>}
         {ancienne && <p className="b-dits">{typo(`La page de ${face.nom} n’est pas à jour : on joue sans réglages.`)}</p>}

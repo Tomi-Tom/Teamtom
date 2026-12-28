@@ -10,7 +10,7 @@ import { useRevelation } from '../lib/revelation.js';
 import { partager, textePartage, titreFin, typo } from '../lib/textes.js';
 import { PanneauReglages } from './AccueilBureau.js';
 import { ClasseurTeams } from './Classeur.js';
-import { Arcade, Banderole, Consigne, Etiquettes, Fiche, Scene, Score, Son, Tas, Touche, couleur } from './pieces.js';
+import { Arcade, Autocollant, Banderole, Consigne, Etiquettes, Fiche, Scene, Score, Son, Tas, Touche, couleur } from './pieces.js';
 
 export function FinBureau({ partie: p, moi, agir, bloque = false, bandeau, sortie, limite = false }: FinProps) {
   const [reglages, setReglages] = useState<Reglages>({ niveau: p.niveau, options: p.edition < 2 ? OPTIONS_DEFAUT : p.options });
@@ -64,6 +64,7 @@ export function FinBureau({ partie: p, moi, agir, bloque = false, bandeau, sorti
       {([0, 1] as const).map((c) => (
         <section key={c} className={`b-aile ${c === 0 ? 'gauche' : 'droite'} camp-${couleur(c)}`}>
           {cote(c, 'dehors')}
+          {p.joueurs[c].porte.filter((e) => e.verdict === 'dehors').length < 4 && <Autocollant camp={c} />}
         </section>
       ))}
       {([0, 1] as const).map((c) => (

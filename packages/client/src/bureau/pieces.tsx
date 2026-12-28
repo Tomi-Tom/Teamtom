@@ -85,9 +85,14 @@ export function Tas({ className = '', max, cle, children }: { className?: string
         }
         return bas;
       };
-      b.classList.remove('defile');
+      b.classList.remove('defile', 'serre');
       const seul = essayer(true);
-      const range = seul < max * u ? essayer(false) : 0;
+      let range = seul < max * u ? essayer(false) : 0;
+      if (seul === 0 && range === 0) {
+        // Avant de faire défiler, on serre les rangs.
+        b.classList.add('serre');
+        range = essayer(false);
+      }
       const pile = seul > 0 && range < seul + 3 * u;
       b.classList.toggle('en-pile', pile);
       b.style.setProperty('--t', `${(pile ? seul : range) || mini}px`);

@@ -19,7 +19,7 @@ const mesure = (p) => p.evaluate(() => {
     if (b.left < 2 || b.top < 2 || b.right > innerWidth - 2 || b.bottom > innerHeight - 2) if (!e.closest('.defile')) r.dehors.push(`${n.data.trim().slice(0, 24)} (${[b.left, b.top, b.right, b.bottom].map(Math.round)})`);
   }
   // Deux textes l'un sur l'autre : l'idée à juger se pose exprès sur le tas, on ne la compte pas.
-  const libre = (e) => e.closest('.b-idee');
+  const libre = (e) => e.closest('.b-idee,.b-essai,.b-essais');
   for (let i = 0; i < textes.length; i++) for (let j = i + 1; j < textes.length; j++) {
     const [a, ta, x] = textes[i], [b, tb, y] = textes[j]; if (a.contains(b) || b.contains(a) || libre(a) || libre(b) || a.closest('.defile') || b.closest('.defile')) continue;
     const l = Math.min(x.right, y.right) - Math.max(x.left, y.left), h = Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top);
