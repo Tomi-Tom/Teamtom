@@ -8,7 +8,7 @@ import '@fontsource-variable/overpass-mono/wght.css';
 import { App } from './App.js';
 import './styles.css';
 import './univers.css';
-import './pc.css';
+import './tablette.css';
 import './bureau/bureau.css';
 
 const racine = document.getElementById('root');

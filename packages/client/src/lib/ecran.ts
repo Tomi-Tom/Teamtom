@@ -66,7 +66,7 @@ export function useMedia(requete: string): boolean {
 }
 
 /*
- * Quel dessin pour cet écran ? Le téléphone ; la tablette, en `grand` (`pc.css`) ;
+ * Quel dessin pour cet écran ? Le téléphone ; la tablette, en `grand` (`tablette.css`) ;
  * l'ordinateur, en `bureau` (`bureau/bureau.css`). Un store plutôt qu'une media
  * query, à cause du clavier d'une tablette Android : il réduit la page, et la
  * composition ne doit pas changer sous les doigts de celui qui écrit.
@@ -107,7 +107,7 @@ function lireFormat(): Format {
 }
 const useFormat = (): Format => useSyncExternalStore(abonner, lireFormat);
 
-/** Vrai sur ordinateur et tablette. */
+/** Vrai sur ordinateur et tablette : tout sauf le téléphone. */
 export const useGrand = (): boolean => useFormat() !== 'petit';
 /** Vrai sur ordinateur : la scène du casier ouvert. */
 export const useBureau = (): boolean => useFormat() === 'bureau';

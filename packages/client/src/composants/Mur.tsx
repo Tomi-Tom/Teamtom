@@ -5,7 +5,7 @@
  */
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-/** En rem. Le ruban et les papiers en dépendent, dans `pc.css`. */
+/** En rem. Le ruban et les papiers en dépendent, dans `tablette.css`. */
 const MAX = 1.9;
 const MIN = 1;
 const PAS = 0.1;

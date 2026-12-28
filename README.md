@@ -56,8 +56,11 @@ vendor/     copie figée du paquet commun @tombp/arcade
 - **En ligne, côté page** : `packages/client/src/en-ligne/EnLigne.tsx`, `canal.ts`
 - **En ligne, côté serveur** : `packages/server/src/salon.ts`, `protocole.ts` (messages)
 - **Styles** : `packages/client/src/styles.css` (mise en page), `univers.css` et
-  `composants/Decor.tsx` (le couloir, la tôle, les traces de vie), `pc.css` (ordinateur et tablette)
-- **Propre au grand écran** : `ecrans/AccueilGrand.tsx`, `composants/Coffre.tsx` (la fiche en haut du casier),
+  `composants/Decor.tsx` (le couloir, la tôle, les traces de vie), `tablette.css`
+- **L'ordinateur** a son propre dessin, dans `packages/client/src/bureau/` : un fichier par écran, `pieces.tsx`
+  (les morceaux communs), `Decors.tsx` et `bureau.css`. La logique est partagée avec le téléphone, dans `lib/`
+- **Les décors 3D de l'ordinateur** : `decors/` (scripts Blender), rangés en images dans `bureau/decors/`
+- **Propre à la tablette** : `ecrans/AccueilGrand.tsx`, `composants/Coffre.tsx` (la fiche en haut du casier),
   `composants/Mur.tsx` (taille des étiquettes), `lib/raccourcis.ts` (clavier)
 
 ## Comment ça marche
@@ -92,11 +95,21 @@ sons fabriqués par la page, aucun fichier.
 Le geste du jeu : glisser l'étiquette à droite pour « dedans », à gauche pour « dehors ». Des boutons font
 la même chose. Sur téléphone, une porte à la fois ; couché, les deux côte à côte.
 
-## Ordinateur et tablette
+## Trois dessins
 
-À partir de 700 × 501 px, `lib/ecran.ts` pose la classe `grand` sur la page, et tout `pc.css` en dépend : rien
-de ce fichier ne touche au téléphone. Dès 1000 px de large, un casier de chaque côté et l'étiqueteuse au
-milieu ; en dessous (tablette debout), l'étiqueteuse en bas. Les tailles suivent l'écran, jamais sous 16 px.
+`lib/ecran.ts` choisit le dessin et le dit à la page par une classe. Chacun a ses styles, qui ne débordent pas.
+
+- **Téléphone** (aucune classe) : `styles.css`.
+- **Tablette et petite fenêtre** (`grand`, à partir de 700 × 501 px) : `tablette.css`. Dès 1000 px de large, un
+  casier de chaque côté et l'étiqueteuse au milieu ; debout, l'étiqueteuse en bas.
+- **Ordinateur** (`bureau`, une souris et au moins 960 × 600 px) : une scène de 14,4 sur 9 unités, toujours entière,
+  posée sur une image 3D. Le casier en jeu est ouvert au centre : dedans au fond, dehors sur sa porte.
+  1 rem vaut une unité de la 3D, et la page a la même perspective que la caméra : tout tombe juste.
+
+Changer un décor : modifier `decors/`, puis lancer « Décors » dans l'onglet Actions. GitHub calcule les images (environ
+20 min) et les propose en téléchargement ; elles se rangent dans `packages/client/src/bureau/decors/`.
+
+Rien ne s'écrit sous 16 px sur tablette et ordinateur. Dans les deux cas :
 
 - **Le secret.** Sur le même écran, on maintient la porte, ou la touche T. Chacun son écran, ma fiche reste
   ouverte en haut de mon casier, avec un bouton pour la cacher.

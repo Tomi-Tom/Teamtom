@@ -33,7 +33,7 @@ export const Touche = ({ t }: { t: string }) => <kbd aria-hidden="true">{t}</kbd
 
 export function Ruban({ texte, ton = '', className = '' }: { texte: string; ton?: Verdict | 'bleu' | 'jaune' | 'creme' | ''; className?: string }) {
   return (
-    <span className={`b-ruban ${ton} ${className}`} style={lettres(texte)}>
+    <span className={`b-ruban ${ton} ${className} ${[...texte].length > 24 ? 'long' : ''}`} style={lettres(texte)}>
       <span>{texte}</span>
     </span>
   );
@@ -65,16 +65,19 @@ export function Tas({ className = '', max, cle, children }: { className?: string
     if (!b || !d) return;
     const ajuster = () => {
       const u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 100 || 1;
+      // Au fond du casier, plus loin de l'œil, il faut écrire un peu plus gros pour rester à 16 px.
+      const mini = Math.ceil(parseFloat(getComputedStyle(b).getPropertyValue('--mini')) || 16);
+      /** La plus grande taille qui tient, ou 0 si même la plus petite déborde. */
       const essayer = (pile: boolean): number => {
         b.classList.toggle('en-pile', pile);
-        // Au fond du casier, plus loin de l'œil, il faut écrire un peu plus gros pour rester à 16 px.
-        let bas = Math.ceil(parseFloat(getComputedStyle(b).getPropertyValue('--mini')) || 16);
+        let bas = mini;
         let haut = Math.max(bas + 1, Math.round(max * u));
         const tient = (t: number) => {
           b.style.setProperty('--t', `${t}px`);
           return d.offsetHeight <= b.clientHeight;
         };
         if (tient(haut)) return haut;
+        if (!tient(bas)) return 0;
         while (haut - bas > 1) {
           const t = Math.round((bas + haut) / 2);
           if (tient(t)) bas = t;
@@ -85,9 +88,9 @@ export function Tas({ className = '', max, cle, children }: { className?: string
       b.classList.remove('defile');
       const seul = essayer(true);
       const range = seul < max * u ? essayer(false) : 0;
-      const pile = range < seul + 3 * u;
+      const pile = seul > 0 && range < seul + 3 * u;
       b.classList.toggle('en-pile', pile);
-      b.style.setProperty('--t', `${pile ? seul : range}px`);
+      b.style.setProperty('--t', `${(pile ? seul : range) || mini}px`);
       const trop = d.offsetHeight > b.clientHeight;
       b.classList.toggle('defile', trop);
       if (trop) b.scrollTop = b.scrollHeight;

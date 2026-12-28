@@ -169,6 +169,12 @@ html.bureau {
   /* Un nom tient sur une ligne : coupé, il aurait l'air de deux étiquettes. Un très long nom rétrécit donc pour lui seul. */
   font-size: min(var(--t), max(var(--mini, 16px), calc((100cqw - var(--marque, 0rem)) / (var(--n) * 0.68 + 1.4))));
 }
+.b-tas .b-ruban.long {
+  padding-right: 0.4em;
+  padding-left: 0.4em;
+  font-size: min(var(--t), max(var(--mini, 16px), calc((100cqw - var(--marque, 0rem)) / (var(--n) * 0.61 + 0.9))));
+  letter-spacing: 0;
+}
 .b-etiquettes {
   display: flex;
   flex-wrap: wrap;
@@ -1254,7 +1260,7 @@ button.b-etiquette:hover {
 .b-aile ol {
   margin: 0;
   padding-left: 0.28rem;
-  font-size: 0.22rem;
+  font-size: max(16px, 0.22rem);
   font-weight: 600;
   line-height: 1.3;
   text-wrap: balance;
@@ -1420,10 +1426,18 @@ button.b-panneau:hover b {
   font-size: 0.29rem;
 }
 /* La fin : la fiche de chacun dans sa cavité, les étiquettes autour. */
+.b-fin .b-niche {
+  display: flex;
+  flex-direction: column;
+  padding: 0.24rem 0.16rem 0.8rem;
+}
+.b-fin .b-niche > * {
+  position: relative;
+}
 .b-fin .b-niche > .b-fiche {
-  top: 0.24rem;
-  right: 0.16rem;
-  left: 0.16rem;
+  top: auto;
+  left: auto;
+  flex: none;
   width: auto;
 }
 .b-fin .b-niche.revele > .b-fiche {
@@ -1445,16 +1459,13 @@ button.b-panneau:hover b {
   font-size: var(--p);
 }
 .b-fin .b-niche h3 {
-  top: 1.86rem;
-  left: 0.2rem;
+  margin: 0.17rem 0 0.05rem 0.04rem;
   font-size: var(--c);
   font-weight: 800;
 }
 .b-fin .b-niche .b-tas {
-  top: 2.14rem;
-  left: 0.18rem;
-  width: 2.8rem;
-  height: 1.56rem;
+  flex: 1;
+  margin-left: 0.02rem;
 }
 .b-fin .b-aile h3 {
   top: 0.74rem;
@@ -1470,6 +1481,7 @@ button.b-panneau:hover b {
 }
 .b-fin .b-score {
   font-size: 0.26rem;
+  white-space: nowrap;
 }
 .b-fin .b-score .b-nombre {
   font-size: 0.34rem;
@@ -1682,7 +1694,7 @@ button.b-panneau:hover b {
   position: sticky;
   top: 0;
   padding: 0.14rem 0 0.06rem;
-  background: #f7f2e6;
+  background: #f2ebd8;
   color: #a51d16;
 }
 .b-liste li {

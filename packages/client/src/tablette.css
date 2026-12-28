@@ -1,14 +1,15 @@
 /* ======================================================================
-   Ordinateur et tablette. Tout est sous `.grand`, posée par lib/ecran.ts :
-   rien d'ici ne touche au téléphone.
+   La tablette, et les petites fenêtres d'ordinateur. Tout est sous `.grand`,
+   posée par lib/ecran.ts : rien d'ici ne touche au téléphone, ni à
+   l'ordinateur, qui a son propre dessin dans `bureau/`.
    Trois colonnes dès 1000 px : une porte, l'étiqueteuse, l'autre porte. En
    dessous (tablette debout), les portes en haut et l'étiqueteuse en bas.
-   Tout est en rem, et le rem suit l'écran : 16 px à 1280, 30 px à 2560.
+   Tout est en rem, et le rem suit l'écran : 16 px à 1280.
    Donc 1rem est le plancher de lecture : jamais moins, sauf décor.
    ====================================================================== */
 
 html.grand {
-  font-size: max(100%, min(1.25vw, 2.2vh, 30px));
+  font-size: max(100%, min(1.25vw, 2.2vh));
 }
 @media (max-width: 999px) {
   html.grand {
