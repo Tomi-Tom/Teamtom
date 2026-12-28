@@ -1,6 +1,6 @@
 /** Les petites pièces de la scène : ruban, tas d'étiquettes, fiche, score, touches. */
 import { BoutonSon, LienArcade } from '@tombp/arcade';
-import { useLayoutEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useLayoutEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
 
 import { type Camp, type Etiquette as Donnee, type Famille, type Partie, type Verdict } from '@teamtom/engine';
 
@@ -34,7 +34,14 @@ export const Touche = ({ t }: { t: string }) => <kbd aria-hidden="true">{t}</kbd
 export function Ruban({ texte, ton = '', className = '' }: { texte: string; ton?: Verdict | 'bleu' | 'jaune' | 'creme' | ''; className?: string }) {
   return (
     <span className={`b-ruban ${ton} ${className} ${[...texte].length > 24 ? 'long' : ''}`} style={lettres(texte)}>
-      <span>{texte}</span>
+      <span>
+        {texte.split('’').map((t, i) => (
+          <Fragment key={i}>
+            {i > 0 && <i>’</i>}
+            {t}
+          </Fragment>
+        ))}
+      </span>
     </span>
   );
 }

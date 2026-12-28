@@ -141,7 +141,7 @@ export function PreparationBureau({ partie: p, camp, partage, agir, bloque = fal
 
       <section className={`b-autre camp-${couleur(autre(camp))}`} aria-label={`Casier de ${face.nom}`}>
         <h2>{typo(`La team ${de(face.nom)}`)}</h2>
-        <p className="b-indice">{typo(face.pret ? `${face.nom} est prêt : sa team est rangée.` : partage ? 'Ce sera son tour juste après.' : 'Chacun regarde la sienne.')}</p>
+        <p className="b-indice">{typo(face.pret ? 'Déjà vue, déjà rangée.' : partage ? 'Ce sera son tour juste après.' : 'Chacun regarde la sienne.')}</p>
         <Autocollant camp={autre(camp)} />
       </section>
 

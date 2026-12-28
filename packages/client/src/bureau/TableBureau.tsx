@@ -227,7 +227,7 @@ export function TableBureau({ partie: p, moi, agir, erreur = null, bloque = fals
           ) : null
         }
       >
-        <h1 ref={poste.titre} tabIndex={-1}>
+        <h1 ref={poste.titre} tabIndex={-1} className={poste.texte.titre.length + (moi === null ? p.joueurs[poste.acteur].nom.length : 0) > 38 ? 'longue' : ''}>
           {moi === null ? <Interpelle camp={poste.acteur} nom={p.joueurs[poste.acteur].nom} titre={poste.texte.titre} /> : poste.texte.titre}
         </h1>
         {poste.erreurDite ? (
