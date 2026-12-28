@@ -80,6 +80,7 @@ html.bureau {
 .b-etablis img {
   height: 2.95rem;
   margin-top: 2.85rem;
+  filter: brightness(1.16);
 }
 /* Le suivant monte par-dessus celui d'avant, qui ne s'éteint qu'une fois couvert. */
 .b-decors img {
