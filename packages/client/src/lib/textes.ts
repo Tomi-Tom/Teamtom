@@ -1,5 +1,5 @@
 /** Les phrases du jeu qui dépendent de la partie. */
-import { FAMILLES, aQui, autre, essaisRestants, gagnants, texteDe, vainqueur, type Camp, type Famille, type Partie } from '@teamtom/engine';
+import { FAMILLES, aQui, autre, essaisRestants, gagnants, texteDe, vainqueur, type Camp, type Famille, type Options, type Partie } from '@teamtom/engine';
 
 /** Les espaces insécables du français : jamais un « ? » seul en début de ligne. */
 export const typo = (t: string): string => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
@@ -9,6 +9,19 @@ export const de = (nom: string): string =>
   /^[aeiouh]/i.test(nom.normalize('NFD')) ? `d’${nom}` : `de ${nom}`;
 
 export const motIndice = (f: Famille): string => `Indice : ${FAMILLES[f].toLowerCase()}`;
+
+/** Les règles, une phrase à la fois. La deuxième appelle un exemple. */
+export function lesRegles(o: Options): string[] {
+  const l = [
+    'Chacun reçoit une team secrète. Par exemple : les personnages qui portent un chapeau.',
+    'À ton tour, propose un personnage. L’autre dit s’il est dans sa team :',
+    `${o.regle === 1 ? 'Dès le premier tour' : `Dès le ${o.regle}e tour`}, tu peux tenter la règle après la réponse${o.essais ? `, ${o.essais} fois par manche au plus` : ''}. Tes mots suffisent : c’est l’autre qui dit si l’idée y est.`,
+    'Trouvé ? Si tu avais commencé, l’autre joue encore un tour pour égaliser.',
+  ];
+  if (o.indice > 0 && o.donne !== 'libre') l.push(`Au tour ${o.indice}, un indice : la famille de chaque team s’affiche sur sa porte.`);
+  l.push('Une erreur de réponse ? Touche l’étiquette pour la corriger.');
+  return l.map(typo);
+}
 
 export interface Consigne {
   /** Celui qui doit agir. */

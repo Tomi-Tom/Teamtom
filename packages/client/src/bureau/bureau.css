@@ -1,0 +1,1771 @@
+/* ======================================================================
+   L'ordinateur : le casier ouvert. Tout dépend de `.bureau`, posée par
+   lib/ecran.ts : rien d'ici ne touche au téléphone ni à la tablette.
+
+   Une scène de 14,4 rem sur 9, toujours entière à l'écran. 1 rem = 1 unité
+   des décors 3D (`decors/`), vus de 14 rem : ce qu'on pose ici avec
+   `perspective: 14rem` tombe pile sur l'image. Le décor déborde de la scène
+   pour les écrans plus larges ou plus hauts.
+   Rien ne s'écrit sous 16 px, les consignes jamais sous 18.
+   ====================================================================== */
+
+html.bureau {
+  --p: max(16px, 0.2rem);
+  --c: max(18px, 0.22rem);
+  --noir: #1a1e21;
+  --vert: #17834a;
+  --rouge: #c93029;
+  --bleu-vif: #2f7fa3;
+  --jaune-vif: #f3bd2c;
+  --encre: #12232b;
+  --papier: #fbf7ea;
+  /* L'ombre des étiquettes suit la lumière du décor. */
+  --oy: 0.03rem;
+  --of: 0.03rem;
+  --oc: rgb(0 0 0 / 0.45);
+  font-size: min(6.9444vw, 11.1111vh);
+}
+.bureau body {
+  background: #06222a;
+  color: #f3efe2;
+  font-size: var(--p);
+  line-height: 1.3;
+}
+.bureau :is(button, input) {
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.bureau :is(button, input, a):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 7px #12232b;
+}
+.bureau :is(h1, h2, h3) {
+  margin: 0;
+  font-size: inherit;
+  line-height: 1.15;
+}
+.b-salle,
+.b-decors,
+.b-classeur {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.b-scene {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14.4rem;
+  height: 9rem;
+  margin: -4.5rem 0 0 -7.2rem;
+  perspective: 14rem;
+}
+.b-scene > * {
+  position: absolute;
+}
+
+/* ---------- Les décors ---------- */
+.b-decors img,
+.b-classeur-fond {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 21.6rem;
+  height: 11.6rem;
+  margin: -5.8rem 0 0 -10.8rem;
+  user-select: none;
+}
+.b-etablis img {
+  height: 2.95rem;
+  margin-top: 2.85rem;
+}
+/* Le suivant monte par-dessus celui d'avant, qui ne s'éteint qu'une fois couvert. */
+.b-decors img {
+  opacity: 0;
+  transition: opacity 0s 0.4s;
+}
+.b-decors img.ici {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity 0.4s;
+}
+.b-fonds,
+.b-etablis {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+/* ---------- Le ruban gaufré ---------- */
+.b-ruban {
+  --fond: var(--noir);
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.3em 0.62em 0.24em;
+  border-radius: 0.06em;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.06) 9%, transparent 40%, rgb(0 0 0 / 0.05) 84%, rgb(0 0 0 / 0.28)),
+    linear-gradient(104deg, transparent 22%, rgb(255 255 255 / 0.13) 30% 42%, transparent 52%), var(--fond);
+  box-shadow:
+    0.01rem var(--oy) var(--of) var(--oc),
+    0 0 1px rgb(0 0 0 / 0.5);
+  color: #fffdf6;
+  font: 700 1em/1.12 var(--mono);
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-shadow:
+    0 0 0.13em rgb(255 255 255 / 0.55),
+    0 -0.03em 0 rgb(255 255 255 / 0.9),
+    0.02em 0.06em 0.02em rgb(0 0 0 / 0.55),
+    0.04em 0.11em 0.12em rgb(0 0 0 / 0.35);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.b-ruban > span {
+  position: relative;
+}
+.b-ruban.dedans {
+  --fond: var(--vert);
+}
+.b-ruban.dehors {
+  --fond: var(--rouge);
+}
+/* Dehors se lit aussi sans la couleur : la bande est barrée, sous les lettres. */
+.b-ruban.dehors::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top right, transparent calc(50% - 0.075em), rgb(60 0 0 / 0.75) calc(50% - 0.05em) calc(50% + 0.05em), transparent calc(50% + 0.075em));
+}
+.b-ruban.bleu {
+  --fond: var(--bleu-vif);
+}
+.b-ruban.jaune,
+.b-ruban.creme {
+  --fond: var(--jaune-vif);
+  color: #17242a;
+  text-shadow: 0 0.04em 0 rgb(255 255 255 / 0.55);
+}
+.b-ruban.creme {
+  --fond: #f1e8d3;
+}
+
+/* ---------- Les tas d'étiquettes ---------- */
+.b-tas {
+  position: relative;
+  min-height: 0;
+  container-type: inline-size;
+}
+.b-tas.defile {
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+.b-tas .b-ruban {
+  /* Un nom tient sur une ligne : coupé, il aurait l'air de deux étiquettes. Un très long nom rétrécit donc pour lui seul. */
+  font-size: min(var(--t), max(16px, calc(100cqw / (var(--n) * 0.68 + 1.4))));
+}
+.b-etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: calc(var(--t) * 0.4) calc(var(--t) * 0.5);
+}
+.b-tas.en-pile .b-etiquettes {
+  flex-direction: column;
+}
+.b-etiquettes li {
+  max-width: 100%;
+}
+.b-etiquette {
+  display: flex;
+  align-items: center;
+  gap: 0.08rem;
+  max-width: 100%;
+  padding: 0;
+}
+button.b-etiquette {
+  transition: transform 0.12s;
+}
+button.b-etiquette:hover {
+  transform: translateY(-0.02rem) scale(1.03);
+}
+.b-etiquette .corrigee {
+  font-size: var(--p);
+  font-weight: 650;
+}
+.b-etiquette.neuve {
+  animation: b-coller 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes b-coller {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(1.7);
+  }
+}
+.b-vide {
+  max-width: 24ch;
+  font-size: var(--c);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.b-essais {
+  display: grid;
+  justify-items: start;
+  gap: 0.08rem;
+  margin-top: 0.14rem;
+}
+.b-essais li,
+.b-essai {
+  max-width: 100%;
+  padding: 0.07rem 0.14rem 0.04rem;
+  background: var(--papier);
+  box-shadow: 0.01rem var(--oy) var(--of) var(--oc);
+  color: var(--encre);
+  font-size: var(--p);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.b-essais s,
+.b-essai s {
+  text-decoration: line-through 2px #b3241d;
+}
+.b-essais b,
+.b-essai b {
+  color: #b3241d;
+  font-weight: 800;
+}
+
+/* ---------- La barre du haut ---------- */
+.b-barre {
+  z-index: 3;
+  top: 0.1rem;
+  right: 0.4rem;
+  left: 0.4rem;
+  display: flex;
+  height: 0.42rem;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: var(--p);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.b-table .b-barre {
+  left: 4.84rem;
+}
+.b-tour b {
+  font-weight: 800;
+}
+.b-tour span {
+  color: #b9d0d6;
+}
+.b-liens {
+  display: flex;
+  align-items: center;
+  gap: 0.12rem;
+  margin-left: auto;
+}
+.b-barre .b-liens button {
+  padding: 0.09rem 0.1rem 0.05rem;
+  border-radius: 0.04rem;
+  font-size: var(--p);
+  font-weight: 600;
+  text-decoration: none;
+}
+.b-barre .b-liens button:hover,
+.b-arcade:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.b-barre .b-arcade {
+  gap: 0.08rem;
+  min-height: 0;
+  padding: 0.09rem 0.1rem 0.05rem;
+  border: 0;
+  font: 600 var(--p) / 1.3 'Overpass Variable', sans-serif;
+  letter-spacing: 0;
+}
+.b-arcade .arcade-lien-losange {
+  width: 0.1rem;
+  height: 0.1rem;
+}
+.b-son .arcade-son-bouton {
+  width: 0.4rem;
+  height: 0.36rem;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+}
+.b-son .arcade-son-eq {
+  height: 0.17rem;
+}
+.b-score {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.26rem;
+}
+.b-score > span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.09rem;
+}
+.b-score em {
+  max-width: 1.5rem;
+  overflow: hidden;
+  font-style: normal;
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+.b-jetons {
+  display: flex;
+  gap: 0.05rem;
+}
+.b-jetons i {
+  width: 0.24rem;
+  height: 0.13rem;
+  border: 2px solid rgb(243 239 226 / 0.75);
+  border-radius: 0.03rem;
+}
+.b-jetons .gagne {
+  border-color: #fff;
+}
+.camp-bleu .b-jetons .gagne {
+  background: #2f9fd6;
+}
+.camp-jaune .b-jetons .gagne {
+  background: #ffcb35;
+}
+.b-nombre {
+  min-width: 1.5em;
+  padding: 0.05em 0.35em 0;
+  border-radius: 0.04rem;
+  color: #0d2029;
+  font-weight: 800;
+  text-align: center;
+}
+.camp-bleu .b-nombre {
+  background: #8cc9e2;
+}
+.camp-jaune .b-nombre {
+  background: #ffcb35;
+}
+
+/* ---------- Le casier en jeu ---------- */
+.b-porte {
+  --oy: 0.05rem;
+  top: 0.62rem;
+  left: 0.1rem;
+  width: 4.6rem;
+  height: 5.88rem;
+  color: #0d2029;
+  transform: rotateY(46deg) translateZ(0.07rem);
+  transform-origin: 100% 3.88rem;
+}
+.b-porte > *,
+.b-cavite > *,
+.b-niche > *,
+.b-aile > * {
+  position: absolute;
+}
+.b-porte.camp-jaune,
+.b-aile.camp-jaune,
+.b-autre.camp-jaune {
+  color: #2b2003;
+}
+.b-porte h3,
+.b-cavite h3 {
+  font-size: 0.27rem;
+  font-weight: 800;
+}
+.b-porte h3 {
+  top: 0.88rem;
+  left: 0.4rem;
+}
+.b-porte .b-tas {
+  top: 1.3rem;
+  left: 0.38rem;
+  width: 3.92rem;
+  height: 4.2rem;
+}
+.b-autocollant {
+  top: 4.5rem;
+  left: 3.2rem;
+  width: 0.98rem;
+  opacity: 0.92;
+}
+.b-cavite {
+  --oy: 0.07rem;
+  --of: 0.08rem;
+  --oc: rgb(50 20 0 / 0.55);
+  top: 0.62rem;
+  left: 4.7rem;
+  width: 4.6rem;
+  height: 5.88rem;
+  color: #3a1c04;
+  transform: translateZ(-1.96rem);
+}
+.b-cavite h3 {
+  top: 1.84rem;
+  left: 0.26rem;
+}
+.b-cavite .b-tas {
+  top: 2.2rem;
+  left: 0.24rem;
+  width: 4.16rem;
+  height: 2.74rem;
+}
+.b-porte,
+.b-cavite,
+.b-papiers,
+.b-autre {
+  animation: b-arriver 0.4s both;
+}
+@keyframes b-arriver {
+  from {
+    opacity: 0;
+  }
+}
+
+/* La règle secrète, scotchée devant. */
+.b-papiers {
+  top: 0.76rem;
+  left: 4.98rem;
+  width: 4.04rem;
+  color: #3a1c04;
+}
+.b-fiche {
+  position: relative;
+  background: linear-gradient(170deg, #fffdf4, #f3e8cd);
+  box-shadow:
+    0 0.14rem 0.18rem rgb(40 15 0 / 0.5),
+    0 1px 2px rgb(0 0 0 / 0.4);
+  color: var(--encre);
+  rotate: -1deg;
+}
+.b-fiche::before,
+.b-fiche::after,
+.b-mot::before,
+.b-mot::after {
+  content: '';
+  position: absolute;
+  top: -0.13rem;
+  left: -0.26rem;
+  width: 0.74rem;
+  height: 0.27rem;
+  background: rgb(247 233 190 / 0.78);
+  box-shadow: 0 1px 2px rgb(60 25 0 / 0.35);
+  rotate: -38deg;
+}
+.b-fiche::after,
+.b-mot::after {
+  right: -0.26rem;
+  left: auto;
+  rotate: 38deg;
+}
+.b-fiche h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem;
+  padding: 0.08rem 0.18rem 0.04rem;
+  background: linear-gradient(#cf372f, #b92a23);
+  color: #fff;
+  font-size: 0.23rem;
+  font-weight: 800;
+}
+.b-fiche h2 span {
+  padding-right: 0.12rem;
+  font-size: var(--p);
+  font-weight: 600;
+}
+.b-fiche p {
+  min-height: 1.02rem;
+  padding: 0.13rem 0.18rem 0.1rem;
+  font-size: 0.32rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+.b-fiche strong {
+  font-weight: 850;
+}
+.b-fiche.longue p {
+  font-size: 0.27rem;
+}
+.b-fiche.tres-longue p {
+  font-size: max(16px, 0.235rem);
+}
+.b-barres {
+  display: flex;
+  gap: 0.12rem;
+  margin-top: 0.08rem;
+}
+.b-barres i,
+.b-barre-dite {
+  height: 0.27rem;
+  border-radius: 0.03rem 0.06rem 0.02rem 0.05rem;
+  background: #15191c;
+  rotate: -0.6deg;
+}
+.b-barres i:nth-child(1) {
+  width: 0.96rem;
+}
+.b-barres i:nth-child(2) {
+  width: 0.52rem;
+}
+.b-barres i:nth-child(3) {
+  width: 1.7rem;
+}
+.b-barre-dite {
+  display: flex;
+  height: 0.38rem;
+  align-items: center;
+  gap: 0.1rem;
+  margin-top: 0.04rem;
+  padding: 0.03rem 0.14rem 0;
+  color: #fff;
+  font-size: var(--c);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.b-prise,
+.b-prise-porte {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.b-prise:hover ~ *,
+.b-fiche:has(.b-prise:hover) .b-barre-dite {
+  background: #2f7fa3;
+}
+.b-cacher {
+  position: relative;
+  margin: 0.06rem 0 0 0.12rem;
+  padding: 0.07rem 0.14rem 0.03rem;
+  border-radius: 0.03rem;
+  background: #15191c;
+  color: #fff;
+  font-size: var(--p);
+  font-weight: 650;
+}
+.b-papiers > .b-cacher {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+.b-cacher:hover {
+  background: #2f5a6b;
+}
+.b-papiers .b-essai {
+  position: absolute;
+  top: calc(100% + 0.04rem);
+  right: 0.22rem;
+  rotate: 1.6deg;
+  white-space: nowrap;
+}
+.b-reste {
+  position: absolute;
+  top: calc(100% + 0.42rem);
+  right: 0.24rem;
+  font-size: var(--p);
+  font-weight: 700;
+}
+/* L'idée de l'autre, à comparer à la vraie fiche juste au-dessus. */
+.b-idee {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0.2rem 0.22rem 0.16rem;
+  background: linear-gradient(175deg, #fff, #ece6d6);
+  box-shadow: 0 0.14rem 0.2rem rgb(40 15 0 / 0.6);
+  color: var(--encre);
+  font-size: 0.34rem;
+  font-weight: 800;
+  line-height: 1.16;
+  rotate: 1.2deg;
+  overflow-wrap: anywhere;
+}
+.b-idee.longue {
+  font-size: 0.27rem;
+}
+.b-idee small {
+  display: block;
+  margin-bottom: 0.04rem;
+  color: #b3241d;
+  font-size: var(--c);
+  font-weight: 700;
+}
+
+/* ---------- Le casier fermé de l'autre ---------- */
+.b-autre {
+  top: 1.36rem;
+  left: 10.24rem;
+  display: flex;
+  width: 3.72rem;
+  height: 5rem;
+  flex-direction: column;
+  color: #0d2029;
+}
+.b-autre h2 {
+  font-size: 0.26rem;
+  font-weight: 800;
+}
+.b-indice {
+  margin-top: 0.04rem;
+  font-weight: 600;
+}
+.b-autre .b-tas {
+  flex: 1;
+  margin-top: 0.14rem;
+}
+.b-autre .b-ruban {
+  filter: brightness(0.94);
+}
+.b-groupe + .b-groupe {
+  margin-top: 0.16rem;
+}
+.b-groupe h3 {
+  margin-bottom: 0.07rem;
+  font-size: var(--p);
+  font-weight: 750;
+}
+.b-ma-fiche {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.1rem;
+  margin-top: 0.08rem;
+}
+.b-ma-fiche p {
+  flex: 1;
+  padding: 0.07rem 0.12rem 0.04rem;
+  background: var(--papier);
+  border-top: 0.06rem solid var(--rouge);
+  box-shadow: 0 0.03rem 0.04rem rgb(0 0 0 / 0.35);
+  font-size: var(--c);
+  font-weight: 750;
+  line-height: 1.18;
+}
+.b-ma-fiche .b-cacher {
+  flex: none;
+  margin: 0;
+}
+
+/* ---------- Ce qu'il faut faire ---------- */
+.b-consigne {
+  right: 0.8rem;
+  bottom: 1.62rem;
+  left: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08rem;
+  text-shadow: 0 0.02rem 0.06rem rgb(0 0 0 / 0.6);
+}
+.b-ligne {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+}
+.b-dit {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 0.2rem;
+}
+.b-dit :is(h1, .b-h1) {
+  font-size: 0.38rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.b-dit p.b-h1 {
+  font-size: 0.3rem;
+}
+.b-dit h1:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.b-dit em {
+  font-style: normal;
+}
+.b-dit em.camp-bleu {
+  color: #92d2ec;
+}
+.b-dit em.camp-jaune {
+  color: #ffcf45;
+}
+.b-dit p:not(.b-h1) {
+  color: #d5e4e8;
+  font-size: var(--c);
+  font-weight: 550;
+}
+.b-dit p.b-avis {
+  color: #ffd766;
+  font-weight: 700;
+}
+.b-dit p.urgent,
+.b-dit p.b-refus,
+.b-aile .b-refus {
+  padding: 0.05rem 0.16rem 0.01rem;
+  background: var(--papier);
+  box-shadow: 0 0.03rem 0.06rem rgb(0 0 0 / 0.5);
+  color: #a51d16;
+  font-weight: 800;
+  text-shadow: none;
+}
+.b-gestes {
+  display: flex;
+  flex: none;
+  gap: 0.12rem;
+}
+.b-plaque,
+.b-plein {
+  padding: 0.12rem 0.2rem 0.08rem;
+  border-radius: 0.05rem;
+  background: linear-gradient(#2b4f5c, #1a3641);
+  box-shadow:
+    0 0.03rem 0 #0a171d,
+    0 0.06rem 0.08rem rgb(0 0 0 / 0.4);
+  color: #f8f4e6;
+  font-size: var(--p);
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow: none;
+  white-space: nowrap;
+}
+.bureau .b-plaque,
+.bureau .b-plein {
+  background: linear-gradient(#2b4f5c, #1a3641);
+  color: #f8f4e6;
+}
+.b-plaque:hover:not(:disabled),
+.b-plein:hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+.b-plaque:active:not(:disabled),
+.b-plein:active:not(:disabled) {
+  transform: translateY(0.02rem);
+}
+.b-plaque:disabled,
+.b-plein:disabled {
+  opacity: 0.5;
+}
+.b-reprise b {
+  margin-right: 0.08rem;
+  color: #ffcf45;
+}
+.b-bandeau {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.08rem 0.24rem 0.04rem;
+  background: #ffcb35;
+  box-shadow: 0 0.04rem 0.08rem rgb(0 0 0 / 0.5);
+  color: #2b2003;
+  font-size: var(--c);
+  font-weight: 750;
+  text-shadow: none;
+}
+.b-bandeau .bandeau {
+  display: contents;
+}
+.b-bandeau button {
+  padding: 0.05rem 0.14rem 0.02rem;
+  border-radius: 0.04rem;
+  background: #2b2003;
+  color: #fff;
+  font-size: var(--p);
+}
+
+/* ---------- L'étiqueteuse ---------- */
+.b-saisie,
+.b-rail,
+.b-depart {
+  inset: 0;
+  pointer-events: none;
+  perspective: 14rem;
+}
+.b-saisie > *,
+.b-rail > *,
+.b-depart > * {
+  position: absolute;
+  pointer-events: auto;
+}
+.b-fente {
+  top: 7.96rem;
+  left: 2.7rem;
+  display: flex;
+  width: 6.28rem;
+  height: 0.72rem;
+  align-items: center;
+  padding: 0.05rem 0.24rem 0;
+  border-radius: 0.03rem;
+  background: linear-gradient(rgb(255 255 255 / 0.2), transparent 14% 80%, rgb(0 0 0 / 0.4)), var(--noir);
+  color: #fffdf6;
+  font: 700 0.44rem/1 var(--mono);
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 0 0.13em rgb(255 255 255 / 0.5),
+    0 0.06em 0.04em rgb(0 0 0 / 0.6);
+  text-transform: uppercase;
+}
+.b-saisie .b-fente:focus-within {
+  box-shadow: inset 0 0 0 0.025rem #ffcb35;
+}
+.bureau .b-fente input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  caret-color: #ffcb35;
+  font: inherit;
+  letter-spacing: inherit;
+  text-shadow: inherit;
+  text-transform: inherit;
+}
+.bureau .b-fente input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.bureau .b-fente input.longue,
+.b-affiche.longue {
+  font-size: 0.29rem;
+}
+.b-fente input::placeholder,
+.b-champ::placeholder {
+  color: #98a5aa;
+  opacity: 1;
+  text-shadow: none;
+}
+.b-saisie.attend input {
+  font-size: 0.32rem;
+}
+.b-qui {
+  margin-right: 0.18rem;
+  color: #ffcb35;
+  text-shadow: none;
+}
+.b-affiche {
+  color: #cfd8d9;
+}
+.b-touche {
+  top: 7.94rem;
+  left: 9.26rem;
+  display: flex;
+  width: 2.06rem;
+  height: 0.68rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08rem;
+  padding: 0.05rem 0.06rem 0;
+  border-radius: 0.09rem;
+  color: #2b2003;
+  font-size: 0.25rem;
+  font-weight: 800;
+  line-height: 1.05;
+  transition: background 0.12s;
+}
+.bureau .b-touche {
+  color: #2b2003;
+}
+.bureau .b-touche:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.2);
+}
+.bureau .b-touche:active:not(:disabled) {
+  background: rgb(0 0 0 / 0.18);
+  transform: translateY(0.015rem);
+}
+.bureau .b-touche:disabled {
+  background: rgb(30 24 10 / 0.62);
+  color: #e6dcc2;
+}
+.bureau .b-touche:is(.rouge, .vert) {
+  color: #fff;
+}
+.b-touche.rouge {
+  left: 2.68rem;
+  width: 1.96rem;
+}
+.b-touche.vert {
+  left: 9.36rem;
+  width: 1.96rem;
+}
+.b-rail .b-affiche {
+  left: 4.92rem;
+  width: 4.16rem;
+  justify-content: center;
+  background: none;
+  font-size: 0.34rem;
+}
+.b-a-juger {
+  top: 7.96rem;
+  left: 4.92rem;
+  z-index: 2;
+  display: flex;
+  width: 4.16rem;
+  height: 0.72rem;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  container-type: inline-size;
+  touch-action: none;
+  user-select: none;
+  transform: translateX(var(--dx, 0));
+  transition: transform 0.22s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.b-a-juger .b-ruban {
+  font-size: min(0.44rem, max(16px, calc(100cqw / (var(--n) * 0.68 + 1.4))));
+  animation: b-sortir 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes b-sortir {
+  from {
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+}
+.b-rail[data-tenue] .b-a-juger {
+  cursor: grabbing;
+  transition: none;
+}
+.b-rail[data-sens='dedans'] .b-ruban,
+.b-rail[data-sens='dehors'] .b-ruban {
+  color: #fffdf6;
+  text-shadow: 0 0.05em 0.03em rgb(0 0 0 / 0.5);
+}
+.b-rail[data-sens='dedans'] .b-ruban {
+  --fond: var(--vert);
+}
+.b-rail[data-sens='dehors'] .b-ruban {
+  --fond: var(--rouge);
+}
+.bureau .b-rail[data-pris='oui'][data-sens='dedans'] .vert,
+.bureau .b-rail[data-pris='oui'][data-sens='dehors'] .rouge {
+  background: rgb(255 255 255 / 0.3);
+}
+.bureau kbd {
+  display: inline-block;
+  padding: 0.24em 0.5em 0.1em;
+  border: 1.5px solid;
+  border-radius: 0.3em;
+  font: 650 max(16px, 0.165rem) / 1.1 'Overpass Variable', sans-serif;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+/* Une nouvelle, sur un bout de papier : raté, trouvé, corrigé. */
+.b-annonce {
+  z-index: 4;
+  top: 5.72rem;
+  left: 7rem;
+  max-width: 8rem;
+  padding: 0.14rem 0.3rem 0.09rem;
+  border-left: 0.12rem solid var(--rouge);
+  background: var(--papier);
+  box-shadow: 0 0.1rem 0.2rem rgb(0 0 0 / 0.55);
+  color: var(--encre);
+  font-size: 0.28rem;
+  font-weight: 800;
+  translate: -50% 0;
+  animation: b-coller 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.b-annonce.dedans {
+  border-color: var(--vert);
+}
+.b-annonce.vide {
+  visibility: hidden;
+}
+
+/* ---------- Avant la manche ---------- */
+.b-accroche h1 {
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.04;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.b-accroche p {
+  margin-top: 0.16rem;
+  font-size: 0.26rem;
+  font-weight: 600;
+}
+.b-accroche .b-dits,
+.b-aile .b-dits {
+  font-size: var(--p);
+}
+.b-accroche.b-mur {
+  top: 1.9rem;
+  left: 0.5rem;
+  width: 3.9rem;
+  text-shadow: 0 0.02rem 0.08rem rgb(0 0 0 / 0.7);
+}
+.b-accroche.b-porte {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 0.4rem 0;
+}
+.b-accroche.b-porte > :not(.b-autocollant) {
+  position: static;
+}
+.b-devant {
+  top: 0.62rem;
+  left: 4.7rem;
+  width: 4.6rem;
+  height: 5.88rem;
+  padding-top: 1.5rem;
+  color: #0d2029;
+  text-align: center;
+}
+.b-devant.camp-jaune {
+  color: #2b2003;
+}
+.b-plaque-nom {
+  display: inline-block;
+  max-width: 3.9rem;
+  padding: 0.12rem 0.34rem 0.06rem;
+  border: 0.03rem solid #7e8a8e;
+  border-radius: 0.04rem;
+  background: linear-gradient(#fffdf4, #ebe1c8);
+  box-shadow: 0 0.04rem 0.06rem rgb(0 0 0 / 0.4);
+  color: var(--encre);
+  font-size: 0.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.b-devant p {
+  margin-top: 0.9rem;
+  font-size: 0.32rem;
+  font-weight: 800;
+}
+.b-prise-porte {
+  inset: auto;
+  top: 0.62rem;
+  left: 4.7rem;
+  width: 4.6rem;
+  height: 5.88rem;
+  cursor: pointer;
+}
+.b-preparation:has(.b-prise-porte:hover) .b-devant p {
+  text-decoration: underline 0.03rem;
+  text-underline-offset: 0.08rem;
+}
+.b-grande {
+  top: 1.3rem;
+  animation: none;
+}
+.b-grande .b-fiche p {
+  min-height: 2.1rem;
+  padding: 0.24rem 0.26rem 0.2rem;
+  font-size: 0.4rem;
+}
+.b-grande .b-fiche strong {
+  display: block;
+  margin-top: 0.04rem;
+  font-size: 0.5rem;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.b-grande .b-fiche.longue strong {
+  font-size: 0.4rem;
+}
+.b-conseil {
+  margin-top: 0.3rem;
+  font-size: var(--c);
+  font-weight: 650;
+}
+.b-cartes {
+  top: 0.92rem;
+  left: 4.9rem;
+  display: flex;
+  width: 4.2rem;
+  height: 4.6rem;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bureau .b-carte {
+  position: relative;
+  padding: 0.12rem 0.6rem 0.12rem 0.2rem;
+  border-top: 0.13rem solid var(--rouge);
+  background: linear-gradient(170deg, #fffdf4, #f3e8cd);
+  box-shadow: 0 0.1rem 0.14rem rgb(40 15 0 / 0.5);
+  color: var(--encre);
+  text-align: left;
+  rotate: -1deg;
+  transition: scale 0.15s;
+}
+.b-carte:nth-child(2) {
+  rotate: 0.6deg;
+}
+.b-carte:nth-child(3) {
+  rotate: -0.6deg;
+}
+.b-carte small {
+  display: block;
+  font-size: var(--p);
+  font-weight: 600;
+}
+.b-carte strong {
+  display: block;
+  min-height: 2.1em;
+  font-size: 0.29rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.b-carte kbd {
+  position: absolute;
+  top: 0.12rem;
+  right: 0.14rem;
+}
+.b-carte:hover {
+  scale: 1.03;
+}
+.b-carte[aria-pressed='true'] {
+  z-index: 1;
+  outline: 0.05rem solid #ffcb35;
+  scale: 1.07;
+}
+
+/* ---------- L'accueil, le salon, la fin ---------- */
+.b-banderole {
+  top: 0.58rem;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  height: 1.3rem;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0.09rem 0.08rem rgb(0 0 0 / 0.5));
+  font-size: min(0.96rem, calc(11.6rem / (var(--n) * 0.66)));
+}
+.bureau h1.b-banderole {
+  font-size: min(0.96rem, calc(11.6rem / (var(--n) * 0.66)));
+}
+.b-banderole .b-ruban {
+  padding: 0.18em 0.34em 0.06em;
+  box-shadow: none;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  rotate: -1.2deg;
+  clip-path: polygon(calc(100% - 0.07em) 0%, 100% 5.6%, calc(100% - 0.07em) 11.1%, 100% 16.7%, calc(100% - 0.07em) 22.2%, 100% 27.8%, calc(100% - 0.07em) 33.3%, 100% 38.9%, calc(100% - 0.07em) 44.4%, 100% 50%, calc(100% - 0.07em) 55.6%, 100% 61.1%, calc(100% - 0.07em) 66.7%, 100% 72.2%, calc(100% - 0.07em) 77.8%, 100% 83.3%, calc(100% - 0.07em) 88.9%, 100% 94.4%, calc(100% - 0.07em) 100%, 0.07em 100%, 0% 94.4%, 0.07em 88.9%, 0% 83.3%, 0.07em 77.8%, 0% 72.2%, 0.07em 66.7%, 0% 61.1%, 0.07em 55.6%, 0% 50%, 0.07em 44.4%, 0% 38.9%, 0.07em 33.3%, 0% 27.8%, 0.07em 22.2%, 0% 16.7%, 0.07em 11.1%, 0% 5.6%, 0.07em 0%);
+}
+.b-banderole .b-ruban + .b-ruban {
+  margin-left: -0.06rem;
+  rotate: 1.4deg;
+  translate: 0 0.08rem;
+}
+.b-aile {
+  top: 1.9rem;
+  width: 3.14rem;
+  height: 4.5rem;
+  color: #0d2029;
+}
+.b-aile.gauche {
+  left: 0.78rem;
+  transform: rotateY(38deg) translateZ(0.07rem);
+  transform-origin: 100% 2.6rem;
+}
+.b-aile.droite {
+  left: 10.48rem;
+  transform: rotateY(-38deg) translateZ(0.07rem);
+  transform-origin: 0 2.6rem;
+}
+.b-accueil .b-aile,
+.b-seuil .b-aile,
+.b-attente .b-aile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.12rem;
+  padding: 0.76rem 0.32rem 0.2rem;
+}
+:is(.b-accueil, .b-seuil, .b-attente) .b-aile > * {
+  position: static;
+}
+.b-aile h2 {
+  margin-bottom: 0.04rem;
+  font-size: 0.27rem;
+  font-weight: 800;
+}
+.b-aile p {
+  font-size: var(--c);
+  font-weight: 600;
+}
+.b-aile ol {
+  margin: 0;
+  padding-left: 0.28rem;
+  font-size: 0.22rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.b-aile li {
+  margin-bottom: 0.14rem;
+  padding-left: 0.04rem;
+}
+.b-etiquette-champ {
+  display: block;
+  min-width: 0;
+  text-align: left;
+}
+.b-etiquette-champ span {
+  display: block;
+  margin-bottom: 0.04rem;
+  font-size: var(--p);
+  font-weight: 700;
+}
+.bureau .b-champ {
+  width: 100%;
+  height: 0.48rem;
+  padding: 0.04rem 0.14rem 0;
+  border-radius: 0.03rem;
+  background: linear-gradient(rgb(255 255 255 / 0.22), transparent 14% 80%, rgb(0 0 0 / 0.4)), var(--noir);
+  box-shadow: 0 0.04rem 0.06rem rgb(0 0 0 / 0.45);
+  caret-color: #ffcb35;
+  color: #fffdf6;
+  font: 700 0.27rem/1 var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.bureau .b-champ:focus-visible {
+  outline: 0.03rem solid #ffcb35;
+  outline-offset: 0;
+  box-shadow: 0 0 0 0.06rem #12232b;
+}
+.b-plein {
+  width: 100%;
+}
+.b-code {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.1rem;
+}
+.b-code .b-etiquette-champ {
+  flex: 1;
+}
+.b-code .b-etiquette-champ span {
+  white-space: nowrap;
+}
+.b-code .b-plein {
+  width: auto;
+  padding-right: 0.14rem;
+  padding-left: 0.14rem;
+}
+.b-niche {
+  --oy: 0.07rem;
+  --of: 0.08rem;
+  --oc: rgb(50 20 0 / 0.55);
+  top: 1.9rem;
+  width: 3.14rem;
+  height: 4.5rem;
+  color: #3a1c04;
+  transform: translateZ(-1.5rem);
+}
+.b-niche.gauche {
+  left: 3.92rem;
+}
+.b-niche.droite {
+  left: 7.34rem;
+}
+.b-fiche.mystere {
+  text-align: center;
+}
+.b-fiche.mystere::before,
+.b-fiche.mystere::after {
+  display: none;
+}
+.b-fiche.mystere h2 {
+  justify-content: center;
+}
+.b-fiche.mystere strong {
+  display: block;
+  font-size: 0.84rem;
+  line-height: 1.22;
+}
+.b-niche > .b-fiche.mystere {
+  top: 0.46rem;
+  left: 0.62rem;
+  width: 1.9rem;
+}
+.b-niche.droite > .b-fiche {
+  rotate: 1.5deg;
+}
+.b-niche .b-etiquette-champ {
+  top: 2.2rem;
+  right: 0.2rem;
+  left: 0.2rem;
+}
+.bureau .b-niche .b-champ {
+  height: 0.64rem;
+  font-size: 0.34rem;
+}
+.b-niche .b-etiquette-champ span {
+  font-size: var(--c);
+}
+.b-occupant {
+  top: 2.4rem;
+  right: 0.1rem;
+  left: 0.1rem;
+  font-size: 0.3rem;
+  text-align: center;
+}
+.b-libre p {
+  top: 1.2rem;
+  right: 0.4rem;
+  left: 0.4rem;
+  padding: 0.7rem 0;
+  border: 0.03rem dashed rgb(58 28 4 / 0.6);
+  border-radius: 0.06rem;
+  font-size: 0.27rem;
+  font-weight: 800;
+  text-align: center;
+}
+.b-le-code {
+  letter-spacing: 0.1em;
+}
+.b-panneau {
+  top: 7.86rem;
+  left: 3.68rem;
+  display: flex;
+  width: 2.88rem;
+  height: 0.76rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0.05rem 0.14rem 0;
+  color: #f3efe2;
+  line-height: 1.16;
+  text-align: left;
+}
+.b-panneau b {
+  font-size: var(--c);
+  font-weight: 800;
+}
+button.b-panneau:hover b {
+  text-decoration: underline 0.02rem;
+}
+.b-panneau span {
+  font-size: var(--p);
+  font-weight: 550;
+  white-space: nowrap;
+}
+:is(.b-accueil, .b-seuil, .b-attente, .b-fin) .b-touche {
+  top: 7.84rem;
+  left: 6.88rem;
+  width: 3.84rem;
+  height: 0.78rem;
+  font-size: 0.29rem;
+}
+/* La fin : la fiche de chacun dans sa cavité, les étiquettes autour. */
+.b-fin .b-niche > .b-fiche {
+  top: 0.24rem;
+  right: 0.16rem;
+  left: 0.16rem;
+  width: auto;
+}
+.b-fin .b-niche.revele > .b-fiche {
+  animation: b-retourner 0.5s both;
+}
+@keyframes b-retourner {
+  from {
+    transform: perspective(8rem) rotateY(90deg);
+  }
+}
+.b-fin .b-fiche p {
+  min-height: 0.98rem;
+  font-size: 0.26rem;
+}
+.b-fin .b-fiche.longue p {
+  font-size: 0.23rem;
+}
+.b-fin .b-fiche.tres-longue p {
+  font-size: var(--p);
+}
+.b-fin .b-niche h3 {
+  top: 1.86rem;
+  left: 0.2rem;
+  font-size: var(--c);
+  font-weight: 800;
+}
+.b-fin .b-niche .b-tas {
+  top: 2.14rem;
+  left: 0.18rem;
+  width: 2.8rem;
+  height: 1.56rem;
+}
+.b-fin .b-aile h3 {
+  top: 0.74rem;
+  left: 0.3rem;
+  font-size: 0.25rem;
+  font-weight: 800;
+}
+.b-fin .b-aile .b-tas {
+  top: 1.1rem;
+  left: 0.3rem;
+  width: 2.56rem;
+  height: 3.2rem;
+}
+.b-fin .b-score {
+  font-size: 0.26rem;
+}
+.b-fin .b-score .b-nombre {
+  font-size: 0.34rem;
+}
+
+/* ---------- Un mot scotché ---------- */
+.b-voile {
+  z-index: 10;
+  inset: -3rem -8rem;
+  display: grid;
+  place-items: center;
+  background: rgb(3 14 18 / 0.66);
+  animation: b-arriver 0.18s both;
+}
+.b-mot {
+  position: relative;
+  width: 5.4rem;
+  padding: 0.36rem 0.5rem 0.44rem;
+  background: linear-gradient(170deg, #fffdf4, #f3e8cd);
+  box-shadow: 0 0.2rem 0.4rem rgb(0 0 0 / 0.6);
+  color: var(--encre);
+  font-size: var(--c);
+  font-weight: 550;
+  text-align: center;
+  rotate: -0.6deg;
+}
+.b-mot:focus-visible {
+  outline: none;
+}
+.b-mot h2 {
+  margin-bottom: 0.18rem;
+  font-size: 0.4rem;
+  font-weight: 850;
+}
+.b-montre {
+  margin-bottom: 0.16rem;
+  font-size: 0.34rem;
+}
+.b-boutons {
+  display: flex;
+  justify-content: center;
+  gap: 0.14rem;
+  margin-top: 0.24rem;
+}
+.b-boutons.colonne {
+  flex-direction: column;
+}
+.b-boutons .b-plaque {
+  padding: 0.15rem 0.24rem 0.1rem;
+  font-size: var(--c);
+}
+.b-boutons small {
+  margin-left: 0.06rem;
+  font-size: var(--p);
+  font-weight: 550;
+}
+.bureau .b-plaque.claire {
+  background: #fff;
+  box-shadow: 0 0 0 0.02rem #b9ad90;
+  color: var(--encre);
+}
+.bureau .b-plaque.claire:hover {
+  background: #f1e6c8;
+  filter: none;
+}
+.bureau .b-plaque.or {
+  background: linear-gradient(#ffd052, #eab022);
+  box-shadow: 0 0.03rem 0 #a67708;
+  color: #2b2003;
+}
+.bureau .b-plaque.rouge {
+  background: linear-gradient(#d23b33, #b3251e);
+  box-shadow: 0 0.03rem 0 #6f110c;
+}
+.bureau .b-plaque.vert {
+  background: linear-gradient(#1c9355, #12703d);
+  box-shadow: 0 0.03rem 0 #0a4224;
+}
+
+/* ---------- Le classeur ---------- */
+.b-classeur {
+  z-index: 10;
+  margin: 0 -8rem;
+  inset: -3rem 0;
+  background: #4d2b13;
+  color: var(--encre);
+  animation: b-ouvrir 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes b-ouvrir {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+.b-classeur:focus-visible {
+  outline: none;
+}
+.b-page {
+  top: 0.78rem;
+  display: flex;
+  width: 4.86rem;
+  height: 7.5rem;
+  flex-direction: column;
+}
+.b-page.gauche {
+  left: 1.74rem;
+}
+.b-page.droite {
+  left: 7.8rem;
+}
+.b-page h2 {
+  margin-bottom: 0.2rem;
+  font-size: 0.42rem;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+}
+.b-page h3 {
+  font-size: 0.24rem;
+  font-weight: 800;
+}
+.bureau .b-fermer {
+  top: 0.06rem;
+  right: 0.4rem;
+  padding: 0.09rem 0.14rem 0.05rem;
+  border-radius: 0.04rem;
+  background: #15191c;
+  color: #fff;
+  font-size: var(--p);
+  font-weight: 650;
+}
+.b-fermer:hover {
+  background: #2f5a6b;
+}
+.b-choix,
+.b-familles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.07rem;
+}
+.bureau :is(.b-choix, .b-familles) button {
+  padding: 0.1rem 0.14rem 0.06rem;
+  border-radius: 0.03rem;
+  box-shadow: inset 0 0 0 1.5px #8c8a7c;
+  font-size: var(--p);
+  font-weight: 650;
+  line-height: 1.15;
+}
+.bureau :is(.b-choix, .b-familles) button:hover {
+  background: rgb(18 35 43 / 0.1);
+}
+/* Le choix retenu est une étiquette collée sur la page. */
+.bureau :is(.b-choix, .b-familles) button[aria-pressed='true'] {
+  background: linear-gradient(rgb(255 255 255 / 0.28), transparent 30% 84%, rgb(0 0 0 / 0.3)), var(--noir);
+  box-shadow: 0 0.03rem 0.04rem rgb(0 0 0 / 0.4);
+  color: #fffdf6;
+}
+.bureau .b-familles button[aria-pressed='true'] {
+  background: linear-gradient(rgb(255 255 255 / 0.28), transparent 30% 84%, rgb(0 0 0 / 0.3)), var(--vert);
+}
+.bureau .b-familles button[aria-pressed='false'] {
+  color: #6b5f4f;
+  text-decoration: line-through;
+}
+.b-teams .b-choix {
+  margin: 0.16rem 0 0.14rem;
+}
+.b-index {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.bureau .b-index button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.03rem 0.12rem 0;
+  border-bottom: 1px solid #cfc6ad;
+  font-size: var(--p);
+  font-weight: 600;
+}
+.b-index b {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.bureau .b-index button:hover {
+  background: rgb(18 35 43 / 0.08);
+}
+.bureau .b-index button[aria-pressed='true'] {
+  background: var(--rouge);
+  color: #fff;
+}
+.b-compte {
+  padding-bottom: 0.1rem;
+  border-bottom: 0.03rem solid var(--encre);
+  font-size: var(--c);
+  font-weight: 750;
+}
+.b-liste {
+  flex: 1;
+  min-height: 0;
+  padding-right: 0.12rem;
+  overflow-y: auto;
+  scrollbar-color: #8c8a7c transparent;
+}
+.b-liste h3 {
+  position: sticky;
+  top: 0;
+  padding: 0.14rem 0 0.06rem;
+  background: #f7f2e6;
+  color: #a51d16;
+}
+.b-liste li {
+  padding: 0.09rem 0 0.07rem;
+  border-bottom: 1px solid #d8cfb8;
+  line-height: 1.22;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 0.62rem;
+}
+.b-liste strong {
+  font-size: var(--c);
+  font-weight: 750;
+}
+.b-liste em {
+  float: right;
+  margin-left: 0.1rem;
+  font-style: normal;
+  font-weight: 650;
+}
+.b-liste em.facile {
+  color: #11653a;
+}
+.b-liste em.moyen {
+  color: #7d5200;
+}
+.b-liste em.corse {
+  color: #a51d16;
+}
+.b-liste span {
+  display: block;
+  color: #4c5a5f;
+}
+.b-reglage {
+  margin-bottom: 0.3rem;
+}
+.b-reglage h3 {
+  margin-bottom: 0.09rem;
+}
+.b-reglage p {
+  margin-top: 0.08rem;
+  color: #4c5a5f;
+  font-weight: 550;
+}
+.b-reglages .gauche h2 {
+  margin-bottom: 0.3rem;
+}
+.b-reglages .gauche .b-reglage {
+  margin-bottom: 0.42rem;
+}
+.b-pied {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  margin-top: auto;
+}
+.b-lien {
+  margin-right: auto;
+  padding: 0.06rem 0;
+  font-size: var(--p);
+  font-weight: 650;
+  text-decoration: underline 0.015rem;
+  text-underline-offset: 0.05rem;
+}
+.bureau .b-fini {
+  padding: 0.15rem 0.34rem 0.1rem;
+  border-radius: 0.06rem;
+  background: linear-gradient(#ffd052, #eab022);
+  box-shadow:
+    0 0.035rem 0 #a67708,
+    0 0.07rem 0.09rem rgb(0 0 0 / 0.35);
+  color: #2b2003;
+  font-size: 0.24rem;
+  font-weight: 800;
+}
+.b-regles ol {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  counter-reset: point;
+  list-style: none;
+}
+.b-regles li {
+  position: relative;
+  padding-left: 0.66rem;
+  font-size: 0.25rem;
+  font-weight: 600;
+  line-height: 1.32;
+  counter-increment: point;
+}
+.b-regles li::before {
+  content: counter(point);
+  position: absolute;
+  top: -0.03rem;
+  left: 0;
+  color: var(--rouge);
+  font: 800 0.5rem/1 var(--mono);
+}
+.b-mini-fiche {
+  display: inline-block;
+  margin-top: 0.22rem;
+  padding-right: 0.18rem;
+  background: #fff;
+  box-shadow: 0 0.05rem 0.08rem rgb(0 0 0 / 0.35);
+  font-size: 0.26rem;
+  font-weight: 800;
+  line-height: 0.5rem;
+  rotate: -1deg;
+}
+.b-mini-fiche b {
+  display: inline-block;
+  margin-right: 0.12rem;
+  padding: 0 0.16rem;
+  background: var(--rouge);
+  color: #fff;
+}
+.b-mini-rubans {
+  display: grid;
+  gap: 0.16rem;
+  margin-top: 0.22rem;
+}
+.b-mini-rubans .b-ruban {
+  margin-right: 0.1rem;
+  font-size: 0.34rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bureau *,
+  .bureau *::before,
+  .bureau *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

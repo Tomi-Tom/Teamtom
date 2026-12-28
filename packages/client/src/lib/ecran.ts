@@ -66,26 +66,31 @@ export function useMedia(requete: string): boolean {
 }
 
 /*
- * Le grand écran : ordinateur et tablette. Un store plutôt qu'une media query,
- * à cause du clavier d'une tablette Android : il réduit la page, et la
+ * Quel dessin pour cet écran ? Le téléphone ; la tablette, en `grand` (`pc.css`) ;
+ * l'ordinateur, en `bureau` (`bureau/bureau.css`). Un store plutôt qu'une media
+ * query, à cause du clavier d'une tablette Android : il réduit la page, et la
  * composition ne doit pas changer sous les doigts de celui qui écrit.
  */
-let grand = false;
+type Format = 'petit' | 'grand' | 'bureau';
+let format: Format = 'petit';
 let largeur = 0;
 const abonnes = new Set<() => void>();
 
-function mesurerGrand(): void {
-  const large = window.matchMedia('(min-width: 700px)').matches;
-  const haut = window.matchMedia('(min-height: 501px)').matches;
-  const clavier = grand && window.innerWidth === largeur && document.activeElement instanceof HTMLInputElement;
+function mesurer(): void {
+  const vrai = (q: string) => window.matchMedia(q).matches;
+  const clavier = format === 'grand' && window.innerWidth === largeur && document.activeElement instanceof HTMLInputElement;
   largeur = window.innerWidth;
-  grand = large && (haut || clavier);
-  document.documentElement.classList.toggle('grand', grand);
+  // Une souris, et assez de place pour lire la scène entière sans plisser les yeux.
+  if (vrai('(hover: hover) and (pointer: fine)') && vrai('(min-width: 960px) and (min-height: 600px)')) format = 'bureau';
+  else format = vrai('(min-width: 700px)') && (vrai('(min-height: 501px)') || clavier) ? 'grand' : 'petit';
+  const page = document.documentElement.classList;
+  page.toggle('grand', format === 'grand');
+  page.toggle('bureau', format === 'bureau');
 }
 function surTaille(): void {
-  const avant = grand;
-  mesurerGrand();
-  if (avant !== grand) for (const f of abonnes) f();
+  const avant = format;
+  mesurer();
+  if (avant !== format) for (const f of abonnes) f();
 }
 function abonner(f: () => void): () => void {
   if (abonnes.size === 0) window.addEventListener('resize', surTaille);
@@ -95,14 +100,17 @@ function abonner(f: () => void): () => void {
     if (abonnes.size === 0) window.removeEventListener('resize', surTaille);
   };
 }
-function lireGrand(): boolean {
+function lireFormat(): Format {
   // Personne n'écoute encore : la dernière mesure peut être périmée.
-  if (abonnes.size === 0) mesurerGrand();
-  return grand;
+  if (abonnes.size === 0) mesurer();
+  return format;
 }
+const useFormat = (): Format => useSyncExternalStore(abonner, lireFormat);
 
-/** Vrai sur ordinateur et tablette. Pose aussi la classe `grand` sur la page, pour `pc.css`. */
-export const useGrand = (): boolean => useSyncExternalStore(abonner, lireGrand);
+/** Vrai sur ordinateur et tablette. */
+export const useGrand = (): boolean => useFormat() !== 'petit';
+/** Vrai sur ordinateur : la scène du casier ouvert. */
+export const useBureau = (): boolean => useFormat() === 'bureau';
 /** Assez large pour trois colonnes : une porte, l'étiqueteuse, l'autre porte. */
 export function useLarge(): boolean {
   const large = useMedia('(min-width: 1000px)');

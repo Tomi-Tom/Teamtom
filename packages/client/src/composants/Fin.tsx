@@ -1,13 +1,13 @@
 /** Les deux casiers s'ouvrent : on voit enfin ce qu'il y avait dedans. */
-import { BoutonSon, bruitages, contexte } from '@tombp/arcade';
-import { useEffect, useState, type ReactNode } from 'react';
+import { BoutonSon } from '@tombp/arcade';
+import { useState, type ReactNode } from 'react';
 
-import { OPTIONS_DEFAUT, autre, gagnants, texteDe, vainqueur, type Action, type Camp, type Partie } from '@teamtom/engine';
+import { OPTIONS_DEFAUT, autre, texteDe, vainqueur, type Action, type Camp, type Partie } from '@teamtom/engine';
 
-import { mouvementReduit, useClavier, useGrand, vibrer } from '../lib/ecran.js';
+import { useClavier, useGrand } from '../lib/ecran.js';
 import { useRaccourcis } from '../lib/raccourcis.js';
 import type { Reglages } from '../lib/reglages.js';
-import { sons } from '../lib/sons.js';
+import { useRevelation } from '../lib/revelation.js';
 import { partager, textePartage, titreFin, typo } from '../lib/textes.js';
 import { Casier, PapierTeam } from './Casier.js';
 import { Etiquette } from './Etiquette.js';
@@ -27,37 +27,15 @@ export interface FinProps {
 }
 
 export function Fin({ partie: p, moi, agir, bloque = false, bandeau, sortie, limite = false }: FinProps) {
-  const [ouvert, setOuvert] = useState(false);
-  /** Les fiches montrent d'abord leur « ? », puis se retournent. */
-  const [revele, setRevele] = useState(false);
   const [reglages, setReglages] = useState<Reglages>({ niveau: p.niveau, options: p.edition < 2 ? OPTIONS_DEFAUT : p.options });
   const [note, setNote] = useState<string | null>(null);
   const { titre, detail } = titreFin(p, moi);
-  const g = gagnants(p);
+  const { ouvert, revele } = useRevelation(p, moi);
   const grand = useGrand();
   const gauche: Camp = moi ?? 0;
   const droite = autre(gauche);
   const rejouer = () => agir(moi ?? 0, { t: 'rejouer', ...reglages });
   useRaccourcis(useClavier(), { Enter: revele && !bloque && rejouer }, `${p.manche}-${String(revele)}`);
-
-  useEffect(() => {
-    const reduit = mouvementReduit();
-    const a = window.setTimeout(() => {
-      setOuvert(true);
-      if (contexte()) sons.porte();
-    }, reduit ? 0 : 450);
-    const b = window.setTimeout(() => {
-      setRevele(true);
-      vibrer([20, 40, 50]);
-      if (contexte()) bruitages.verdict(moi === null || g.includes(moi) ? 'gagne' : 'perdu');
-    }, reduit ? 0 : 1350);
-    return () => {
-      window.clearTimeout(a);
-      window.clearTimeout(b);
-    };
-    // Une seule ouverture par fin de manche.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <div className="ecran fin">

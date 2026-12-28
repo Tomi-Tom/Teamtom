@@ -1,12 +1,15 @@
 /** Le même écran pour deux : la partie tourne ici, et se range dans le navigateur à chaque action. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { ErreurTeamtom, jouer, type Action, type Camp, type Partie } from '@teamtom/engine';
 
+import { FinBureau } from '../bureau/FinBureau.js';
+import { PreparationBureau } from '../bureau/PreparationBureau.js';
+import { TableBureau } from '../bureau/TableBureau.js';
 import { Fin } from '../composants/Fin.js';
 import { Preparation } from '../composants/Preparation.js';
 import { Table } from '../composants/Table.js';
-import { useEcranAllume } from '../lib/ecran.js';
+import { useBureau, useEcranAllume } from '../lib/ecran.js';
 import { ecrirePartie, ecrireReglages } from '../lib/memoire.js';
 import { ouvrirPartie } from '../lib/partie.js';
 import type { Reglages } from '../lib/reglages.js';
@@ -18,6 +21,13 @@ export function JeuLocal({ reprise, reglages, surAccueil }: { reprise: Partie | 
   const [erreur, setErreur] = useState<{ message: string; n: number } | null>(null);
   useRetour(surAccueil);
   useEcranAllume();
+  const bureau = useBureau();
+  // Sur ordinateur, les prénoms se tapent à l'accueil.
+  const sansNoms = bureau && partie === null;
+  useEffect(() => {
+    if (sansNoms) surAccueil();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sansNoms]);
 
   const essayer = (f: () => Partie) => {
     try {
@@ -33,6 +43,7 @@ export function JeuLocal({ reprise, reglages, surAccueil }: { reprise: Partie | 
   };
 
   if (!partie) {
+    if (bureau) return null;
     return (
       <Prenoms
         reglages={reglages}
@@ -55,11 +66,12 @@ export function JeuLocal({ reprise, reglages, surAccueil }: { reprise: Partie | 
     </button>
   );
 
+  const [Avant, Jeu, Apres] = bureau ? [PreparationBureau, TableBureau, FinBureau] : [Preparation, Table, Fin];
   if (partie.phase === 'preparation') {
     const camp: Camp = partie.joueurs[0].pret ? 1 : 0;
     // La clé : d'un joueur à l'autre, rien ne reste ouvert ni « déjà vu ».
-    return <Preparation key={`${partie.manche}-${camp}`} partie={partie} camp={camp} partage agir={agir} erreur={erreur} sortie={sortie} />;
+    return <Avant key={`${partie.manche}-${camp}`} partie={partie} camp={camp} partage agir={agir} erreur={erreur} sortie={sortie} />;
   }
-  if (partie.phase === 'fini') return <Fin partie={partie} moi={null} agir={agir} sortie={sortie} />;
-  return <Table partie={partie} moi={null} agir={agir} erreur={erreur} surSortir={surAccueil} />;
+  if (partie.phase === 'fini') return <Apres partie={partie} moi={null} agir={agir} sortie={sortie} />;
+  return <Jeu partie={partie} moi={null} agir={agir} erreur={erreur} surSortir={surAccueil} />;
 }

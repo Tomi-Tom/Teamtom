@@ -37,16 +37,37 @@ export function Ballon() {
   );
 }
 
+/** L'autocollant d'un club, à moitié arraché. */
+export function Club({ className = 'vie autocollant' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 4a46 46 0 0 1 43 62l-9-4-5 7-9-3-4 9-10-2-5 10-9-4-6 10A46 46 0 0 1 50 4z" fill="#f3ecd9" />
+      <path d="M50 11a39 39 0 0 1 37 49l-8-3-6 7-9-3-3 9-11-2-4 9-9-4-4 7A39 39 0 0 1 50 11z" fill="#c4302b" />
+      <path d="M50 24l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#f3ecd9" />
+      <path d="M37 89l6-10 9 4 5-10 10 2 4-9 9 3 5-7 9 4a46 46 0 0 1-57 23z" fill="#e9dfc6" opacity=".45" />
+    </svg>
+  );
+}
+/** Une fleur qui se décolle. */
+export function Fleur({ className = 'vie autocollant' }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 100 100" aria-hidden="true">
+      <path
+        d="M50 6c12-6 24 6 19 18 13-4 24 9 17 20 12 5 11 22-2 25l-14 20c-6 5-14 2-17-5-6 11-23 10-26-3-13 3-22-11-14-21-12-6-10-23 3-25-5-13 7-24 18-19 2-6 8-11 16-10z"
+        fill="#f3ecd9"
+      />
+      <path d="M50 14c9-4 17 4 13 14 11-4 19 7 12 16 9 4 8 16-2 18l-7 17c-6 1-11-3-13-9-5 9-18 8-20-3-11 3-17-8-10-16-9-5-7-17 3-18-5-11 5-19 13-15 1-4 6-6 11-4z" fill="#2f7390" />
+      <circle cx="48" cy="46" r="11" fill="#fbf7ea" />
+      <path d="M84 69L70 89c-3-9 1-17 14-20z" fill="#cfc6ad" />
+    </svg>
+  );
+}
+
 /** Sur le bleu : l'autocollant d'un club, à moitié arraché, et un mot plié sous un aimant. */
 function VieBleue() {
   return (
     <>
-      <svg className="vie autocollant" viewBox="0 0 100 100" aria-hidden="true">
-        <path d="M50 4a46 46 0 0 1 43 62l-9-4-5 7-9-3-4 9-10-2-5 10-9-4-6 10A46 46 0 0 1 50 4z" fill="#f3ecd9" />
-        <path d="M50 11a39 39 0 0 1 37 49l-8-3-6 7-9-3-3 9-11-2-4 9-9-4-4 7A39 39 0 0 1 50 11z" fill="#c4302b" />
-        <path d="M50 24l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="#f3ecd9" />
-        <path d="M37 89l6-10 9 4 5-10 10 2 4-9 9 3 5-7 9 4a46 46 0 0 1-57 23z" fill="#e9dfc6" opacity=".45" />
-      </svg>
+      <Club />
       <svg className="vie mot" viewBox="0 0 110 96" aria-hidden="true">
         <path d="M6 14l92-6 6 78-90 4z" fill="#0a1a21" opacity=".25" />
         <path d="M4 10l92-6 5 60-18 20-73 3z" fill="#fbf7ea" />
@@ -67,15 +88,7 @@ function VieBleue() {
 function VieJaune() {
   return (
     <>
-      <svg className="vie autocollant" viewBox="0 0 100 100" aria-hidden="true">
-        <path
-          d="M50 6c12-6 24 6 19 18 13-4 24 9 17 20 12 5 11 22-2 25l-14 20c-6 5-14 2-17-5-6 11-23 10-26-3-13 3-22-11-14-21-12-6-10-23 3-25-5-13 7-24 18-19 2-6 8-11 16-10z"
-          fill="#f3ecd9"
-        />
-        <path d="M50 14c9-4 17 4 13 14 11-4 19 7 12 16 9 4 8 16-2 18l-7 17c-6 1-11-3-13-9-5 9-18 8-20-3-11 3-17-8-10-16-9-5-7-17 3-18-5-11 5-19 13-15 1-4 6-6 11-4z" fill="#2f7390" />
-        <circle cx="48" cy="46" r="11" fill="#fbf7ea" />
-        <path d="M84 69L70 89c-3-9 1-17 14-20z" fill="#cfc6ad" />
-      </svg>
+      <Fleur />
       <svg className="vie mot" viewBox="0 0 120 84" aria-hidden="true">
         <path d="M4 14l96-5 3 30-12 6-6 14-16 1-9 14-20-4-12 7-22-2z" fill="#fbf7ea" />
         <text x="15" y="43" transform="rotate(-3 15 43)">

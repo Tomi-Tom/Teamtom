@@ -8,12 +8,16 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { NOM_MAX, OPTIONS_ORIGINE, autre, completer, type Action, type Camp } from '@teamtom/engine';
 import { normaliserCode, type MessageClient, type VueSalon } from '@teamtom/server/protocole';
 
+import { FinBureau } from '../bureau/FinBureau.js';
+import { PreparationBureau } from '../bureau/PreparationBureau.js';
+import { AttenteBureau, BientotBureau, SeuilBureau } from '../bureau/SalonBureau.js';
+import { TableBureau } from '../bureau/TableBureau.js';
 import { DecorPorte } from '../composants/Decor.js';
 import { Fin } from '../composants/Fin.js';
 import { Preparation } from '../composants/Preparation.js';
 import { ChoixReglages } from '../composants/Reglages.js';
 import { Table } from '../composants/Table.js';
-import { useEcranAllume, useGrand } from '../lib/ecran.js';
+import { useBureau, useEcranAllume, useGrand } from '../lib/ecran.js';
 import { ecrireReglages } from '../lib/memoire.js';
 import type { Reglages } from '../lib/reglages.js';
 import { useRetour } from '../lib/retour.js';
@@ -45,6 +49,7 @@ export function EnLigne({ reglages, entree = null, surAccueil, surLocal, adresse
   const envoiJusqua = useRef(0);
   useEcranAllume();
   const grand = useGrand();
+  const bureau = useBureau();
 
   const quitterEcran = () => {
     oublierInvitation();
@@ -108,6 +113,11 @@ export function EnLigne({ reglages, entree = null, surAccueil, surLocal, adresse
   });
 
   if (adresse === null) {
+    const local = () => {
+      oublierInvitation();
+      surLocal();
+    };
+    if (bureau) return <BientotBureau surRetour={quitterEcran} surLocal={local} />;
     return (
       <Cadre surRetour={quitterEcran}>
         <h1>Bientôt</h1>
@@ -121,10 +131,7 @@ export function EnLigne({ reglages, entree = null, surAccueil, surLocal, adresse
         <button
           type="button"
           className="touche"
-          onClick={() => {
-            oublierInvitation();
-            surLocal();
-          }}
+          onClick={local}
         >
           {grand ? 'Jouer sur le même écran' : 'Jouer sur un seul téléphone'}
         </button>
@@ -172,19 +179,22 @@ export function EnLigne({ reglages, entree = null, surAccueil, surLocal, adresse
   }
 
   if (!vue.partie) {
+    const salle = {
+      code: vue.code,
+      nom: vue.membres[vue.moi]?.nom ?? '',
+      reglages: { niveau: vue.niveau, options: vue.options ?? OPTIONS_ORIGINE },
+      limite: !vue.options,
+      surReglages: (r: Reglages) => {
+        ecrireReglages(r);
+        regler(vue, r);
+      },
+      surPartir: partir,
+    };
+    if (bureau) return <Attente {...salle} bandeau={bandeau} />;
     return (
       <Cadre sorte="attente" surRetour={quitterEcran}>
         {bandeau}
-        <Attente
-          code={vue.code}
-          reglages={{ niveau: vue.niveau, options: vue.options ?? OPTIONS_ORIGINE }}
-          limite={!vue.options}
-          surReglages={(r) => {
-            ecrireReglages(r);
-            regler(vue, r);
-          }}
-          surPartir={partir}
-        />
+        <Attente {...salle} />
       </Cadre>
     );
   }
@@ -200,9 +210,10 @@ export function EnLigne({ reglages, entree = null, surAccueil, surLocal, adresse
   );
   const partie = completer(vue.partie, 1);
   const commun = { partie, agir, bloque: coupee, bandeau };
+  const [Avant, Jeu, Apres] = bureau ? [PreparationBureau, TableBureau, FinBureau] : [Preparation, Table, Fin];
   if (partie.phase === 'preparation') {
     return (
-      <Preparation
+      <Avant
         key={partie.manche}
         {...commun}
         camp={vue.moi}
@@ -213,8 +224,8 @@ export function EnLigne({ reglages, entree = null, surAccueil, surLocal, adresse
       />
     );
   }
-  if (partie.phase === 'fini') return <Fin key={partie.manche} {...commun} moi={vue.moi} limite={!vue.options} sortie={sortie} />;
-  return <Table {...commun} moi={vue.moi} erreur={etat?.erreur ?? null} surSortir={quitterEcran} surPartir={partir} />;
+  if (partie.phase === 'fini') return <Apres key={partie.manche} {...commun} moi={vue.moi} limite={!vue.options} sortie={sortie} />;
+  return <Jeu {...commun} moi={vue.moi} erreur={etat?.erreur ?? null} surSortir={quitterEcran} surPartir={partir} />;
 }
 
 function Cadre({ sorte = '', surRetour, children }: { sorte?: 'seuil' | 'attente' | ''; surRetour: () => void; children: ReactNode }) {
@@ -250,6 +261,7 @@ function Seuil({
   const [nom, setNom] = useState(lireNom);
   const [code, setCode] = useState(invite ?? codeTape);
   const grand = useGrand();
+  const bureau = useBureau();
   const [manque, setManque] = useState<string | null>(null);
   const entrer = (avecCode: boolean) => {
     const c = normaliserCode(code);
@@ -265,6 +277,7 @@ function Seuil({
     entrer(true);
   };
   const dit = manque ?? message;
+  if (bureau) return <SeuilBureau {...{ invite, nom, code, occupe, dit, entrer, surRetour }} surNom={setNom} surCode={setCode} />;
   return (
     <Cadre sorte="seuil" surRetour={surRetour}>
       <h1>{typo(invite ? 'On t’attend !' : grand ? 'Chacun son écran' : 'Chacun le sien')}</h1>
@@ -302,11 +315,25 @@ function Seuil({
   );
 }
 
-function Attente({ code, reglages, limite, surReglages, surPartir }: { code: string; reglages: Reglages; limite: boolean; surReglages: (r: Reglages) => void; surPartir: () => void }) {
+interface Salle {
+  code: string;
+  nom: string;
+  reglages: Reglages;
+  limite: boolean;
+  surReglages: (r: Reglages) => void;
+  surPartir: () => void;
+  bandeau?: ReactNode;
+}
+
+function Attente({ code, nom, reglages, limite, surReglages, surPartir, bandeau }: Salle) {
   const [note, setNote] = useState<string | null>(null);
   const lien = lienInvitation(code);
   const grand = useGrand();
+  const bureau = useBureau();
   const prendre = async (quoi: string, dit: string) => setNote((await copier(quoi)) ? dit : quoi);
+  const copierLien = () => void prendre(lien, 'Lien copié : tu n’as plus qu’à le coller.');
+  const copierCode = () => void prendre(code, 'Code copié : tu n’as plus qu’à le coller.');
+  if (bureau) return <AttenteBureau {...{ code, nom, reglages, limite, surReglages, note, copierLien, copierCode, bandeau, surPartir }} />;
   return (
     <>
       <h1>Il manque quelqu’un</h1>
@@ -326,10 +353,10 @@ function Attente({ code, reglages, limite, surReglages, surPartir }: { code: str
       </div>
       {grand ? (
         <div className="touches deux copies">
-          <button type="button" className="touche" onClick={() => void prendre(lien, 'Lien copié : tu n’as plus qu’à le coller.')}>
+          <button type="button" className="touche" onClick={copierLien}>
             Copier le lien
           </button>
-          <button type="button" className="touche discrete" onClick={() => void prendre(code, 'Code copié : tu n’as plus qu’à le coller.')}>
+          <button type="button" className="touche discrete" onClick={copierCode}>
             Copier le code
           </button>
         </div>

@@ -7,7 +7,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 
 import { autre, indiceDe, texteDe, type Action, type Camp, type Etiquette as Donnee, type Partie } from '@teamtom/engine';
 
-import { mouvementReduit, useClavier, useGrand, vibrer } from '../lib/ecran.js';
+import { useChangements } from '../lib/changements.js';
+import { mouvementReduit, useClavier, useGrand } from '../lib/ecran.js';
 import { useMaintien } from '../lib/maintien.js';
 import { ecrireCachee, lireCachee } from '../lib/memoire.js';
 import { useRaccourcis, useToucheMaintenue } from '../lib/raccourcis.js';
@@ -43,8 +44,7 @@ export interface TableProps {
 export function Table({ partie: p, moi, agir, erreur = null, bloque = false, bandeau, surSortir, surPartir }: TableProps) {
   const enJeu = autre(p.actif);
   const [devant, setDevant] = useState<Camp>(enJeu);
-  const [neuve, setNeuve] = useState<number | null>(null);
-  const [annonce, setAnnonce] = useState<{ texte: string; ton: 'dedans' | 'dehors' | 'neutre' } | null>(null);
+  const { neuve, annonce } = useChangements(p);
   const [corriger, setCorriger] = useState<{ camp: Camp; id: number } | null>(null);
   const [menu, setMenu] = useState<'menu' | 'regles' | 'teams' | 'abandon' | null>(null);
 
@@ -82,43 +82,6 @@ export function Table({ partie: p, moi, agir, erreur = null, bloque = false, ban
   useToucheMaintenue(maintien, clavier && moi === null && permis);
   useRaccourcis(clavier && moi !== null, { t: basculer }, `${p.manche}-${p.phase}-${p.actif}`);
   const gauche: Camp = moi ?? 0;
-
-  // Ce qui a changé depuis la dernière vue : ça s'entend, ça se sent, ça se dit.
-  const avant = useRef(p);
-  useEffect(() => {
-    const a = avant.current;
-    avant.current = p;
-    if (a === p || a.manche !== p.manche) return;
-    for (const c of [0, 1] as const) {
-      const nom = p.joueurs[c].nom;
-      for (const e of p.joueurs[c].porte) {
-        const vieille = a.joueurs[c].porte.find((x) => x.id === e.id);
-        if (!vieille) {
-          setNeuve(e.id);
-          sons[e.verdict]();
-          vibrer(e.verdict === 'dedans' ? 25 : [18, 50, 18]);
-        } else if (vieille.verdict !== e.verdict) {
-          sons[e.verdict]();
-          setAnnonce({ texte: `Correction ${de(nom)} : ${e.nom} est ${e.verdict}.`, ton: e.verdict });
-        }
-      }
-      const essai = p.joueurs[c].essais.at(-1);
-      if (essai && !a.joueurs[c].essais.some((x) => x.id === essai.id)) {
-        sons[essai.juste ? 'dedans' : 'dehors']();
-        vibrer(essai.juste ? [30, 40, 60] : 40);
-        setAnnonce(
-          essai.juste
-            ? { texte: `Trouvé ! C’était bien la team ${de(nom)}.`, ton: 'dedans' }
-            : { texte: `Raté : ce n’est pas la règle ${de(nom)}.`, ton: 'dehors' },
-        );
-      }
-    }
-  }, [p]);
-  useEffect(() => {
-    if (!annonce) return;
-    const id = window.setTimeout(() => setAnnonce(null), 4200);
-    return () => window.clearTimeout(id);
-  }, [annonce]);
 
   // La porte en jeu vient au centre, une fois l'étiquette bien collée sur l'autre.
   const premier = useRef(true);

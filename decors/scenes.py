@@ -7,6 +7,7 @@ def accueil():
     monde('#7fb0c6', 0.26)
     m = matieres()
     couloir(m, 646)
+    etabli(m)
     for x0, x1 in ((392, 706), (734, 1048)):
         cavite(x0, 190, x1, 640, m, 1.6, 556, feu=0.55)
     porte(392, 1, 3.14, 190, 640, 142, m['bleu'], m, poignee=False)
@@ -51,8 +52,8 @@ def classeur():
     # Le crayon ne se voit que sur les écrans larges.
     crayon = cylindre((7.75, -.6, -.6), .1, 4.6, simple('crayon', '#f3bd2c', .4, vernis=.4), 'y', .01, 6)
     crayon.rotation_euler = (math.pi / 2, 0, .1)
-    lampe('AREA', (-7, 7, 8), (0, 0, 0), '#fff2dc', 1150, 3, 3)
-    lampe('AREA', (6, -2, 11), (0, 0, 0), '#dcebf2', 420, 7, 7)
+    lampe('AREA', (-6, 7, 9), (1, 0, 0), '#fff2dc', 1000, 3, 3)
+    lampe('AREA', (4, 0, 13), (2, 0, 0), '#fff6ea', 1150, 9, 9)
     fin()
 
 
@@ -64,7 +65,7 @@ def classeur():
     'bleu-ferme': lambda: table('bleu', 'jaune', False),
     'jaune-ferme': lambda: table('jaune', 'bleu', False),
     # Un panneau et une grande touche ; un long champ et sa touche ; rouge, l'étiquette, vert.
-    'etabli-deux': lambda: etabli_seul(392, 1048, [(420, 640)], [(672, 1022, 'or_')]),
+    'etabli-deux': lambda: etabli_seul(340, 1100, [(368, 656)], [(688, 1072, 'or_')]),
     'etabli-champ': lambda: etabli_seul(240, 1160, [(270, 898)], [(926, 1132, 'or_')]),
     'etabli-choix': lambda: etabli_seul(240, 1160, [(492, 908)], [(268, 464, 'rouge'), (936, 1132, 'vert')]),
 }[NOM]()

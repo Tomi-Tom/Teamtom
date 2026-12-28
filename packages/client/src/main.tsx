@@ -9,6 +9,7 @@ import { App } from './App.js';
 import './styles.css';
 import './univers.css';
 import './pc.css';
+import './bureau/bureau.css';
 
 const racine = document.getElementById('root');
 if (racine === null) throw new Error('Point de montage introuvable : #root');

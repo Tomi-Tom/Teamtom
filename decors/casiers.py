@@ -120,7 +120,6 @@ def couloir(m, bas):
     y = P(720, bas).y
     bloc((-18, y - 3, -0.8), (18, y, -0.05), m['nuit'], 0.04)
     bloc((-18, y - 1.6, -0.06), (18, y - 1.25, 0.25), m['noir'], 0.03)
-    etabli(m)
 
 
 def livres(x, sol, l, h, prof):
@@ -139,6 +138,7 @@ def table(devant, autre, ouvert):
     monde('#7fb0c6', 0.24)
     m = matieres()
     couloir(m, 656)
+    etabli(m)
     if ouvert:
         cavite(470, 62, 930, 650, m, 2.0, 566)
         porte(470, 1, 4.6, 62, 650, 134, m[devant], m, poignee=False)
@@ -163,6 +163,10 @@ def etabli_seul(x0, x1, fentes, touches):
     debut(14, 0.15, (735, 1030))
     monde('#7fb0c6', 0.24)
     m = matieres()
+    # Le mur n'est pas sur l'image, mais le bois et la machine le reflètent.
+    couloir(m, 656)
+    for o in bpy.context.scene.collection.objects:
+        o.visible_camera = False
     etabli(m)
     machine(m, x0, x1, fentes, touches)
     eclairage()
