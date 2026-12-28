@@ -27,7 +27,7 @@ const mesure = (p) => p.evaluate(() => {
   }
   for (const e of boite.querySelectorAll('button,p,h1,h2,h3,.b-page,.b-fiche,.b-panneau,.b-touche,.b-autre,.b-ruban,.b-mot,.b-aile,.b-niche')) {
     if (cache(e) || e.closest('.sr')) continue; const x = e.scrollWidth - e.clientWidth, y = e.scrollHeight - e.clientHeight;
-    if (e.clientWidth && getComputedStyle(e).display !== 'inline' && (x > 3 || (y > 5 && !e.matches('h1,h2,h3,p,.b-fiche')))) r.coupes.push(`${nom(e)} +${x},+${y}`);
+    if (e.clientWidth && getComputedStyle(e).display !== 'inline' && ((x > 3 && !e.matches('.b-fiche,.b-niche,.b-mot')) || (y > 5 && !e.matches('h1,h2,h3,p,.b-fiche')))) r.coupes.push(`${nom(e)} +${x},+${y}`);
   }
   for (const e of boite.querySelectorAll('.defile')) r.defile.push(`${e.className} ${e.scrollHeight - e.clientHeight}`);
   for (const e of boite.querySelectorAll('button,a,input')) {

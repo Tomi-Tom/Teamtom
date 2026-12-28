@@ -4,7 +4,8 @@ import { ouvrir, pc, album, ko, planche, montrer, taille, D, URL } from './burea
 const t = process.argv[2] ?? '1440x900', b = await ouvrir(), p = await pc(b, t), vue = album(p, `etats-${t}`), k = p.keyboard;
 const dans = (g, n) => p.getByRole('group', { name: g, exact: true }).getByRole('button', { name: n, exact: true }).click();
 const noms = 'Tintin,Hermione Granger,Shrek,Le Capitaine Haddock,Obélix,Pikachu,Mary Poppins,Mario,Batman,Fifi Brindacier,Gandalf,Homer Simpson,Lara Croft,Merlin l’Enchanteur,Zorro,Nemo,Heidi,Lupin,Dark Vador,Le Schtroumpf grognon,Blanche-Neige,Totoro,Sonic,Matilda,Spider-Man,Astérix,Mulan,Bob l’éponge,Casper,Elsa,Popeye,Indiana Jones'.split(',');
-const longs = noms.map((n, i) => (i % 5 === 1 ? 'Le Professeur Tournesol du Capitaine' : i % 7 === 3 ? 'Rumpelstiltskinrumpelstiltskinrumpel' : n));
+const grands = ['Le Professeur Tournesol du Capitaine', 'Rumpelstiltskinrumpelstiltskinrumpel', 'Le Petit Chaperon rouge et son loup', 'Le Joueur de flûte de Hamelin', 'La Belle au bois dormant réveillée', 'Le Vaillant Petit Tailleur', 'Le Chevalier Lancelot du Lac', 'La Marchande d’allumettes'];
+const longs = noms.map((n, i) => (i % 4 === 1 ? grands[(i - 1) / 4] : n));
 const longues = [...TEAMS].sort((x, y) => y.texte.length - x.texte.length);
 const neuve = (prenoms = ['Léa', 'Tom'], o = {}, niveau = 'facile') => nouvellePartie(prenoms, 12, niveau, lireOptions(o));
 function faire({ prenoms, tours, o = { manches: 3, essais: 3, indice: 5 }, liste = noms, extreme = false, essais = {} }) {
@@ -41,7 +42,7 @@ await montrer(p, neuve(undefined, { donne: 'libre' })); await k.press('Enter'); 
 // La table, de deux à quinze étiquettes par casier.
 await montrer(p, faire({ tours: 0 }).proposer); await vue('table-vide');
 await montrer(p, faire({ tours: 1 }).proposer); await vue('table-deux');
-const e7 = faire({ tours: 7, essais: { 9: 'portent une cape', 11: 'ont des pouvoirs' } }); for (const n of ['proposer', 'juger', 'deviner', 'valider', 'chance']) { await montrer(p, e7[n]); await vue(`table-${n}`); if (n === 'juger') { await k.down('t'); await vue('table-revoir'); await k.up('t'); await p.but('Dehors ←'.replace(' ←', '')).focus().catch(() => {}); } }
+const e7 = faire({ tours: 7, essais: { 9: 'portent une cape', 11: 'ont des pouvoirs' } }); for (const n of ['proposer', 'juger', 'deviner', 'valider', 'chance']) { await montrer(p, e7[n]); await vue(`table-${n}`); if (n === 'juger') { await k.down('t'); await vue('table-revoir'); await k.up('t'); } }
 await montrer(p, faire({ tours: 15, essais: { 9: 'portent une cape', 13: 'sont apparus dans un dessin animé des années quatre-vingt' } }).proposer); await vue('table-quinze');
 const l = faire({ prenoms: ['Maximilien-Alexa', 'Wilhelmine-Agath'], tours: 15, liste: longs, extreme: true, o: { manches: 5, indice: 5 }, essais: { 9: 'sont apparus dans un dessin animé des années quatre-vingt et portent toujours un couvre-chef', 11: 'ont une cape' } });
 for (const n of ['proposer', 'juger', 'deviner', 'valider', 'chance']) { await montrer(p, l[n]); await vue(`longs-${n}`); }

@@ -51,7 +51,7 @@ export function Preparation({ partie: p, camp, partage, agir, bloque = false, ba
         <h1>{typo(partage ? `${j.nom}, à toi ${grand ? 'l’écran' : 'le téléphone'}` : `${j.nom}, voici ton casier`)}</h1>
         <p>{typo(partage ? `${face.nom} regarde ailleurs. Promis ?` : choisit ? 'Ta team, personne d’autre ne la voit.' : 'Ta team est dedans. Garde-la pour toi.')}</p>
       </div>
-      {choisit ? (
+      {choisit && donne !== 'tirage' ? (
         <ChoisirTeam
           joueur={j}
           donne={donne}

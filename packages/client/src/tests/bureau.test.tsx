@@ -47,12 +47,12 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
-  document.documentElement.classList.remove('grand');
+  document.documentElement.classList.remove('grand', 'bureau');
 });
 
 async function commencer() {
   render(<App />);
-  const porte = within(screen.getByRole('region', { name: 'Sur le même écran' }));
+  const porte = within(screen.getByRole('form', { name: 'Sur le même écran' }));
   const [a, b] = porte.getAllByPlaceholderText('Prénom') as [HTMLElement, HTMLElement];
   fireEvent.change(a, { target: { value: 'Léa' } });
   fireEvent.change(b, { target: { value: 'Tom' } });
@@ -210,5 +210,21 @@ describe('chacun son ordinateur', () => {
     verifier();
     fireEvent.click(lea.vue.getByRole('button', { name: 'Voir ma team' }));
     expect(lea.container).toHaveTextContent(teams[0]?.texte ?? '?');
+  });
+});
+
+describe('la tablette', () => {
+  it('garde son propre dessin : ni la scène de l’ordinateur, ni ses raccourcis', () => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      media,
+      matches: !media.includes('reduced-motion') && !media.includes('pointer: fine'),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    const { container } = render(<App />);
+    expect(document.documentElement).toHaveClass('grand');
+    expect(document.documentElement).not.toHaveClass('bureau');
+    expect(container.querySelector('.accueil-grand')).toBeInTheDocument();
+    expect(container.querySelector('.b-scene, kbd')).toBeNull();
   });
 });

@@ -164,8 +164,9 @@ html.bureau {
   scrollbar-width: thin;
 }
 .b-tas .b-ruban {
+  flex: none;
   /* Un nom tient sur une ligne : coupé, il aurait l'air de deux étiquettes. Un très long nom rétrécit donc pour lui seul. */
-  font-size: min(var(--t), max(16px, calc(100cqw / (var(--n) * 0.68 + 1.4))));
+  font-size: min(var(--t), max(var(--mini, 16px), calc((100cqw - var(--marque, 0rem)) / (var(--n) * 0.68 + 1.4))));
 }
 .b-etiquettes {
   display: flex;
@@ -192,6 +193,9 @@ button.b-etiquette {
 button.b-etiquette:hover {
   transform: translateY(-0.02rem) scale(1.03);
 }
+.b-etiquette:has(.corrigee) {
+  --marque: 1.1rem;
+}
 .b-etiquette .corrigee {
   font-size: var(--p);
   font-weight: 650;
@@ -215,7 +219,7 @@ button.b-etiquette:hover {
   display: grid;
   justify-items: start;
   gap: 0.08rem;
-  margin-top: 0.14rem;
+  margin-top: 0.2rem;
 }
 .b-essais li,
 .b-essai {
@@ -255,6 +259,18 @@ button.b-etiquette:hover {
 }
 .b-table .b-barre {
   left: 4.84rem;
+}
+/* La manche et le score sont toujours au même endroit, au-dessus du casier en jeu. */
+.b-preparation .b-tour {
+  position: absolute;
+  left: 4.44rem;
+}
+.b-preparation .b-score {
+  position: absolute;
+  left: 5.5rem;
+}
+.b-barre p {
+  padding-top: 0.03rem;
 }
 .b-tour b {
   font-weight: 800;
@@ -398,6 +414,22 @@ button.b-etiquette:hover {
   width: 0.98rem;
   opacity: 0.92;
 }
+.b-autre > .b-autocollant {
+  position: absolute;
+  top: auto;
+  right: 0.06rem;
+  bottom: 0.06rem;
+  left: auto;
+  width: 0.8rem;
+}
+:is(.b-accueil, .b-seuil, .b-attente) .b-aile > .b-autocollant {
+  position: absolute;
+  top: auto;
+  right: 0.26rem;
+  bottom: 0.2rem;
+  left: auto;
+  width: 0.72rem;
+}
 .b-cavite {
   --oy: 0.07rem;
   --of: 0.08rem;
@@ -408,16 +440,28 @@ button.b-etiquette:hover {
   height: 5.88rem;
   color: #3a1c04;
   transform: translateZ(-1.96rem);
+  /* Le fond du casier est à 1,96 rem derrière : tout y paraît 0,877 fois plus petit. */
+  --mini: 18.3px;
+  --p: max(18.3px, 0.225rem);
+  --c: max(20.6px, 0.25rem);
+  /* Juste sous les papiers scotchés devant, à la même place tant qu'ils ne descendent pas plus bas. */
+  --haut: calc((max(var(--bas), 2.56) - 4.5) * 1.14rem + 4.06rem);
 }
 .b-cavite h3 {
-  top: 1.84rem;
+  top: var(--haut);
   left: 0.26rem;
 }
+.b-cavite .b-reste {
+  top: calc(var(--haut) + 0.02rem);
+  right: 0.24rem;
+  font-size: var(--p);
+  font-weight: 700;
+}
 .b-cavite .b-tas {
-  top: 2.2rem;
+  top: calc(var(--haut) + 0.37rem);
+  bottom: 0.92rem;
   left: 0.24rem;
   width: 4.16rem;
-  height: 2.74rem;
 }
 .b-porte,
 .b-cavite,
@@ -473,10 +517,16 @@ button.b-etiquette:hover {
   justify-content: space-between;
   gap: 0.1rem;
   padding: 0.08rem 0.18rem 0.04rem;
+  white-space: nowrap;
   background: linear-gradient(#cf372f, #b92a23);
   color: #fff;
   font-size: 0.23rem;
   font-weight: 800;
+}
+.b-fiche h2 b {
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
 }
 .b-fiche h2 span {
   padding-right: 0.12rem;
@@ -534,6 +584,10 @@ button.b-etiquette:hover {
   font-weight: 700;
   letter-spacing: 0;
 }
+.b-barre-dite.indice {
+  color: #ffcf45;
+  white-space: nowrap;
+}
 .b-prise,
 .b-prise-porte {
   position: absolute;
@@ -546,9 +600,9 @@ button.b-etiquette:hover {
 .b-fiche:has(.b-prise:hover) .b-barre-dite {
   background: #2f7fa3;
 }
-.b-cacher {
+.bureau .b-cacher {
   position: relative;
-  margin: 0.06rem 0 0 0.12rem;
+  margin: 0.08rem 0 0 0.2rem;
   padding: 0.07rem 0.14rem 0.03rem;
   border-radius: 0.03rem;
   background: #15191c;
@@ -556,35 +610,19 @@ button.b-etiquette:hover {
   font-size: var(--p);
   font-weight: 650;
 }
-.b-papiers > .b-cacher {
-  position: absolute;
-  top: 100%;
-  left: 0;
-}
-.b-cacher:hover {
+.bureau .b-cacher:hover {
   background: #2f5a6b;
 }
 .b-papiers .b-essai {
-  position: absolute;
-  top: calc(100% + 0.04rem);
-  right: 0.22rem;
+  width: fit-content;
+  margin: 0.03rem 0.22rem 0 auto;
   rotate: 1.6deg;
   white-space: nowrap;
 }
-.b-reste {
-  position: absolute;
-  top: calc(100% + 0.42rem);
-  right: 0.24rem;
-  font-size: var(--p);
-  font-weight: 700;
-}
 /* L'idée de l'autre, à comparer à la vraie fiche juste au-dessus. */
 .b-idee {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  left: 0;
-  z-index: 1;
+  position: relative;
+  margin-top: 0.1rem;
   padding: 0.2rem 0.22rem 0.16rem;
   background: linear-gradient(175deg, #fff, #ece6d6);
   box-shadow: 0 0.14rem 0.2rem rgb(40 15 0 / 0.6);
@@ -655,7 +693,7 @@ button.b-etiquette:hover {
   font-weight: 750;
   line-height: 1.18;
 }
-.b-ma-fiche .b-cacher {
+.bureau .b-ma-fiche .b-cacher {
   flex: none;
   margin: 0;
 }
@@ -1048,7 +1086,7 @@ button.b-etiquette:hover {
   overflow-wrap: anywhere;
 }
 .b-devant p {
-  margin-top: 0.9rem;
+  margin-top: 1.5rem;
   font-size: 0.32rem;
   font-weight: 800;
 }
@@ -1081,7 +1119,13 @@ button.b-etiquette:hover {
   overflow-wrap: anywhere;
 }
 .b-grande .b-fiche.longue strong {
-  font-size: 0.4rem;
+  font-size: 0.42rem;
+}
+.b-grande .b-fiche.tres-longue p {
+  font-size: 0.32rem;
+}
+.b-grande .b-fiche.tres-longue strong {
+  font-size: 0.36rem;
 }
 .b-conseil {
   margin-top: 0.3rem;
@@ -1212,8 +1256,9 @@ button.b-etiquette:hover {
   font-size: 0.22rem;
   font-weight: 600;
   line-height: 1.3;
+  text-wrap: balance;
 }
-.b-aile li {
+.b-aile ol li {
   margin-bottom: 0.14rem;
   padding-left: 0.04rem;
 }
@@ -1274,6 +1319,9 @@ button.b-etiquette:hover {
   height: 4.5rem;
   color: #3a1c04;
   transform: translateZ(-1.5rem);
+  --mini: 17.8px;
+  --p: max(17.8px, 0.215rem);
+  --c: max(20px, 0.24rem);
 }
 .b-niche.gauche {
   left: 3.92rem;
@@ -1623,9 +1671,11 @@ button.b-panneau:hover b {
 .b-liste {
   flex: 1;
   min-height: 0;
-  padding-right: 0.12rem;
+  padding: 0 0.12rem 0.4rem 0;
   overflow-y: auto;
   scrollbar-color: #8c8a7c transparent;
+  /* La dernière ligne s'efface : on voit que la liste continue. */
+  mask-image: linear-gradient(#000 calc(100% - 0.5rem), transparent);
 }
 .b-liste h3 {
   position: sticky;
@@ -1665,7 +1715,7 @@ button.b-panneau:hover b {
   color: #4c5a5f;
 }
 .b-reglage {
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.38rem;
 }
 .b-reglage h3 {
   margin-bottom: 0.09rem;
@@ -1679,7 +1729,7 @@ button.b-panneau:hover b {
   margin-bottom: 0.3rem;
 }
 .b-reglages .gauche .b-reglage {
-  margin-bottom: 0.42rem;
+  margin-bottom: 0.56rem;
 }
 .b-pied {
   display: flex;
@@ -1711,7 +1761,7 @@ button.b-panneau:hover b {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.42rem;
   margin: 0;
   padding: 0;
   counter-reset: point;
@@ -1720,9 +1770,10 @@ button.b-panneau:hover b {
 .b-regles li {
   position: relative;
   padding-left: 0.66rem;
-  font-size: 0.25rem;
+  font-size: 0.28rem;
   font-weight: 600;
   line-height: 1.32;
+  text-wrap: pretty;
   counter-increment: point;
 }
 .b-regles li::before {
@@ -1734,20 +1785,22 @@ button.b-panneau:hover b {
   font: 800 0.5rem/1 var(--mono);
 }
 .b-mini-fiche {
-  display: inline-block;
+  display: flex;
+  width: fit-content;
+  white-space: nowrap;
   margin-top: 0.22rem;
   padding-right: 0.18rem;
   background: #fff;
   box-shadow: 0 0.05rem 0.08rem rgb(0 0 0 / 0.35);
-  font-size: 0.26rem;
+  font-size: 0.245rem;
   font-weight: 800;
-  line-height: 0.5rem;
+  line-height: 0.52rem;
   rotate: -1deg;
 }
 .b-mini-fiche b {
   display: inline-block;
-  margin-right: 0.12rem;
-  padding: 0 0.16rem;
+  margin-right: 0.14rem;
+  padding: 0 0.14rem;
   background: var(--rouge);
   color: #fff;
 }

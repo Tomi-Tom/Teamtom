@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { particularites, type Reglages } from '../lib/reglages.js';
 import { typo } from '../lib/textes.js';
 import { Champ, LeJeu, Niche, PanneauReglages } from './AccueilBureau.js';
-import { Arcade, Banderole, Consigne, Ruban, Scene, Son } from './pieces.js';
+import { Arcade, Autocollant, Banderole, Consigne, Ruban, Scene, Son } from './pieces.js';
 
 const barre = (retour: string, surRetour: () => void) => (
   <>
@@ -81,6 +81,7 @@ export function SeuilBureau({ invite, nom, surNom, code, surCode, occupe, dit, e
         <button type="button" className="b-plein" disabled={occupe} onClick={() => entrer(false)}>
           Ouvrir une partie
         </button>
+        <Autocollant camp={1} />
       </section>
       <Consigne>
         {dit ? (

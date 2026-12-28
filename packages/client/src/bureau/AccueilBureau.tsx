@@ -11,7 +11,7 @@ import { lirePrenoms } from '../lib/memoire.js';
 import { NOMS_NIVEAUX, particularites, type Reglages } from '../lib/reglages.js';
 import { typo } from '../lib/textes.js';
 import { ClasseurReglages, ClasseurRegles, ClasseurTeams } from './Classeur.js';
-import { Arcade, Banderole, Consigne, Plaque, Scene, Son } from './pieces.js';
+import { Arcade, Autocollant, Banderole, Consigne, Plaque, Scene, Son } from './pieces.js';
 
 /** La fente de l'étiqueteuse, qui dit les réglages et ouvre leur page. */
 export function PanneauReglages({ reglages, surChoix, limite = false }: { reglages: Reglages; surChoix: (r: Reglages) => void; limite?: boolean }) {
@@ -43,6 +43,7 @@ export function LeJeu() {
         <li>{typo('Propose un personnage : dedans ou dehors ?')}</li>
         <li>Trouve la règle d’en face.</li>
       </ol>
+      <Autocollant camp={0} />
     </section>
   );
 }
@@ -162,6 +163,7 @@ export function AccueilBureau({ reglages, surReglages, reprises, surJouer, surEn
         ) : (
           <p>{typo('Bientôt : le jeu en ligne arrive.')}</p>
         )}
+        {!refusLigne && <Autocollant camp={1} />}
       </section>
       <Consigne
         gestes={

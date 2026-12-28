@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type ButtonHTMLAttributes, type CSSProperties,
 
 import { type Camp, type Etiquette as Donnee, type Famille, type Partie, type Verdict } from '@teamtom/engine';
 
+import { Club, Fleur } from '../composants/Decor.js';
 import { travers } from '../composants/Etiquette.js';
 import type { Maintien } from '../lib/maintien.js';
 import { motIndice, typo } from '../lib/textes.js';
@@ -66,7 +67,9 @@ export function Tas({ className = '', max, cle, children }: { className?: string
       const u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 100 || 1;
       const essayer = (pile: boolean): number => {
         b.classList.toggle('en-pile', pile);
-        let [bas, haut] = [16, Math.max(17, Math.round(max * u))];
+        // Au fond du casier, plus loin de l'œil, il faut écrire un peu plus gros pour rester à 16 px.
+        let bas = Math.ceil(parseFloat(getComputedStyle(b).getPropertyValue('--mini')) || 16);
+        let haut = Math.max(bas + 1, Math.round(max * u));
         const tient = (t: number) => {
           b.style.setProperty('--t', `${t}px`);
           return d.offsetHeight <= b.clientHeight;
@@ -141,11 +144,12 @@ export function Fiche({ titre, indice = null, texte, prise = null, className = '
   return (
     <div className={`b-fiche ${className} ${n > 62 ? 'tres-longue' : n > 34 ? 'longue' : ''}`}>
       <h2>
-        {typo(titre)} {indice && <span>{typo(motIndice(indice))}</span>}
+        <b>{typo(titre)}</b> {indice && texte && !prise && <span>{typo(motIndice(indice))}</span>}
       </h2>
       <p role="status">
         Les personnages {texte ? <strong>{typo(texte)}</strong> : 'qui'}
-        {!texte && !prise && (
+        {!texte && !prise && indice && <span className="b-barre-dite indice">{typo(motIndice(indice))}</span>}
+        {!texte && !prise && !indice && (
           <span className="b-barres" aria-hidden="true">
             <i />
             <i />
@@ -206,6 +210,9 @@ export function Consigne({ bandeau, children, gestes }: { bandeau?: ReactNode; c
     </div>
   );
 }
+
+/** Ce que l'ancien propriétaire a laissé : un écusson sur le casier bleu, une fleur sur le jaune. */
+export const Autocollant = ({ camp }: { camp: Camp }) => (camp === 0 ? <Club className="b-autocollant" /> : <Fleur className="b-autocollant" />);
 
 export const couleur = (c: Camp): 'bleu' | 'jaune' => (c === 0 ? 'bleu' : 'jaune');
 

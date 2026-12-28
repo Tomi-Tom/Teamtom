@@ -3,12 +3,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { TEAM_LIBRE, TEAM_MAX, autre, trouverTeam } from '@teamtom/engine';
 
-import { Club, Fleur } from '../composants/Decor.js';
 import type { PreparationProps } from '../composants/Preparation.js';
 import { usePreparation } from '../lib/preparation.js';
 import { particularites } from '../lib/reglages.js';
 import { de, typo } from '../lib/textes.js';
-import { Arcade, Consigne, Fiche, Plaque, Scene, Score, Son, Touche, couleur } from './pieces.js';
+import { Arcade, Autocollant, Consigne, Fiche, Plaque, Scene, Score, Son, Touche, couleur } from './pieces.js';
 
 export function PreparationBureau({ partie: p, camp, partage, agir, bloque = false, bandeau, erreur = null, ancienne = false, sortie }: PreparationProps) {
   const j = p.joueurs[camp];
@@ -93,11 +92,11 @@ export function PreparationBureau({ partie: p, camp, partage, agir, bloque = fal
       }
     >
       <section className={`b-accroche ${casier ? 'b-porte' : 'b-mur'} camp-${couleur(camp)}`}>
-        <h1>{typo(partage ? `${j.nom}, à toi l’écran` : `${j.nom}, voici ton casier`)}</h1>
+        <h1>{typo(partage ? `${j.nom}, à\u00a0toi l’écran` : `${j.nom}, voici ton casier`)}</h1>
         <p>{typo(partage ? `${face.nom} regarde ailleurs. Promis ?` : 'Ce qu’il y a dedans, garde-le pour toi.')}</p>
         {dits.length > 0 && <p className="b-dits">{typo(`Réglages : ${dits.join(', ')}.`)}</p>}
         {ancienne && <p className="b-dits">{typo(`La page de ${face.nom} n’est pas à jour : on joue sans réglages.`)}</p>}
-        {casier && (camp === 0 ? <Club className="b-autocollant" /> : <Fleur className="b-autocollant" />)}
+        {casier && <Autocollant camp={camp} />}
       </section>
 
       {ouvert && texte && (
@@ -143,6 +142,7 @@ export function PreparationBureau({ partie: p, camp, partage, agir, bloque = fal
       <section className={`b-autre camp-${couleur(autre(camp))}`} aria-label={`Casier de ${face.nom}`}>
         <h2>{typo(`La team ${de(face.nom)}`)}</h2>
         <p className="b-indice">{typo(face.pret ? `${face.nom} est prêt : sa team est rangée.` : partage ? 'Ce sera son tour juste après.' : 'Chacun regarde la sienne.')}</p>
+        <Autocollant camp={autre(camp)} />
       </section>
 
       <Consigne

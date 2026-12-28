@@ -2,11 +2,10 @@
  * La table sur ordinateur. Le casier en jeu est grand ouvert au centre : dedans,
  * c'est dedans ; dehors, c'est collé sur sa porte. Celui de l'autre attend, fermé, à droite.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 
 import { PERSONNAGE_MAX, REGLE_MAX, autre, derniereChance, essaisRestants, indiceDe, texteDe, type Camp, type Partie } from '@teamtom/engine';
 
-import { Club, Fleur } from '../composants/Decor.js';
 import type { TableProps } from '../composants/Table.js';
 import { useChangements } from '../lib/changements.js';
 import { limitesDe } from '../lib/catalogue.js';
@@ -19,7 +18,7 @@ import { sons } from '../lib/sons.js';
 import { de, motIndice, typo } from '../lib/textes.js';
 import { ClasseurRegles, ClasseurTeams } from './Classeur.js';
 import { Mot } from './Mot.js';
-import { Consigne, Etiquettes, Fiche, Interpelle, Plaque, Ruban, Scene, Score, Son, Tas, Touche, couleur } from './pieces.js';
+import { Autocollant, Consigne, Etiquettes, Fiche, Interpelle, Plaque, Ruban, Scene, Score, Son, Tas, Touche, couleur } from './pieces.js';
 
 /** Le temps de voir l'étiquette se coller avant de se tourner vers l'autre casier. */
 const POSE_MS = 1100;
@@ -36,6 +35,24 @@ function useCasierVu(p: Partie): Camp {
     return () => window.clearTimeout(id);
   }, [vu, enJeu]);
   return p.phase === 'proposer' ? vu : enJeu;
+}
+
+/** Le bas des papiers scotchés, en rem : « Dedans » commence juste dessous, qu'il y ait un essai raté, une idée à juger ou rien. */
+function useBas(papiers: RefObject<HTMLDivElement | null>): number {
+  const [bas, setBas] = useState(0);
+  const mesurer = useRef(() => {});
+  mesurer.current = () => {
+    const e = papiers.current;
+    if (e) setBas(Math.round(((e.offsetTop + e.offsetHeight) / parseFloat(getComputedStyle(document.documentElement).fontSize) || 0) * 20) / 20);
+  };
+  useLayoutEffect(() => mesurer.current());
+  useEffect(() => {
+    const m = () => mesurer.current();
+    void document.fonts?.ready.then(m);
+    window.addEventListener('resize', m);
+    return () => window.removeEventListener('resize', m);
+  }, []);
+  return bas;
 }
 
 export function TableBureau({ partie: p, moi, agir, erreur = null, bloque = false, bandeau, surSortir, surPartir }: TableProps) {
@@ -81,9 +98,12 @@ export function TableBureau({ partie: p, moi, agir, erreur = null, bloque = fals
   const a = autre(vu);
   const rates = j.essais.filter((e) => !e.juste);
   const dernier = rates.at(-1);
-  const court = dernier && dernier.texte.length <= COURT ? dernier : null;
+  // En ligne, sous ma propre fiche, il y a déjà de quoi la cacher : les essais ratés vont tous sur la porte.
+  const court = dernier && vu !== moi && dernier.texte.length <= COURT ? dernier : null;
   const surPorte = rates.filter((e) => e !== court);
   const reste = essaisRestants(p, a);
+  const papiers = useRef<HTMLDivElement>(null);
+  const bas = useBas(papiers);
   const tri = (c: Camp, verdict: 'dedans' | 'dehors') => p.joueurs[c].porte.filter((e) => e.verdict === verdict);
   const [dedans, dehors] = [tri(vu, 'dedans'), tri(vu, 'dehors')];
   const cle = (c: Camp) => p.joueurs[c].porte.map((e) => `${e.id}${e.verdict}${String(e.corrigee)}`).join();
@@ -112,7 +132,7 @@ export function TableBureau({ partie: p, moi, agir, erreur = null, bloque = fals
       }
     >
       <section key={`porte-${vu}`} className={`b-porte camp-${couleur(vu)}`} aria-label={`Dehors, pour la team ${de(j.nom)}`}>
-        {dehors.length + surPorte.length < 8 && (vu === 0 ? <Club className="b-autocollant" /> : <Fleur className="b-autocollant" />)}
+        {dehors.length + surPorte.length < 4 && <Autocollant camp={vu} />}
         <h3>Dehors</h3>
         <Tas max={42} cle={`${cle(vu)}-${surPorte.length}`}>
           {dehors.length === 0 && <p className="b-vide">Ceux qui n’y sont pas se colleront sur cette porte.</p>}
@@ -129,15 +149,16 @@ export function TableBureau({ partie: p, moi, agir, erreur = null, bloque = fals
         </Tas>
       </section>
 
-      <section key={`fond-${vu}`} className="b-cavite" aria-label={`Dedans, pour la team ${de(j.nom)}`}>
+      <section key={`fond-${vu}`} className="b-cavite" style={{ '--bas': bas } as CSSProperties} aria-label={`Dedans, pour la team ${de(j.nom)}`}>
         <h3>Dedans</h3>
-        <Tas max={42} cle={cle(vu)}>
+        {reste !== Infinity && <p className="b-reste">{reste === 0 ? 'Plus d’essai' : reste === 1 ? 'Dernier essai' : `Encore ${reste} essais`}</p>}
+        <Tas max={42} cle={`${cle(vu)}-${bas}`}>
           {dedans.length === 0 && <p className="b-vide">Encore personne.</p>}
           <Etiquettes liste={dedans} neuve={neuve} titre={`Dans la team ${de(j.nom)}`} surToucher={toucher(vu)} />
         </Tas>
       </section>
 
-      <div key={`papiers-${vu}`} className="b-papiers">
+      <div key={`papiers-${vu}`} ref={papiers} className="b-papiers">
         <Fiche
           titre={nomTeam(vu)}
           indice={indiceDe(p, vu)}
@@ -150,7 +171,6 @@ export function TableBureau({ partie: p, moi, agir, erreur = null, bloque = fals
             <s>{typo(`qui ${court.texte}`)}</s> <b>raté</b>
           </p>
         )}
-        {reste !== Infinity && <p className="b-reste">{reste === 0 ? 'Plus d’essai' : reste === 1 ? 'Dernier essai' : `Encore ${reste} essais`}</p>}
         {p.phase === 'valider' && p.attente !== null && (
           <p className={`b-idee ${p.attente.length > 44 ? 'longue' : ''}`}>
             <small>{typo(moi === p.actif ? 'Ton idée :' : `${p.joueurs[p.actif].nom} dit :`)}</small> {typo(`qui ${p.attente}`)}
@@ -181,6 +201,7 @@ export function TableBureau({ partie: p, moi, agir, erreur = null, bloque = fals
             );
           })}
         </Tas>
+        {p.joueurs[a].porte.length < 4 && a !== moi && <Autocollant camp={a} />}
       </section>
 
       <p className={`b-annonce ${annonce ? annonce.ton : 'vide'}`} role="status">
@@ -241,7 +262,7 @@ export function TableBureau({ partie: p, moi, agir, erreur = null, bloque = fals
                 maxLength={poste.saisie === 'nom' ? PERSONNAGE_MAX : REGLE_MAX}
                 onChange={(e) => poste.taper(e.target.value)}
                 className={(poste.saisie === 'nom' ? poste.nom : poste.regle).length > 21 ? 'longue' : ''}
-                placeholder={poste.saisie === 'regle' ? 'sont chauves' : poste.aMoi ? 'Zorro' : 'Prépare la prochaine'}
+                placeholder={poste.saisie === 'regle' ? 'sont chauves' : poste.aMoi ? 'Un personnage' : 'Prépare la prochaine'}
                 aria-label={poste.saisie === 'regle' ? 'C’est la team des personnages qui…' : undefined}
                 autoComplete="off"
                 autoCorrect="off"
