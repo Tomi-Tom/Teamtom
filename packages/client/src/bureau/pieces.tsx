@@ -63,7 +63,7 @@ export function Banderole({ bandes, label }: { bandes: { texte: string; ton: 'bl
  * lisibles à quinze, jamais sous 16 px. Une par ligne tant qu'elles restent
  * grandes, côte à côte ensuite. Au-delà, le tas défile et montre la dernière.
  */
-export function Tas({ className = '', max, cle, children }: { className?: string; /** En centièmes de rem, comme la scène. */ max: number; /** Change avec le contenu. */ cle: string; children: ReactNode }) {
+export function Tas({ className = '', max, cle, debut = false, children }: { className?: string; /** S'il défile, montrer le début plutôt que la dernière étiquette. */ debut?: boolean; /** En centièmes de rem, comme la scène. */ max: number; /** Change avec le contenu. */ cle: string; children: ReactNode }) {
   const boite = useRef<HTMLDivElement>(null);
   const dedans = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -105,7 +105,7 @@ export function Tas({ className = '', max, cle, children }: { className?: string
       b.style.setProperty('--t', `${(pile ? seul : range) || mini}px`);
       const trop = d.offsetHeight > b.clientHeight;
       b.classList.toggle('defile', trop);
-      if (trop) b.scrollTop = b.scrollHeight;
+      if (trop) b.scrollTop = debut ? 0 : b.scrollHeight;
     };
     ajuster();
     let vivant = true;
@@ -116,9 +116,9 @@ export function Tas({ className = '', max, cle, children }: { className?: string
       vivant = false;
       window.removeEventListener('resize', ajuster);
     };
-  }, [cle, max]);
+  }, [cle, max, debut]);
   return (
-    <div ref={boite} className={`b-tas ${className}`}>
+    <div ref={boite} className={`b-tas ${debut ? 'debut' : ''} ${className}`}>
       <div ref={dedans} className="b-tas-dedans">
         {children}
       </div>

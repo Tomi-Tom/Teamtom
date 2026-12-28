@@ -26,7 +26,7 @@ export function FinBureau({ partie: p, moi, agir, bloque = false, bandeau, sorti
     return (
       <>
         <h3>{v === 'dedans' ? 'Dedans' : 'Dehors'}</h3>
-        <Tas max={30} cle={`${String(revele)}-${liste.length}`}>
+        <Tas debut max={30} cle={`${String(revele)}-${liste.length}`}>
           {liste.length === 0 ? <p className="b-vide">Personne.</p> : <Etiquettes liste={liste} titre={`${v === 'dedans' ? 'Dans' : 'Pas dans'} la team de ${p.joueurs[c].nom}`} />}
         </Tas>
       </>

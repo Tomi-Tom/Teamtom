@@ -168,6 +168,11 @@ html.bureau {
 .b-tas.defile {
   overflow: hidden auto;
   scrollbar-width: thin;
+  /* Ce qui s'efface au bord dit qu'il y en a d'autres. */
+  mask-image: linear-gradient(transparent, #000 0.24rem);
+}
+.b-tas.debut.defile {
+  mask-image: linear-gradient(#000 calc(100% - 0.24rem), transparent);
 }
 .b-tas .b-ruban {
   flex: none;
@@ -1458,7 +1463,7 @@ button.b-panneau:hover b {
 .b-fin .b-niche {
   display: flex;
   flex-direction: column;
-  padding: 0.24rem 0.16rem 0.8rem;
+  padding: 0.24rem 0.12rem 0.8rem;
 }
 .b-fin .b-niche > * {
   position: relative;
