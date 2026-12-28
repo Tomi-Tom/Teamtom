@@ -36,11 +36,11 @@ jobs:
       - run: sleep 15 && source ports.env && node en-ligne.mjs "https://$ADRESSE/"
         shell: bash
         working-directory: verifs
-      - name: Une partie entière, ordinateur contre téléphone, sur le vrai salon
+      - name: Une partie entière, deux ordinateurs, sur le vrai salon
         if: ${{ !cancelled() }}
         run: |
           npm ci && npm run build -w @teamtom/engine && source verifs/ports.env && cd verifs
-          URL_JEU="https://$ADRESSE/" timeout 400 node teamtom/pc-enligne.mjs 1440x900 390x844t souris
+          URL_JEU="https://$ADRESSE/" timeout 400 node teamtom/bureau-enligne.mjs 1440x900 1280x720 souris
         shell: bash
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -48,5 +48,5 @@ jobs:
           name: en-ligne
           path: |
             verifs/captures
-            verifs/teamtom/apres-pc
+            verifs/teamtom/bureau
           retention-days: 7
